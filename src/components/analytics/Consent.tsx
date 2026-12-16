@@ -1,12 +1,16 @@
 'use client';
 
-// Google Analytics 4 behind consent. Consent Mode v2 defaults are set before anything loads: ad signals always
-// denied, analytics_storage denied. A stored choice (localStorage "ws-consent") decides; without one, visitors
-// from the EU, the EEA, the UK and Switzerland (or with no country header) see the banner and nothing loads until
-// "Accept analytics"; everyone else gets Google Analytics with analytics_storage granted. "Cookie settings" in the
-// footer reopens the banner for every visitor. Banner copy from research/trust-pages-copy.md ("Cookie banner").
+// Google Analytics 4 and Microsoft Clarity behind consent. Consent Mode v2 defaults are set before anything loads:
+// ad signals always denied, analytics_storage denied. A stored choice (localStorage "ws-consent") decides; without
+// one, visitors from the EU, the EEA, the UK and Switzerland (or with no country header) see the banner and nothing
+// loads until "Accept analytics"; everyone else gets Google Analytics with analytics_storage granted. Clarity loads
+// whenever Google Analytics may, but only for the browsers src/lib/clarity-gate.ts lets through (D-44), with its
+// advertising signal denied; Reject stops it and deletes its cookies, and it starts again on the next full page load
+// after an Accept. "Cookie settings" in the footer reopens the banner for every visitor. Banner copy from
+// research/trust-pages-copy.md ("Cookie banner").
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { asksNotToTrack, CLARITY_PROJECT_ID, clarityAllowed } from '@/lib/clarity-gate';
 
 const MEASUREMENT_ID = 'G-T871GVJZE2';
 const GTAG_SRC = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
@@ -14,13 +18,17 @@ const CHOICE_KEY = 'ws-consent';
 const REGION_KEY = 'ws-consent-region';
 const OPEN_EVENT = 'ws-open-cookie-settings';
 const GA_COOKIES = ['_ga', `_ga_${MEASUREMENT_ID.slice(2)}`];
+const CLARITY_SRC = `https://www.clarity.ms/tag/${CLARITY_PROJECT_ID}`;
+const CLARITY_COOKIES = ['_clck', '_clsk'];
 
 type Choice = 'granted' | 'denied';
+type ClarityFn = ((...args: unknown[]) => void) & { q?: unknown[] };
 
 declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    clarity?: ClarityFn;
   }
 }
 
@@ -60,11 +68,79 @@ function setConsentDefaults(): void {
   });
 }
 
+function deleteCookies(names: readonly string[]): void {
+  const domains = [undefined, '.wiresizes.com', window.location.hostname];
+  for (const name of names) {
+    for (const domain of domains) {
+      document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ''}`;
+    }
+  }
+}
+
+/** The browser passes Clarity's audience gate (src/lib/clarity-gate.ts). */
+function clarityAudience(): boolean {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean; msDoNotTrack?: string | null };
+  let timeZone = '';
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+  } catch {
+    return false;
+  }
+  return clarityAllowed({
+    host: window.location.hostname,
+    language: navigator.language ?? '',
+    timeZone,
+    gpc: nav.globalPrivacyControl === true,
+    dnt: [nav.doNotTrack, (window as unknown as { doNotTrack?: unknown }).doNotTrack, nav.msDoNotTrack].some(asksNotToTrack),
+  });
+}
+
+// off: never started on this page load; queued: the tag waits for an idle moment; loaded: the tag is on the page;
+// stopped: Reject stopped it, and it stays off until the next full page load
+let clarityState: 'off' | 'queued' | 'loaded' | 'stopped' = 'off';
+
+function loadClarity(): void {
+  if (clarityState !== 'off' || !clarityAudience()) return;
+  clarityState = 'queued';
+  if (!window.clarity) {
+    // Microsoft's loader: calls made before the tag arrives wait in a queue of argument lists
+    const queue: ClarityFn = function clarityQueue() {
+      // the queue holds arguments objects, as in Microsoft's own snippet
+      // eslint-disable-next-line prefer-rest-params
+      (queue.q = queue.q || []).push(arguments);
+    };
+    window.clarity = queue;
+  }
+  // Analytics cookies only: Clarity shares nothing with Microsoft Ads when ad_Storage is denied
+  window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+  const addTag = () => {
+    if (clarityState !== 'queued') return;
+    clarityState = 'loaded';
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = CLARITY_SRC;
+    document.head.appendChild(script);
+  };
+  // after the page's own work, so the recorder never delays a calculator
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(addTag, { timeout: 4000 });
+  else setTimeout(addTag, 2000);
+}
+
+function stopClarity(): void {
+  if (clarityState === 'queued' || clarityState === 'loaded') {
+    window.clarity?.('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
+    window.clarity?.('stop');
+    clarityState = 'stopped';
+  }
+  deleteCookies(CLARITY_COOKIES);
+}
+
 let gaLoaded = false;
 
 function loadAnalytics(): void {
   gtag('consent', 'update', { analytics_storage: 'granted' });
   (window as unknown as Record<string, unknown>)[`ga-disable-${MEASUREMENT_ID}`] = false;
+  loadClarity();
   if (gaLoaded) return;
   gaLoaded = true;
   const script = document.createElement('script');
@@ -78,12 +154,8 @@ function loadAnalytics(): void {
 function stopAnalytics(): void {
   gtag('consent', 'update', { analytics_storage: 'denied' });
   if (gaLoaded) (window as unknown as Record<string, unknown>)[`ga-disable-${MEASUREMENT_ID}`] = true;
-  const domains = [undefined, '.wiresizes.com', window.location.hostname];
-  for (const name of GA_COOKIES) {
-    for (const domain of domains) {
-      document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ''}`;
-    }
-  }
+  deleteCookies(GA_COOKIES);
+  stopClarity();
 }
 
 /** true: the banner must ask first; false: analytics may run. Local test override: ?consent-region=eu|other. */
@@ -166,7 +238,7 @@ export function Consent() {
     >
       <div className="container flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[15px] leading-snug text-ink">
-          {"We'd like to use Google Analytics cookies to see which pages people read."}{' '}
+          {"We'd like to use Google Analytics and Microsoft Clarity cookies to see which pages people read and where they get stuck."}{' '}
           <Link href="/privacy" className="text-ink underline decoration-cut-line decoration-2 underline-offset-[3px] hover:text-cut-deep">
             Privacy notice
           </Link>
