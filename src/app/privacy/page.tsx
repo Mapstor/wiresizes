@@ -77,6 +77,53 @@ export default function PrivacyPage() {
             time under &quot;Cookie settings&quot; at the bottom of every page. Your choice is stored in your browser,
             so the banner does not come back on every page.
           </li>
+          <li>
+            <strong>Microsoft Clarity.</strong>
+            {" Microsoft's"} tool for finding where pages give people trouble: it draws maps of where visitors click,
+            tap and scroll, and it can replay a visit by redrawing the page as it changed.
+            <ul className="mt-3 list-[circle] space-y-2 pl-6 marker:text-cut-line">
+              <li>
+                When it runs: only in a browser set to English in a U.S. time zone, only where Google Analytics runs
+                (in the EU, the EEA, the UK and Switzerland, that means after you accept analytics in the cookie
+                banner), and never when your browser sends a Global Privacy Control or Do Not Track signal.
+              </li>
+              <li>
+                What it receives: your IP address, the address of each page you view, the page&apos;s layout and text
+                as your browser drew it, pointer movements, clicks, taps, scrolling, window size, script errors, and
+                your browser, operating system and device type. With the masking this site uses (Clarity&apos;s
+                default), numbers, email addresses and anything you type into a field reach Microsoft only as masked
+                characters.
+              </li>
+              <li>
+                Where it goes: the code loads from <code>www.clarity.ms</code> and <code>scripts.clarity.ms</code>,
+                what it records goes to Microsoft at addresses under <code>clarity.ms</code>, and it also contacts{' '}
+                <code>c.bing.com</code>, where Microsoft keeps its browser ID in step across its sites. Microsoft may
+                process this data outside the EU.
+              </li>
+              <li>
+                Cookies: <code>_clck</code>, a random ID that ties your visits to this site together (it expires after
+                1 year), and <code>_clsk</code>, which joins the pages of one visit into one replay (1 day). Where
+                your browser allows cookies from other sites, Microsoft also sets its own under{' '}
+                <code>clarity.ms</code> and <code>bing.com</code>: <code>CLID</code>, <code>MUID</code>,{' '}
+                <code>MR</code>, <code>SM</code>, <code>SRM_B</code> and <code>ANONCHK</code>. Microsoft says{' '}
+                <code>MUID</code> identifies browsers across its sites and is used for advertising, site analytics and
+                other operational purposes.
+              </li>
+              <li>
+                Advertising: this site tells Clarity that advertising use is denied, and Microsoft says Clarity then
+                shares no data with Microsoft Ads.
+              </li>
+              <li>
+                How long Microsoft keeps it: replay data for 30 days, and the click and scroll data behind its maps
+                for 9 months.
+              </li>
+              <li>
+                Turning it off: Reject under &quot;Cookie settings&quot; stops Clarity on the page and deletes{' '}
+                <code>_clck</code> and <code>_clsk</code>. Microsoft&apos;s own cookies can be deleted only in your
+                browser&apos;s settings.
+              </li>
+            </ul>
+          </li>
         </ul>
         <p>
           The site has no ads, no comments, no accounts and no contact form. If you email us, we use your message
@@ -86,18 +133,19 @@ export default function PrivacyPage() {
         <h2 className={`${LOOK_H2} pt-6`}>Legal basis</h2>
         <p>
           Hosting, Vercel Web Analytics and Speed Insights: our legitimate interest in running a working website and
-          knowing which pages are read and how fast they load (Article 6(1)(f) GDPR). Google Analytics: your consent
-          where the banner asks for it (Article 6(1)(a) GDPR; for the cookies, the consent rule of the Slovenian
-          Electronic Communications Act, ZEKom-2), and elsewhere our legitimate interest in knowing which pages are
-          read (Article 6(1)(f) GDPR). Email: replying to you (Article 6(1)(f) GDPR).
+          knowing which pages are read and how fast they load (Article 6(1)(f) GDPR). Google Analytics and
+          Microsoft Clarity: your consent where the banner asks for it (Article 6(1)(a) GDPR; for the cookies, the
+          consent rule of the Slovenian Electronic Communications Act, ZEKom-2), and elsewhere our legitimate interest
+          in knowing which pages are read and where they give people trouble (Article 6(1)(f) GDPR). Email: replying
+          to you (Article 6(1)(f) GDPR).
         </p>
 
         <h2 className={`${LOOK_H2} pt-6`}>Your rights</h2>
         <p>
           You can ask for access to your data, correction, erasure, restriction of processing and a copy in a
           portable format, and you can object to processing based on legitimate interest. You can withdraw your
-          consent to Google Analytics at any time under &quot;Cookie settings&quot;; this does not affect processing
-          before the withdrawal. Write to info@wiresizes.com. You can also complain to the Information
+          consent to Google Analytics and Microsoft Clarity at any time under &quot;Cookie settings&quot;; this does
+          not affect processing before the withdrawal. Write to info@wiresizes.com. You can also complain to the Information
           Commissioner of the Republic of Slovenia (Informacijski pooblaščenec, www.ip-rs.si) or to the data
           protection authority where you live.
         </p>

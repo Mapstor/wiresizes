@@ -61,11 +61,17 @@ describe('page dates', () => {
   });
 
   it('the legal pages carry the day of their last body-text change; every other route its own', () => {
-    const legal = ['/contact', '/privacy', '/terms', '/disclaimer'];
-    // WSZ-007d changed the address on all four to info@wiresizes.com (the owner, 2026-11-15)
-    for (const route of legal) assert.equal(DATES[route].modified, '2026-11-15', route);
+    // WSZ-007d changed the address on all four to info@wiresizes.com (the owner, 2026-11-15); WSZ-045 added
+    // Microsoft Clarity to /privacy (2026-12-16)
+    const legal: Record<string, string> = {
+      '/contact': '2026-11-15',
+      '/privacy': '2026-12-16',
+      '/terms': '2026-11-15',
+      '/disclaimer': '2026-11-15',
+    };
+    for (const [route, day] of Object.entries(legal)) assert.equal(DATES[route].modified, day, route);
     for (const [route, { modified }] of Object.entries(DATES)) {
-      if (!legal.includes(route)) assert.ok(modified >= '2026-11-03', route);
+      if (!(route in legal)) assert.ok(modified >= '2026-11-03', route);
     }
     // WSZ-004a changed the body text of /about and the eight converters (Sources sections); it goes live with WSZ-019
     const wsz004a = ['/about', ...['amps-to-watts', 'btu-to-watts', 'kilowatts-to-amps', 'kva-to-amps', 'ohms-law', 'three-phase', 'volts-to-amps', 'watts-to-amps'].map((s) => `/calculators/${s}-calculator`)];
