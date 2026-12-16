@@ -57,11 +57,6 @@ export default function PrivacyPage() {
             {" Vercel's"} servers receive your IP address and the details your browser sends with each request.
           </li>
           <li>
-            <strong>Vercel Web Analytics.</strong> Counts page views without cookies. Vercel identifies a visit by a
-            hash created from the request and discards it after 24 hours. It records the page, the referring page,
-            the country and region, the browser, the operating system and the device type.
-          </li>
-          <li>
             <strong>Vercel Speed Insights.</strong> Measures how fast pages load, without cookies. It records the
             page, the browser, the operating system, the device type, the network speed, the country and the timing
             values.
@@ -132,8 +127,8 @@ export default function PrivacyPage() {
 
         <h2 className={`${LOOK_H2} pt-6`}>Legal basis</h2>
         <p>
-          Hosting, Vercel Web Analytics and Speed Insights: our legitimate interest in running a working website and
-          knowing which pages are read and how fast they load (Article 6(1)(f) GDPR). Google Analytics and
+          Hosting and Vercel Speed Insights: our legitimate interest in running a working website and knowing how
+          fast its pages load (Article 6(1)(f) GDPR). Google Analytics and
           Microsoft Clarity: your consent where the banner asks for it (Article 6(1)(a) GDPR; for the cookies, the
           consent rule of the Slovenian Electronic Communications Act, ZEKom-2), and elsewhere our legitimate interest
           in knowing which pages are read and where they give people trouble (Article 6(1)(f) GDPR). Email: replying
