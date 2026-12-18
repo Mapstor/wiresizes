@@ -4,6 +4,8 @@
 // their own data-src, which the gates read first. Server component, no client JS.
 // variant "ruled" is the picked look's table (D-33, WSZ-025): a double rule on top, a darker line every five rows, a
 // 2 px close, numbers in Azeret Mono; cells use the R* classes below.
+// data-aid opts the table into the reading aids (WSZ-047, D-46): a tinted row and column under a mouse, and a row a
+// click or tap marks (globals.css, ReadingAid.tsx).
 import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 
@@ -37,6 +39,7 @@ export function DataTable({ id, caption, src, children, className, variant = 'bo
         <table
           id={id}
           data-src={src}
+          data-aid=""
           aria-labelledby={`${id}-caption`}
           className={clsx(
             'w-full border-collapse text-left',

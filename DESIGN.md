@@ -23,6 +23,9 @@ colors:
   edition-mid: "#57514c"
   edition-light: "#a39b93"
   connector-gray: "#c4bdb5"
+  row-tint: "#f4f1ed"
+  column-tint: "#f9f7f4"
+  marked-row: "#f5e3d3"
 typography:
   display:
     fontFamily: "Archivo, Arial, sans-serif"
@@ -163,6 +166,7 @@ One metal on paper: ink for words and rules, white for the ground, and a cut-cop
 - **Muted Gray** (muted-gray): bylines, source lines, labels in definition lists; 7.5:1 on white.
 - **Strong Rule** (rule-strong): the line under every fifth table row.
 - **Hairline** (hairline): row lines, section dividers, the header's bottom line, chart gridlines and the 100 % track behind a percent bar.
+- **Row Tint** (row-tint) and **Column Tint** (column-tint): the row and the column under a mouse in a ruled table; opaque, so the fixed first column still covers what scrolls under it.
 
 ### Chart colors
 Charts take their colors by the job the color does, and every set was checked with the dataviz palette validator against white.
@@ -173,7 +177,7 @@ Charts take their colors by the job the color does, and every set was checked wi
 - **Neutral bars**: a single series of bars (the adjustment percents) in Edition Mid, so copper keeps its meaning.
 
 ### Named Rules
-**The One Metal Rule.** Copper is the only accent color in a page's text, links and drawings. It appears as drawn conductors, link underlines and the text selection (Cut Copper at 30 %), never as a background behind prose or controls, and no second accent joins it outside charts.
+**The One Metal Rule.** Copper is the only accent color in a page's text, links and drawings. It appears as drawn conductors, link underlines, the text selection (Cut Copper at 30 %) and a marked table row (Marked Row, Cut Copper at 25 % on white), never as a background behind prose or controls, and no second accent joins it outside charts.
 
 **The Material Color Rule.** In a chart, a series that stands for a metal wears that metal's color: copper for copper, Aluminum Blue for aluminum or copper-clad aluminum. Aluminum Blue appears nowhere else on the site; every other chart color is copper or a gray from the ramps above, and text in a chart stays ink or Muted Gray.
 
@@ -241,6 +245,7 @@ Every link is underlined: ink text, a Copper Line underline 2 px thick and 3 px 
 
 ### Ruled Table (signature)
 The reference table. A caption in Archivo 600 at 16 px above it. A 3 px double ink rule on top; column headers in the label style, right-aligned, over a 1 px ink rule; rows with hairlines, every fifth row with the strong rule; figures right-aligned in Azeret Mono with 14 px by 6 px cell padding; the first column (the size) left-aligned, semibold and fixed while the rest scrolls; a 2 px ink rule closes it. A missing value is a dash hidden from screen readers plus the words "no value" for them. Under the table, a source line.
+- **Reading aid:** under a mouse, the row takes Row Tint and its column Column Tint, so a figure can be followed across or down. A click or a tap on a row marks it in Marked Row until it is clicked again or Escape is pressed; the mark stays while the table scrolls sideways. A click that ends a text selection, or lands on a link, marks nothing. Headers never change.
 
 ### Figure
 A drawing with its caption: no frame or panel; the caption sits under the drawing after a 2 px ink rule, in the caption style, at most 40rem wide. Schematic drawings (conductors in a raceway, a chain of correction factors, charts of counts, timelines) are drawn in ink and grays with square corners; copper is kept for conductors drawn to scale.
@@ -254,7 +259,7 @@ A chart sits in a Figure (caption, 2 px ink rule, source line) next to the ruled
 - **Anatomy:** no frame or panel. Gridlines in Hairline, tick labels and axis titles in Archivo 13 px Muted Gray. Two or more series get a legend at the top left (10 px dots or 18 px line keys, Archivo 14 px ink); a few direct labels carry the story (the last value, a bracket over a ratio), never a number on every point.
 - **Marks:** 2 px lines; 10 px dots with a 2 px white ring so neighbors stay apart; bars up to 24 px thick; tiles with a 2 px white gap (1 px on phones) and their state code in Archivo 700, white on dark tiles and ink on light ones.
 - **Text:** at least 13 px on screen at every width; a chart wider than a phone gets its own narrow drawing (288 px) below 768 px (640 px for the tile map and the counts), swapped by visibility and size, never by display.
-- **Hover:** pointing at a mark shows its values in a white box with a 1 px ink outline and no shadow.
+- **Hover:** pointing at a mark shows its values in a white box with a 1 px ink outline and no shadow. On a touch screen a tap shows the same box until the next tap.
 - **Motion:** tied to the scroll. As a chart comes into view, its lines draw from the first point, bars grow from the baseline and dots and tiles appear, through CSS scroll-driven animation with no script. Every motion starts as its mark enters at the bottom of the screen and is finished within the bottom fifth to third of it (bars first, on an exponential ease-out, since a bar's length is its value), so a chart at rest shows true values. Browsers without scroll timelines, and readers who ask for reduced motion, see the finished chart.
 - **Table bars:** under each figure in an ampere column, a 5 px bar on a fixed track (44 px on phones, 88 px from 640 px) that ends under the figure, so every column in the table shares one scale.
 
@@ -270,7 +275,7 @@ A calculator is a form on the page, not a card: a 2 px ink rule above it, no fra
 One gauge per entry: a 96 px square column holding its conductor drawn at 200 px per inch, the gauge as a title, then a definition list (diameter, area, resistance, one row per ampacity column) in 15 px with tabular figures and Muted Gray terms, and a note when the code limits the size. A hairline above each entry.
 
 ### Copper Spiral (signature)
-All 44 AWG sizes from 4/0 to 40 as cut conductors at one scale (455 px per inch on screens 640 px and wider, 268 px per inch below), each placed one 45° step further along a logarithmic spiral that shrinks by the same ratio as the gauges, so neighbors touch. Labels in Copper Shadow Ink at 13 px or more on screen (14 px in the narrow version, which may shrink to 94 % at 320 px). Motion: each disc grows in from nothing in 0.5 s on an exponential ease-out, 55 ms after the one before, starting with 4/0; from 3.4 s a soft highlight passes across the discs and repeats every 6 s. Reduced motion shows the finished spiral. The wide and narrow drawings swap with visibility and size, never with display.
+All 44 AWG sizes from 4/0 to 40 as cut conductors at one scale (455 px per inch on screens 640 px and wider, 268 px per inch below), each placed one 45° step further along a logarithmic spiral that shrinks by the same ratio as the gauges, so neighbors touch. Labels in Copper Shadow Ink at 13 px or more on screen (14 px in the narrow version, which may shrink to 94 % at 320 px). Motion: each disc grows in from nothing in 0.5 s on an exponential ease-out, 55 ms after the one before, starting with 4/0; from 3.4 s a soft highlight passes across the discs and repeats every 6 s. Reduced motion shows the finished spiral. The wide and narrow drawings swap with visibility and size, never with display. On the AWG chart a disc is a way into the table: a click scrolls to that gauge's row and marks it, and under a mouse the disc's outline turns ink; the homepage spiral stays a drawing.
 
 ## Do's and Don'ts
 

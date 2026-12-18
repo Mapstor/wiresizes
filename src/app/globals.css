@@ -471,8 +471,56 @@
   transition: opacity 0.15s ease-out;
 }
 
-.viz-mark:hover .viz-tip {
+.viz-mark:hover .viz-tip,
+.viz-mark.is-on .viz-tip {
   opacity: 1;
+}
+
+/* Reading aids (WSZ-047, D-46; ReadingAid.tsx). With a mouse, the row under the pointer takes a warm tint and its
+   column a lighter one, so a figure can be followed across or down a dense table. A clicked or tapped row stays marked
+   in the text-selection copper until it is clicked again or Escape is pressed; a tapped chart mark keeps its value
+   showing. The tints are opaque, so the fixed first column still covers the cells that scroll under it. */
+@media (hover: hover) and (pointer: fine) {
+  table[data-aid] > tbody > tr:hover > * {
+    background-color: #f4f1ed;
+  }
+
+  table[data-aid]:has(> tbody > tr > :nth-child(2):hover) > tbody > tr:not(:hover):not([data-marked]) > :nth-child(2),
+  table[data-aid]:has(> tbody > tr > :nth-child(3):hover) > tbody > tr:not(:hover):not([data-marked]) > :nth-child(3),
+  table[data-aid]:has(> tbody > tr > :nth-child(4):hover) > tbody > tr:not(:hover):not([data-marked]) > :nth-child(4),
+  table[data-aid]:has(> tbody > tr > :nth-child(5):hover) > tbody > tr:not(:hover):not([data-marked]) > :nth-child(5),
+  table[data-aid]:has(> tbody > tr > :nth-child(6):hover) > tbody > tr:not(:hover):not([data-marked]) > :nth-child(6),
+  table[data-aid]:has(> tbody > tr > :nth-child(7):hover) > tbody > tr:not(:hover):not([data-marked]) > :nth-child(7),
+  table[data-aid]:has(> tbody > tr > :nth-child(8):hover) > tbody > tr:not(:hover):not([data-marked]) > :nth-child(8),
+  table[data-aid]:has(> tbody > tr > :nth-child(9):hover) > tbody > tr:not(:hover):not([data-marked]) > :nth-child(9),
+  table[data-aid]:has(> tbody > tr > :nth-child(10):hover) > tbody > tr:not(:hover):not([data-marked]) > :nth-child(10) {
+    background-color: #f9f7f4;
+  }
+
+  [data-spiral-linked] .spiral-disc:hover > circle:first-child {
+    stroke: #111111;
+    stroke-width: 1.5;
+  }
+}
+
+table[data-aid] > tbody > tr[data-marked] > * {
+  background-color: #f5e3d3;
+}
+
+[data-spiral-linked] .spiral-disc {
+  cursor: pointer;
+}
+
+@media (hover: none) {
+  table[data-aid] > tbody > tr,
+  .viz-mark {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [data-spiral-linked] .spiral-disc {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 /* Print styles */

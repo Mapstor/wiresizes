@@ -3,6 +3,8 @@
 // step ratio, so neighbors touch. The AWG chart's main drawing (WSZ-025), also on the homepage (WSZ-027). The wide
 // drawing (569 px) shows from 640 px, the narrow one (342 px, may shrink to 94 % at 320 px) below; they swap with
 // visibility and size in globals.css (.spiral-wide, .spiral-narrow), never with display. One per page: the ids are fixed.
+// On the AWG chart (linked), a click on a disc scrolls to that gauge's row of the chart and marks it (WSZ-047, D-46;
+// ReadingAid.tsx); the homepage spiral stays a drawing.
 import { clsx } from 'clsx';
 import { AWG_DEFINITION, AWG_TABLE, sizeKeyFromAwgName } from '@/lib/verified/awg';
 
@@ -62,7 +64,7 @@ function Spiral({ narrow = false }: { narrow?: boolean }) {
         const diameter = 2 * d.radius;
         const font = Math.max(fontMin, Math.min(fontMax, 0.36 * diameter));
         return (
-          <g key={d.key} className="spiral-disc" style={{ animationDelay: `${(0.25 + i * 0.055).toFixed(3)}s` }}>
+          <g key={d.key} className="spiral-disc" data-disc={d.key} style={{ animationDelay: `${(0.25 + i * 0.055).toFixed(3)}s` }}>
             <circle cx={d.x} cy={d.y} r={d.radius} fill={`url(#${id}-cu)`} stroke={diameter > 6 ? '#6b3112' : 'none'} strokeWidth={0.8} />
             {diameter > 14 && <circle cx={d.x} cy={d.y} r={d.radius - 2.2} fill="none" stroke="#ffe2c4" strokeOpacity={0.55} strokeWidth={1} />}
             {diameter > 10 && (
@@ -90,10 +92,10 @@ function Spiral({ narrow = false }: { narrow?: boolean }) {
 }
 
 
-/** Both drawings in their wrapper, which reaches the screen edges on phones. */
-export function CopperSpiral() {
+/** Both drawings in their wrapper, which reaches the screen edges on phones. linked: the discs lead to the chart's rows. */
+export function CopperSpiral({ linked = false }: { linked?: boolean }) {
   return (
-    <div className="relative -mx-4 overflow-hidden sm:mx-0 sm:overflow-visible">
+    <div className="relative -mx-4 overflow-hidden sm:mx-0 sm:overflow-visible" data-spiral-linked={linked ? '' : undefined}>
       <Spiral />
       <Spiral narrow />
     </div>
