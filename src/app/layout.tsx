@@ -3,6 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Consent } from '@/components/analytics/Consent';
+import { ReadingAid } from '@/components/look/ReadingAid';
 import { AUTHOR_NAME, AUTHOR_URL, PUBLISHER_NAME } from '@/lib/identity';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
@@ -108,6 +109,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <Consent />
+        <ReadingAid />
         <SpeedInsights />
       </body>
     </html>

@@ -346,7 +346,7 @@ export default function AwgWireSizeChartPage() {
             <Val v={r12.diameter_in} unit="in" src={GEO} format={INCH} /> (<Val v={r12.diameter_mm} unit="mm" src={GEO} format={MM} />).
           </p>
           <figure className="grid items-center gap-5 xl:grid-cols-[minmax(0,1fr)_230px] xl:gap-9">
-            <CopperSpiral />
+            <CopperSpiral linked />
             <figcaption className="border-t-2 border-ink pt-3 text-[15px] leading-[1.55] text-[#3d3d3d]" data-src={GEO}>
               Every disc is a cut solid copper conductor drawn to one scale from the chart&apos;s diameters, each one gauge step (
               <Num v={STEP_RATIO} src={GEO} format={{ fixed: 4 }} prefix="×" /> in diameter) smaller than the one before it: <Size s="4/0" /> on
