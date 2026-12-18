@@ -532,7 +532,7 @@
     "rules": [
       {
         "name": "The One Metal Rule",
-        "body": "Copper is the only accent color in a page's text, links and drawings. It appears as drawn conductors, link underlines and the text selection (Cut Copper at 30 %), never as a background behind prose or controls, and no second accent joins it outside charts.",
+        "body": "Copper is the only accent color in a page's text, links and drawings. It appears as drawn conductors, link underlines, the text selection (Cut Copper at 30 %) and a marked table row (Marked Row, Cut Copper at 25 % on white), never as a background behind prose or controls, and no second accent joins it outside charts.",
         "section": "colors"
       },
       {
@@ -554,6 +554,11 @@
         "name": "The Measure Rule",
         "body": "Prose stops at 35rem; tables, drawings and the H1 use the full width.",
         "section": "typography"
+      },
+      {
+        "name": "The Table First Rule",
+        "body": "On the two reference pages, the AWG chart and Table 310.16, a reader below 768 px came for the table: after the H1 and the answer comes the main table's section, then the drawing, then the page list, then the rest. The HTML keeps its order (the answer, the drawing, the page list, the table) and the move is made with `order` while the page's wrappers step aside (`display: contents` on plain divs only), so screen readers and every width from 768 px read the page as before. No other page moves its table.",
+        "section": "layout"
       },
       {
         "name": "The Flat Sheet Rule",

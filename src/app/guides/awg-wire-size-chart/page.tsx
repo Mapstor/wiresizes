@@ -308,7 +308,7 @@ export default function AwgWireSizeChartPage() {
   const sameIec = r14.iec60228_nearest_mm2 === r14.iec60228_next_larger_mm2;
   return (
     <div className={LOOK_PAGE}>
-      <article className="container pb-16">
+      <article className="table-first container pb-16">
         <ArticleSchema article={articleData} />
         <DatasetSchema
           path={ROUTE}
@@ -329,14 +329,15 @@ export default function AwgWireSizeChartPage() {
           dateModified={dates.dateModified}
         />
 
-        {/* The hero: the H1 across the top, then the answer, the spiral of every gauge and its caption */}
-        <header className="pt-10 sm:pt-12">
+        {/* The hero: the H1 across the top, then the answer, the spiral of every gauge and its caption. On phones the chart
+            moves up between the answer and the spiral, and the page list follows the spiral (.table-first, WSZ-048, D-47). */}
+        <header className="tf-head pt-10 sm:pt-12">
           <PageTitle main="AWG Wire Size Chart" sub="Diameter, Area, Resistance and Ampacity" joiner=": " />
           <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
-        <div className="mt-6 grid items-center gap-6 lg:grid-cols-[330px_minmax(0,1fr)] lg:gap-9">
-          <p className="text-[18px] leading-[1.6] text-ink sm:text-[19.5px]" data-src={GEO}>
+        <div className="tf-contents mt-6 grid items-center gap-6 lg:grid-cols-[330px_minmax(0,1fr)] lg:gap-9">
+          <p className="tf-lead text-[18px] leading-[1.6] text-ink sm:text-[19.5px]" data-src={GEO}>
             <strong className="font-bold">
               American Wire Gauge (AWG) numbers wire on a fixed geometric scale, and a smaller number is a thicker wire.
             </strong>{' '}
@@ -345,7 +346,7 @@ export default function AwgWireSizeChartPage() {
             <Val v={r14.diameter_mm} unit="mm" src={GEO} format={MM} />) across; <Size s="12" /> is{' '}
             <Val v={r12.diameter_in} unit="in" src={GEO} format={INCH} /> (<Val v={r12.diameter_mm} unit="mm" src={GEO} format={MM} />).
           </p>
-          <figure className="grid items-center gap-5 xl:grid-cols-[minmax(0,1fr)_230px] xl:gap-9">
+          <figure className="tf-figure grid items-center gap-5 xl:grid-cols-[minmax(0,1fr)_230px] xl:gap-9">
             <CopperSpiral linked />
             <figcaption className="border-t-2 border-ink pt-3 text-[15px] leading-[1.55] text-[#3d3d3d]" data-src={GEO}>
               Every disc is a cut solid copper conductor drawn to one scale from the chart&apos;s diameters, each one gauge step (
@@ -356,8 +357,8 @@ export default function AwgWireSizeChartPage() {
           </figure>
         </div>
 
-        <LookGuideBody className="mt-12 border-t border-cut-rule pt-10">
-            <nav aria-label="On this page" className="grid gap-3 border-t-2 border-ink pt-3 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4">
+        <LookGuideBody tableFirst className="mt-12 border-t border-cut-rule pt-10">
+            <nav aria-label="On this page" className="tf-toc grid gap-3 border-t-2 border-ink pt-3 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4">
               <p className="text-[15px] font-bold">On this page</p>
               <ol className="gap-x-8 text-[16.5px] sm:columns-2">
                 {TOC.map(([id, label]) => (
@@ -370,7 +371,7 @@ export default function AwgWireSizeChartPage() {
               </ol>
             </nav>
 
-            <section aria-labelledby="chart" className="space-y-4">
+            <section aria-labelledby="chart" className="tf-main space-y-4">
               <h2 id="chart" className={H2}>
                 AWG wire size chart
               </h2>

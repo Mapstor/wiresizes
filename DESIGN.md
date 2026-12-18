@@ -213,6 +213,8 @@ A centered container with 16 px gutters on phones, 24 px from 640 px and 32 px f
 
 On the AWG chart the H1 runs across the top. Below it, from 1024 px, the answer sits in a 330 px column beside the drawing; from 1280 px the drawing's caption takes its own 230 px column at the right, and below 1280 px it drops under the drawing. Under the hero a hairline opens the body: the content column beside a 17rem guides column from 1024 px, 48 px apart; on phones the guides column follows the content.
 
+**The Table First Rule.** On the two reference pages, the AWG chart and Table 310.16, a reader below 768 px came for the table: after the H1 and the answer comes the main table's section, then the drawing, then the page list, then the rest. The HTML keeps its order (the answer, the drawing, the page list, the table) and the move is made with `order` while the page's wrappers step aside (`display: contents` on plain divs only), so screen readers and every width from 768 px read the page as before. No other page moves its table.
+
 Pages without a drawing of their own (the hubs, About, Contact, the legal pages, Methodology) keep the H1 across the top and set their text in one 35rem column under it; on the homepage the copper spiral takes the place of the AWG chart's. Sections are 56 px apart. Tables keep the full content width and scroll sideways inside their own frame on small screens, the first column staying in place. Gauge entries sit in two columns from 768 px, each a 96 px drawing column beside the values. Breakpoints: 640, 768, 1024 and 1280 px.
 
 ## Elevation & Depth
