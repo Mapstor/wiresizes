@@ -253,7 +253,7 @@ export default function NecTable31016Page() {
   const dates = articleDates(ROUTE);
   return (
     <div className={LOOK_PAGE}>
-    <article className="container pb-16">
+    <article className="table-first container pb-16">
       <ArticleSchema article={articleData} />
       <DatasetSchema
         path={ROUTE}
@@ -271,14 +271,15 @@ export default function NecTable31016Page() {
         dateModified={dates.dateModified}
       />
 
-      {/* The look (D-33): the H1 across the top, then the answer beside the drawing of the table's two conditions */}
-      <header className="pt-10 sm:pt-12">
+      {/* The look (D-33): the H1 across the top, then the answer beside the drawing of the table's two conditions. On phones the
+          table moves up between the answer and the drawing, and the page list follows the drawing (.table-first, WSZ-048, D-47). */}
+      <header className="tf-head pt-10 sm:pt-12">
         <PageTitle main="NEC Table 310.16 Ampacity Chart" sub="(2023 NEC)" />
         <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
       </header>
 
-      <div className="mt-6 grid items-center gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-10">
-        <p className={LOOK_LEAD} data-src={AMP}>
+      <div className="tf-contents mt-6 grid items-center gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-10">
+        <p className={clsx(LOOK_LEAD, 'tf-lead')} data-src={AMP}>
           <strong>NEC Table 310.16 gives the allowable ampacity of insulated copper and aluminum conductors</strong> for not more than three
           current-carrying conductors in raceway, cable or earth at an ambient temperature of <Val v={TABLE_AMBIENT.c} unit="°C" src={AMP} /> (
           <Val v={TABLE_AMBIENT.f} unit="°F" src={AMP} />). For example, <Size s="12" /> copper is rated{' '}
@@ -288,6 +289,7 @@ export default function NecTable31016Page() {
         </p>
 
       <Figure
+        className="tf-figure"
         caption={
           <span data-src={AMP}>
             Every value in the table assumes these two conditions. Hotter surroundings or more conductors together lower the ampacity through
@@ -300,10 +302,10 @@ export default function NecTable31016Page() {
       </Figure>
       </div>
 
-      <LookGuideBody className="mt-12 border-t border-cut-rule pt-10">
-      <OnThisPage items={TOC} />
+      <LookGuideBody tableFirst className="mt-12 border-t border-cut-rule pt-10">
+      <OnThisPage items={TOC} className="tf-toc" />
 
-      <section aria-labelledby="table" className="space-y-4">
+      <section aria-labelledby="table" className="tf-main space-y-4">
         <h2 id="table" className={H2}>
           Table 310.16, all sizes
         </h2>

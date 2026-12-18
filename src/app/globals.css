@@ -523,6 +523,55 @@ table[data-aid] > tbody > tr[data-marked] > * {
   }
 }
 
+/* Table first on phones (WSZ-048, D-47): below 768 px the AWG chart and Table 310.16 open with their main table right
+   after the answer, then the drawing, then the page list. The article becomes one column and its wrappers step aside
+   (display: contents, plain divs only), so `order` can move the table section up; the HTML's reading order and every
+   width from 768 px stay as they were. Margins are set here because the wrappers' gaps and spacing go with them. */
+@media (max-width: 767px) {
+  .table-first {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .table-first .tf-contents {
+    display: contents;
+  }
+
+  .table-first > *,
+  .table-first .tf-contents > * {
+    order: 5;
+    min-width: 0;
+  }
+
+  .table-first .tf-contents > aside {
+    margin-top: 3rem;
+  }
+
+  .table-first .tf-head {
+    order: 0;
+  }
+
+  .table-first .tf-lead {
+    order: 1;
+    margin-top: 1.5rem;
+  }
+
+  .table-first .tf-contents > .tf-main {
+    order: 2;
+    margin-top: 2.5rem;
+  }
+
+  .table-first .tf-figure {
+    order: 3;
+    margin-top: 3.5rem;
+  }
+
+  .table-first .tf-contents > .tf-toc {
+    order: 4;
+    margin-top: 3.5rem;
+  }
+}
+
 /* Print styles */
 @media print {
   .no-print {
