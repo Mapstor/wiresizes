@@ -10,13 +10,10 @@
     "lint": "eslint",
     "test": "node --experimental-strip-types --import ./tests/register.mjs --test \"tests/**/*.test.ts\"",
     "qa:tracker": "node scripts/qa/tracker-baseline.mjs",
-    "progress": "node scripts/qa/progress.mjs"
+    "progress": "node scripts/qa/progress.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
-    "@fontsource/archivo": "^5.3.0",
-    "@fontsource/azeret-mono": "^5.3.0",
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
     "@vercel/speed-insights": "^2.0.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.562.0",

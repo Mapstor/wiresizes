@@ -1,13 +1,15 @@
 // Conductor resistance R(T) = R20 × (1 + α(T − 20)) with R20 and α from awg.json (src/lib/verified/awg.ts):
 // copper R20 from HB100 (kcmil sizes calculated), α 0.00393; aluminum EC-H19 R20 calculated from HB109
-// constants, α 0.00403, 12 AWG and larger. Power loss: 2·I²·R·L/1000 for DC or single-phase,
+// constants, α 0.00403, 12 AWG and larger; stranded wire from Michigan State University's 75 °C table, moved to other
+// temperatures by the same α (WSZ-049). Power loss: 2·I²·R·L/1000 for DC or single-phase,
 // 3·I²·R·L/1000 for three-phase (R in Ω per 1000 ft, L one way in ft), in watts.
 import { AWG_CONSTANTS, AWG_TABLE, KCMIL_TABLE, areaCmil, awgRow, conductor, sizeKeyFromAwgName } from '../verified/awg';
 import type { Material, SizeKey } from '../verified/awg';
 import { TABLE_310_16_SIZES } from '../verified/nec-310-16';
+import { r75Stranded, STRANDED_DOMAIN, STRANDED_SIG, STRANDED_SIZES, STRANDED_TEMP_C } from '../verified/stranded';
 
 export const ENGINE_ID = 'resistance';
-export const DOMAINS = ['conductor-resistance-20c'];
+export const DOMAINS = ['conductor-resistance-20c', STRANDED_DOMAIN];
 
 export const COPPER_ALPHA = AWG_CONSTANTS.copper_alpha_per_C_20C;
 export const ALUMINUM_ALPHA = AWG_CONSTANTS.aluminum_ECH19_alpha_per_C_20C;
@@ -76,6 +78,21 @@ export function powerLossWatts(amps: number, ohmsPer1000ft: number, lengthFt: nu
 
 // ── WSZ-006: the wire resistance calculator's calculation path ──────────────────────────────────────────────────────
 
+/** Solid wire from NIST's constants, or stranded wire from the 75 °C table (WSZ-049). */
+export type Stranding = 'solid' | 'stranded';
+
+/** Ω per 1000 ft of stranded wire at `tempC`: the table's 75 °C value moved along NIST's α; null for a size it doesn't list. */
+export function strandedResistanceAt(key: SizeKey, material: Material, tempC: number): number | null {
+  const at75 = r75Stranded(key, material);
+  if (at75 === null) return null;
+  return tempC === STRANDED_TEMP_C ? at75 : (at75 * atTemperature(1, material, tempC)) / atTemperature(1, material, STRANDED_TEMP_C);
+}
+
+/** Ω per 1000 ft at `tempC` for either kind of wire. */
+export function wireResistanceAt(key: SizeKey, material: Material, tempC: number, stranding: Stranding): number | null {
+  return stranding === 'stranded' ? strandedResistanceAt(key, material, tempC) : resistanceAt(key, material, tempC);
+}
+
 /** Feet in a kilometre, by the definition of the foot (0.3048 m). */
 export const FT_PER_KM = 1000 / 0.3048;
 
@@ -87,8 +104,10 @@ export const TOOL_TEMP_QUICK_C = [20, 75] as const;
 export const TOOL_LENGTH_MIN_FT = 1;
 export const TOOL_LENGTH_MAX_FT = 5000;
 
-/** Every size with a resistance for the material, thin to thick: 40 AWG to 4/0, then 250 to 2000 kcmil (aluminum EC-H19 from 12 AWG). */
-export function toolSizes(material: Material): SizeKey[] {
+/** Every size with a resistance for the material, thin to thick: 40 AWG to 4/0, then 250 to 2000 kcmil (aluminum EC-H19 from 12 AWG);
+ *  stranded, the table's sizes in either metal: 18 AWG to 500 kcmil. */
+export function toolSizes(material: Material, stranding: Stranding = 'solid'): SizeKey[] {
+  if (stranding === 'stranded') return STRANDED_SIZES;
   const awg = [...AWG_TABLE].reverse().map((row) => sizeKeyFromAwgName(row.awg));
   const kcmil = KCMIL_TABLE.map((row) => String(row.kcmil));
   return [...awg, ...kcmil].filter((key) => r20(key, material) !== null);
@@ -99,7 +118,8 @@ export function toolSizes(material: Material): SizeKey[] {
  * Ω per 1000 ft to four figures below 1 Ω and to three from 1 Ω up (awg.json: 0.9988, then 1.26, 1.59, 2.0 for 2.00),
  * so 12 AWG's 1.59 never shows as "1.590". kcmil and aluminum values are calculated from five-figure constants: 4.
  */
-export function resistanceSig(key: SizeKey, material: Material): number {
+export function resistanceSig(key: SizeKey, material: Material, stranding: Stranding = 'solid'): number {
+  if (stranding === 'stranded') return STRANDED_SIG;
   const row = material === 'Cu' ? awgRow(key) : null;
   if (!row) return 4;
   return row.r20_cu_ohm_per_1000ft < 1 ? 4 : 3;
@@ -127,11 +147,11 @@ export function areaMm2(key: SizeKey): number {
 }
 
 /** The size of the material nearest an area in mm², nearest on a log scale as gauge steps run; null for a non-positive area. */
-export function nearestSizeForMm2(mm2: number, material: Material): SizeKey | null {
+export function nearestSizeForMm2(mm2: number, material: Material, stranding: Stranding = 'solid'): SizeKey | null {
   if (!(mm2 > 0)) return null;
   let best: SizeKey | null = null;
   let bestGap = Infinity;
-  for (const key of toolSizes(material)) {
+  for (const key of toolSizes(material, stranding)) {
     const gap = Math.abs(Math.log(areaMm2(key) / mm2));
     if (gap < bestGap) {
       best = key;
@@ -155,6 +175,7 @@ export interface RunValues {
 export interface RunResult extends RunValues {
   size: SizeKey;
   material: Material;
+  stranding: Stranding;
   lengthFt: number;
   tempC: number;
   /** Significant figures of the per-1000-ft, conductor and loop values (resistanceSig) and of per km (perKmSig). */
@@ -167,36 +188,38 @@ export interface RunResult extends RunValues {
   neighbours: { size: SizeKey; conductor: number; sig: number }[];
 }
 
-function runValues(size: SizeKey, material: Material, lengthFt: number, tempC: number): RunValues | null {
-  const perKft = resistanceAt(size, material, tempC);
-  const perKm = ohmsPerKm(size, material, tempC);
+function runValues(size: SizeKey, material: Material, lengthFt: number, tempC: number, stranding: Stranding): RunValues | null {
+  const perKft = wireResistanceAt(size, material, tempC, stranding);
+  const perKm = stranding === 'solid' ? ohmsPerKm(size, material, tempC) : perKft === null ? null : (perKft * FT_PER_KM) / 1000;
   if (perKft === null || perKm === null || !(lengthFt >= 0)) return null;
   const conductorOhms = (perKft * lengthFt) / 1000;
   return { perKft, perKm, conductor: conductorOhms, loop: 2 * conductorOhms };
 }
 
 /** Resistance of a run: one conductor and a two-wire circuit, per 1000 ft and per km, at `tempC`, 20 °C and 75 °C. */
-export function resistanceRun(size: SizeKey, material: Material, lengthFt: number, tempC: number): RunResult | null {
-  const at = runValues(size, material, lengthFt, tempC);
-  const at20 = runValues(size, material, lengthFt, 20);
-  const at75 = runValues(size, material, lengthFt, 75);
+export function resistanceRun(size: SizeKey, material: Material, lengthFt: number, tempC: number, stranding: Stranding = 'solid'): RunResult | null {
+  const at = runValues(size, material, lengthFt, tempC, stranding);
+  const at20 = runValues(size, material, lengthFt, 20, stranding);
+  const at75 = runValues(size, material, lengthFt, 75, stranding);
   if (!at || !at20 || !at75) return null;
-  const sizes = commonSizes(material).includes(size) ? commonSizes(material) : toolSizes(material).filter((k) => k === size || commonSizes(material).includes(k));
+  const common = stranding === 'stranded' ? toolSizes(material, stranding) : commonSizes(material);
+  const sizes = common.includes(size) ? common : toolSizes(material).filter((k) => k === size || common.includes(k));
   const i = sizes.indexOf(size);
   const neighbours = sizes
     .slice(Math.max(0, i - 2), i + 3)
     .map((key) => ({
       size: key,
-      conductor: ((resistanceAt(key, material, tempC) as number) * lengthFt) / 1000,
-      sig: resistanceSig(key, material),
+      conductor: ((wireResistanceAt(key, material, tempC, stranding) as number) * lengthFt) / 1000,
+      sig: resistanceSig(key, material, stranding),
     }));
   return {
     size,
     material,
+    stranding,
     lengthFt,
     tempC,
-    sig: resistanceSig(size, material),
-    kmSig: PER_KM_SIG,
+    sig: resistanceSig(size, material, stranding),
+    kmSig: stranding === 'stranded' ? STRANDED_SIG : PER_KM_SIG,
     ...at,
     at20,
     at75,

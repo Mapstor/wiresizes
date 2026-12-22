@@ -6,18 +6,20 @@
 // with the Table 250.122 ground wire. A load current checks the 125 % continuous-load rule (210.20(A), 210.19(A)) and
 // sets the voltage drop, which steps the size up to the reader's target with the ground wire in proportion (250.122(B)).
 // Where 240.4(B) would let the rating protect the next smaller size, a note says so. Engine: sizeConductor in
-// src/lib/calculations/conductor-sizing.ts; its stepParts are the steps shown. Results appear only after Calculate; a
+// src/lib/calculations/conductor-sizing.ts; its stepParts are the steps shown. Results follow the inputs (D-50); a
 // share link restores them, and links of the old tool (rating, amps, load, length, distance, phase, voltage, target) still
 // work.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_HINT, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { formatValue, indefiniteArticle } from '@/lib/calculations/format';
 import { ambientRowFor, bandFor, warmestTemp } from '@/lib/calculations/ampacity';
@@ -192,6 +194,7 @@ export function WireSizeTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -357,11 +360,7 @@ export function WireSizeTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'error' in result && (
         <p role="alert" className="mt-8 max-w-[38rem] border-t-2 border-ink pt-6 text-[17px] font-semibold text-ink">
           {result.error}
@@ -392,100 +391,104 @@ function Result({
   const load = inputs.load.trim() === '' ? rating : fieldNumber(inputs.load);
   const below = r.nextSizeUp;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        <Val v={rating} unit="A" src="input" /> breaker or fuse, {METAL[inputs.material]}, <Val v={fieldNumber(inputs.length)} unit="ft" src="input" />{' '}
-        one way
-      </h2>
-      <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={CALC}>
-        <Size s={r.size} />
-      </p>
-      <p className="mt-2 text-[17px] text-ink" data-src={CALC}>
-        {METAL_FULL[inputs.material]}
-        {r.egc ? (
-          <>
-            , with {indefiniteArticle(r.egc)} <Size s={r.egc} /> ground wire
-          </>
-        ) : null}
-      </p>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">Wire size result</caption>
-          <tbody>
-            <tr className={`${ROW} border-t-2 border-t-ink`}>
-              <th scope="row" className={TH}>
-                Size the rating needs{r.limitedBy240_4D ? ', after 240.4(D)' : ''}
-              </th>
-              <td className={TD}>
-                <Size s={r.minSizeByAmpacity} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                {r.startColumnC === null ? (
-                  <>
-                    Its ampacity, <Val v={r.columnC} unit="°C" src={CALC} /> column
-                  </>
-                ) : (
-                  'Its corrected ampacity'
-                )}
-              </th>
-              <td className={TD}>
-                <Val v={r.minAmpacity} unit="A" src={CALC} format={{ upTo: 1 }} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Voltage drop with <Size s={r.size} /> at <Val v={load} unit="A" src="input" format={{ upTo: 1 }} />
-              </th>
-              <td className={TD}>
-                <Val v={r.vdVolts} unit="V" src={CALC} format={{ fixed: 2 }} />, <Val v={r.vdPct} unit="%" src={CALC} format={{ fixed: 2 }} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Ground wire{r.egcUpsized ? ', enlarged in proportion' : ''}
-              </th>
-              <td className={TD}>{r.egc ? <Size s={r.egc} /> : 'none large enough'}</td>
-            </tr>
-          </tbody>
-        </table>
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          <Val v={rating} unit="A" src="input" /> breaker or fuse, {METAL[inputs.material]}, <Val v={fieldNumber(inputs.length)} unit="ft" src="input" />{' '}
+          one way
+        </h2>
+        <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={CALC}>
+          <Size s={r.size} />
+        </p>
+        <p className="mt-2 text-[17px] text-ink" data-src={CALC}>
+          {METAL_FULL[inputs.material]}
+          {r.egc ? (
+            <>
+              , with {indefiniteArticle(r.egc)} <Size s={r.egc} /> ground wire
+            </>
+          ) : null}
+        </p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">Wire size result</caption>
+            <tbody>
+              <tr className={`${ROW} border-t-2 border-t-ink`}>
+                <th scope="row" className={TH}>
+                  Size the rating needs{r.limitedBy240_4D ? ', after 240.4(D)' : ''}
+                </th>
+                <td className={TD}>
+                  <Size s={r.minSizeByAmpacity} />
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  {r.startColumnC === null ? (
+                    <>
+                      Its ampacity, <Val v={r.columnC} unit="°C" src={CALC} /> column
+                    </>
+                  ) : (
+                    'Its corrected ampacity'
+                  )}
+                </th>
+                <td className={TD}>
+                  <Val v={r.minAmpacity} unit="A" src={CALC} format={{ upTo: 1 }} />
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Voltage drop with <Size s={r.size} /> at <Val v={load} unit="A" src="input" format={{ upTo: 1 }} />
+                </th>
+                <td className={TD}>
+                  <Val v={r.vdVolts} unit="V" src={CALC} format={{ fixed: 2 }} />, <Val v={r.vdPct} unit="%" src={CALC} format={{ fixed: 2 }} />
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Ground wire{r.egcUpsized ? ', enlarged in proportion' : ''}
+                </th>
+                <td className={TD}>{r.egc ? <Size s={r.egc} /> : 'none large enough'}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-5 space-y-3">
+          {!r.meetsTarget && (
+            <p className={`${NOTE} font-semibold`} data-src={CALC}>
+              Even the largest size in Table 310.16 stays above your <Val v={Number(inputs.target)} unit="%" src="input" /> target.
+            </p>
+          )}
+          {below && (
+            <p className={NOTE} data-src={OCPD}>
+              NEC 240.4(B) also lets this <Val v={rating} unit="A" src="input" /> breaker or fuse protect <Size s={below.size} /> {METAL[inputs.material]},
+              good for <Val v={below.ampacity} unit="A" src={CALC} format={{ upTo: 1 }} /> here, when the load is at most{' '}
+              <Val v={below.maxLoadA} unit="A" src={CALC} format={{ upTo: 1 }} /> (<Val v={below.maxContinuousA} unit="A" src={CALC} format={{ upTo: 1 }} /> if
+              continuous) and the circuit does not supply more than one receptacle for cord-and-plug-connected portable loads.
+            </p>
+          )}
+        </div>
       </div>
-      <div className="mt-5 space-y-3">
-        {!r.meetsTarget && (
-          <p className={`${NOTE} font-semibold`} data-src={CALC}>
-            Even the largest size in Table 310.16 stays above your <Val v={Number(inputs.target)} unit="%" src="input" /> target.
-          </p>
-        )}
-        {below && (
-          <p className={NOTE} data-src={OCPD}>
-            NEC 240.4(B) also lets this <Val v={rating} unit="A" src="input" /> breaker or fuse protect <Size s={below.size} /> {METAL[inputs.material]},
-            good for <Val v={below.ampacity} unit="A" src={CALC} format={{ upTo: 1 }} /> here, when the load is at most{' '}
-            <Val v={below.maxLoadA} unit="A" src={CALC} format={{ upTo: 1 }} /> (<Val v={below.maxContinuousA} unit="A" src={CALC} format={{ upTo: 1 }} /> if
-            continuous) and the circuit does not supply more than one receptacle for cord-and-plug-connected portable loads.
-          </p>
-        )}
+      <div className={RESULT_WORK}>
+        <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
+          {r.stepParts.map((parts, k) => (
+            <li key={k}>
+              <ValText parts={parts} />
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={CONT}>
+          The drop target is yours. An informational note in the 2023 NEC (215.2(A)) ties a feeder drop of up to{' '}
+          <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={CONT} />, and <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={CONT} /> for feeder and
+          branch circuit together, to reasonable efficiency: advice, not a rule. A dwelling service is sized from Table 310.12 instead: see the{' '}
+          <Link href="/calculators/service-entrance-calculator" className={LINK}>
+            service entrance calculator
+          </Link>
+          .{' '}
+          <Link href="/methodology#wire-size-method" className={LINK}>
+            How the calculator picks a size
+          </Link>
+          .
+        </p>
       </div>
-      <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={CONT}>
-        The drop target is yours. An informational note in the 2023 NEC (215.2(A)) ties a feeder drop of up to{' '}
-        <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={CONT} />, and <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={CONT} /> for feeder and
-        branch circuit together, to reasonable efficiency: advice, not a rule. A dwelling service is sized from Table 310.12 instead: see the{' '}
-        <Link href="/calculators/service-entrance-calculator" className={LINK}>
-          service entrance calculator
-        </Link>
-        .{' '}
-        <Link href="/methodology#wire-size-method" className={LINK}>
-          How the calculator picks a size
-        </Link>
-        .
-      </p>
       <ResultActions shareUrl={shareUrl} />
     </section>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
@@ -133,7 +133,6 @@ export default function ElectricalPowerCalculationsPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main="Electrical Power Calculations" sub="Watts, Volts and Amps" joiner=": " />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -399,7 +398,11 @@ export default function ElectricalPowerCalculationsPage() {
               <Link href="/calculators/volts-to-amps-calculator" className={LINK}>
                 volts to amps calculator
               </Link>{' '}
-              draws the current of both kinds of load against voltage.
+              draws the current of both kinds of load against voltage, and the{' '}
+              <Link href="/calculators/btu-to-watts-calculator" className={LINK}>
+                BTU to watts calculator
+              </Link>{' '}
+              turns the heater&apos;s watts into Btu per hour.
             </p>
           </section>
 
@@ -469,6 +472,7 @@ export default function ElectricalPowerCalculationsPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

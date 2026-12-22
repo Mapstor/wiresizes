@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
+import { Trade, WireConduitTable } from '@/components/content/ServiceConduit';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -30,6 +31,8 @@ import {
 import { SERVICE_VOLTS } from '@/lib/calculations/service-lookup';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { CONDUIT_FILL_DOMAIN, serviceConduit, tradeFor } from '@/lib/service-conduit';
+import { UTILITY_DOMAINS, utility, utilityRow } from '@/lib/verified/utility-service-conduit';
 import { GUIDE_200, RATING_ROWS } from '@/lib/service-guides';
 import type { RatingRow } from '@/lib/service-guides';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
@@ -85,12 +88,29 @@ const GEC = S.gecForCuService;
 const D100 = G.drop100;
 const D175 = G.drop175;
 if (!AL.protection.nextSizeUp || CU.protection.nextSizeUp) throw new Error('200 A guide: the 240.4(B) paragraph no longer fits the data');
+// the conduit section (Annex C, three conductors of one size) and what three utilities ask for at this rating
+const FILL = CONDUIT_FILL_DOMAIN;
+const CONDUIT = serviceConduit(G.ratingA);
+const LOOSE = tradeFor('emt', { material: 'al', size: S.alCca, concentric: true });
+const ASKS = ['pge', 'idaho-power', 'pse'].map((id) => {
+  const u = utility(id);
+  const row = utilityRow(u, G.ratingA);
+  if (!row) throw new Error(`200 A guide: ${id} gives no conduit for ${G.ratingA} A`);
+  return { u, row };
+});
+const [PGE, IDAHO, PSE] = ASKS;
+if (
+  (['rmc', 'pvc-40', 'pvc-80'] as const).some((r) => CONDUIT.cu[r].trade !== CONDUIT.cu.emt.trade) ||
+  (['emt', 'rmc', 'pvc-40'] as const).some((r) => CONDUIT.al[r].trade !== CONDUIT.cu.emt.trade) ||
+  CONDUIT.al['pvc-80'].trade !== LOOSE.trade ||
+  !IDAHO.row.exception_trade ||
+  !PSE.row.minimum
+) {
+  throw new Error('200 A guide: the conduit sentences no longer fit the data');
+}
 const FIRST = RATING_ROWS[0];
 const LAST = RATING_ROWS[RATING_ROWS.length - 1];
 
-// phones: the comparison table's header widths and padding give way so its three columns fit 390 px
-const TIGHT_TH = 'max-sm:!min-w-0 max-sm:!px-2';
-const TIGHT_TD = 'max-sm:!px-2';
 /** A row header that names a use in words: the body face, wrapping. */
 const USE_TH = '!whitespace-normal !font-display !font-normal';
 
@@ -99,6 +119,7 @@ const TOC: ([string, string] | [string, string, string])[] = [
   ['which-table', 'Which table applies'],
   ['subpanel', `A ${G.ratingA} A subpanel feeder`, SVC],
   ['ground-wires', 'Ground wires'],
+  ['conduit', `Conduit for a ${G.ratingA} A service`, SVC],
   ['voltage-drop', 'Voltage drop on a long run'],
   ['ratings', 'Other ratings'],
   ['faq', 'Questions'],
@@ -172,7 +193,6 @@ export default function WireSizeFor200AmpPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main="Wire Size for 200 Amp Service" sub="2/0 Copper or 4/0 Aluminum" joiner=": " src={SVC} />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -239,37 +259,37 @@ export default function WireSizeFor200AmpPage() {
             <DataTable id="two-tables-200" variant="ruled" src={AMP} caption={`The conductors for ${G.ratingA} A from each table`}>
               <thead>
                 <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
                     Use
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Copper
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Aluminum
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={SVC}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={SVC}>
                     Dwelling service, Table 310.12
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={CU.dwelling} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={AL.dwelling} />
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={AMP}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={AMP}>
                     Other feeder, Table 310.16
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={CU.feeder} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={AL.feeder} />
                   </td>
                 </tr>
@@ -357,6 +377,50 @@ export default function WireSizeFor200AmpPage() {
             </Figure>
           </section>
 
+          <section aria-labelledby="conduit" className="space-y-5">
+            <h2 id="conduit" className={H2} data-src={SVC}>
+              Conduit for a <Val v={G.ratingA} unit="A" src={SVC} /> service
+            </h2>
+            <p className={P} data-src={FILL}>
+              Three <Size s={S.cu} /> copper THWN-2 conductors, the two hots and the neutral, need <Trade t={CONDUIT.cu.emt} metric /> in EMT,
+              rigid metal conduit or PVC of either schedule. Three <Size s={S.alCca} /> aluminum XHHW-2 conductors with compact stranding fit
+              the same size, except in Schedule 80 PVC, which takes <Trade t={CONDUIT.al['pvc-80']} />. The counts are those of the NEC&apos;s
+              Annex C for conductors of one size, so a smaller neutral fits as well.
+            </p>
+            <WireConduitTable
+              id="conduit-200"
+              wires={[
+                { material: 'cu', size: S.cu },
+                { material: 'al', size: S.alCca },
+                { material: 'al', size: S.alCca, concentric: true },
+              ]}
+            />
+            <p className={P} data-src={PGE.u.domain}>
+              That is the code&apos;s minimum for wires your electrician pulls. An underground service whose cable the utility pulls follows the
+              utility&apos;s own rules, and they ask for more: at <Val v={G.ratingA} unit="A" src={PGE.u.domain} /> {PGE.u.utility} lists a{' '}
+              <span data-src={PGE.u.domain}>{PGE.row.trade} in</span> conduit,{' '}
+              <span data-src={IDAHO.u.domain}>
+                {IDAHO.u.utility} {IDAHO.row.trade} in, or {IDAHO.row.exception_trade} in where it says so,
+              </span>{' '}
+              and{' '}
+              <span data-src={PSE.u.domain}>
+                {PSE.u.utility} at least {PSE.row.trade} in
+              </span>
+              . Read your utility&apos;s service requirements before the trench is dug.
+            </p>
+            <p className={P} data-src={FILL}>
+              The{' '}
+              <Link href="/calculators/conduit-fill-calculator" className={LINK}>
+                conduit fill calculator
+              </Link>{' '}
+              has the other raceways and insulation types, and the{' '}
+              <Link href="/calculators/service-entrance-calculator#conduit" className={LINK}>
+                service entrance page
+              </Link>{' '}
+              a conduit chart for every rating from <Val v={100} unit="A" src={SVC} /> to <Val v={LAST.ratingA} unit="A" src={SVC} />.
+            </p>
+          </section>
+
           <section aria-labelledby="voltage-drop" className="space-y-5">
             <h2 id="voltage-drop" className={H2}>
               Voltage drop on a long run
@@ -398,7 +462,11 @@ export default function WireSizeFor200AmpPage() {
               <Link href="/calculators/service-entrance-calculator" className={LINK}>
                 service entrance calculator
               </Link>{' '}
-              takes your length and load.
+              takes your length and load, and the{' '}
+              <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+                voltage drop calculator
+              </Link>{' '}
+              any other wire size, conductors in parallel included.
             </p>
           </section>
 
@@ -446,6 +514,22 @@ export default function WireSizeFor200AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={SVC}>
+                What size conduit for a <Val v={G.ratingA} unit="A" src={SVC} /> service?
+              </h3>
+              <p className={P} data-src={FILL}>
+                By the NEC, <Trade t={CONDUIT.cu.emt} /> for three <Size s={S.cu} /> copper or three compact <Size s={S.alCca} /> aluminum
+                conductors, and <Trade t={CONDUIT.al['pvc-80']} /> for the aluminum in Schedule 80 PVC. For cable the utility pulls
+                underground, its own rules decide:{' '}
+                <span data-src={IDAHO.u.domain}>
+                  {IDAHO.row.trade} in at {IDAHO.u.utility},
+                </span>{' '}
+                <span data-src={PGE.u.domain}>
+                  {PGE.row.trade} in at {PGE.u.utility}.
+                </span>
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <h3 className={H3} data-src={SVC}>
                 Copper or aluminum for <Val v={G.ratingA} unit="A" src={SVC} />?
               </h3>
               <p className={P} data-src={SVC}>
@@ -483,7 +567,7 @@ export default function WireSizeFor200AmpPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[SVC, AMP, TERM, OCPD, LOAD, GND, RES, GEO]}
+              domains={[SVC, AMP, TERM, OCPD, LOAD, GND, FILL, RES, GEO, ...UTILITY_DOMAINS]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -498,6 +582,7 @@ export default function WireSizeFor200AmpPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

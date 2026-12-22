@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -120,7 +120,7 @@ function QuickTable({ q }: { q: (typeof QUICK)[number] }) {
             Wire
           </th>
           {QUICK_TRADES.map((t) => (
-            <th key={t} scope="col" className={clsx(RTH, '!min-w-[3.6em] !px-2')}>
+            <th key={t} scope="col" className={clsx(RTH, 'sm:!min-w-[3.6em] sm:!px-2')}>
               {t}
             </th>
           ))}
@@ -133,7 +133,7 @@ function QuickTable({ q }: { q: (typeof QUICK)[number] }) {
               <Size s={r.size} />
             </th>
             {r.counts.map((n, k) => (
-              <td key={k} className={clsx(RTD, '!min-w-[3.6em] !px-2')}>
+              <td key={k} className={clsx(RTD, 'sm:!min-w-[3.6em] sm:!px-2')}>
                 <Num v={n} src={SRC} />
               </td>
             ))}
@@ -157,7 +157,6 @@ export default function ConduitFillCalculatorPage() {
             The most wires of one size that fit in each trade size of {RACEWAYS.length} kinds of conduit and tubing, from the tables in the
             2023 NEC&apos;s Annex C, and the smallest trade size for the wires you need to pull.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -393,6 +392,7 @@ export default function ConduitFillCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

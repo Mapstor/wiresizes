@@ -27,7 +27,8 @@ interface GoldenCase {
 }
 const cases = golden.cases as unknown as GoldenCase[];
 const ROUTE = '/guides/wire-size-for-200-amp';
-const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'conductor-resistance-20c', 'awg-geometry'];
+// Annex C and the three utilities since the conduit section (WSZ-049)
+const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'conductor-resistance-20c', 'awg-geometry', 'nec-ch9-fill', 'utility-pge-063927', 'utility-idaho-power-conduit', 'utility-pse-1218'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 /** A source file with its comments removed, so a test reads only what renders or runs. */
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
@@ -102,7 +103,7 @@ describe('WSZ-008c sources and wording', () => {
   const registry = parseCsv(read('../research/data-sources.csv')) as Record<string, string>[];
   const pageMap = parseCsv(read('../research/page-map.csv')) as Record<string, string>[];
 
-  it('the eight sources agree on /methodology, the registry and the page map', () => {
+  it('the twelve sources agree on /methodology, the registry and the page map', () => {
     const listed = METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain);
     assert.deepEqual([...listed].sort(), [...CITED].sort());
     const terminals = METHODOLOGY_SECTIONS.find((s) => s.domain === 'nec-110-14c');
@@ -126,7 +127,8 @@ describe('WSZ-008c sources and wording', () => {
 
   it('nothing from the candidate installation row on the guide', () => {
     const page = code('../src/app/guides/wire-size-for-200-amp/page.tsx');
-    for (const s of ['230.24', '230.79', '300.5', 'burial', 'utility', 'service drop', 'permit']) assert.ok(!page.includes(s), s);
+    // what a utility asks for has its own verified sources since WSZ-049; the candidate row's other topics stay off
+    for (const s of ['230.24', '230.79', '300.5', 'burial', 'service drop', 'permit']) assert.ok(!page.includes(s), s);
   });
 
   it('D-39: no page that renders says "main power feeder" (the held 100 A guide waits for its rebuild)', () => {

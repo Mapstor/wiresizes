@@ -4,17 +4,19 @@
 // research/page-specs.md "WSZ-007"; D-35). Every number comes from the power engine's converter path
 // (src/lib/calculations/power.ts: convertToAmps, convertFromAmps, ampsAtVolts, ampsFromResistance): three-phase loads run
 // through the three-phase calculator's own path, single-phase loads through S = V × I and P = S × PF, DC through P = V × I
-// (power factor 1), and a resistance through Ohm's law. Results appear only after Calculate and explain each
+// (power factor 1), and a resistance through Ohm's law. Results follow the inputs (D-50) and explain each
 // number; a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { ValueBars } from '@/components/look/ValueBars';
 import type { ValueBarRow } from '@/components/look/ValueBars';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { POWER_FACTOR_INVALID_MESSAGE, SINGLE_PHASE_VOLTS, THREE_PHASE_VOLTS, powerFactorValid } from '@/lib/calculations/inputs';
 import {
@@ -191,6 +193,7 @@ export function PowerConverterTool({ mode }: { mode: ConverterMode }) {
     setInputs(next);
     setResult(compute(mode, next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS[mode], (i) => compute(mode, i), setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
@@ -336,11 +339,7 @@ export function PowerConverterTool({ mode }: { mode: ConverterMode }) {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'ohm' in result && <OhmOutcome r={result.ohm} headingRef={headingRef} shareUrl={shareUrl} />}
       {result && 'conv' in result && (
         <ConvOutcome mode={mode} dc={result.inputs.phases === 'dc'} r={result.conv} headingRef={headingRef} shareUrl={shareUrl} />
@@ -473,118 +472,121 @@ function ConvOutcome({
   }));
 
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className={HEADING}>
-        {fromAmps ? <>Power of {I}</> : <>Current of {kwEntered ? P : S}</>} at {V} {circuit}
-        {PF && (
-          <>
-            , power factor {PF}
-          </>
-        )}
-      </h2>
-      <p className={BIG}>{fromAmps ? P : I}</p>
-      <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
-        {fromAmps ? (
-          dc ? (
-            <>of power.</>
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className={HEADING}>
+          {fromAmps ? <>Power of {I}</> : <>Current of {kwEntered ? P : S}</>} at {V} {circuit}
+          {PF && (
+            <>
+              , power factor {PF}
+            </>
+          )}
+        </h2>
+        <p className={BIG}>{fromAmps ? P : I}</p>
+        <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
+          {fromAmps ? (
+            dc ? (
+              <>of power.</>
+            ) : (
+              <>
+                of real power, the part that does the work. The load draws {S} of apparent power{three ? ', with this current in each of the three lines' : ''}.
+              </>
+            )
           ) : (
             <>
-              of real power, the part that does the work. The load draws {S} of apparent power{three ? ', with this current in each of the three lines' : ''}.
+              {three ? 'in each of the three lines.' : 'in the circuit.'}{' '}
+              {dc ? null : P && PF ? (
+                <>The load draws {S} of apparent power, of which {P} is real power, the part that does the work.</>
+              ) : (
+                <>Add a power factor to get the real and reactive power; the current is the same either way.</>
+              )}
             </>
-          )
-        ) : (
+          )}
+        </p>
+
+        <ValuesTable rows={rows} />
+      </div>
+      <div className={RESULT_WORK}>
+        <div className={PROSE}>
+          {dc && !fromAmps && (
+            <p data-src={SI}>
+              <strong>The current:</strong> I = P ÷ V = <Val v={pW} unit="W" src="input" /> ÷ {V} {eq(r.amps, pW / r.volts)} {I}.
+            </p>
+          )}
+          {dc && fromAmps && P && (
+            <p data-src={SI}>
+              <strong>The power:</strong> P = V × I = {V} × {I} {eq((r.kw as number) * 1000, r.volts * r.amps)} {P}.
+            </p>
+          )}
+          {!dc && fromAmps && P && PF && (
+            <p data-src={three ? DOE : EIA}>
+              <strong>The real power:</strong> P = {sqrt}V × I × PF = {sqrt}
+              {V} × {I} × {PF} {eq((r.kw as number) * 1000, m * r.volts * r.amps * (r.pf as number))} {P}.
+            </p>
+          )}
+          {!dc && fromAmps && (
+            <p data-src={three ? MIT : EIA}>
+              <strong>The apparent power:</strong> S = {sqrt}V × I = {sqrt}
+              {V} × {I} {eq(r.kva * 1000, m * r.volts * r.amps)} {S}.
+            </p>
+          )}
+          {!dc && kwEntered && PF && P && (
+            <p data-src={three ? DOE : EIA}>
+              <strong>The current:</strong> I = P ÷ ({sqrt}V × PF) = <Val v={pW} unit="W" src="input" /> ÷ ({sqrt}
+              {V} × {PF}) {eq(r.amps, pW / (m * r.volts * (r.pf as number)))} {I}.
+            </p>
+          )}
+          {kvaEntered && (
+            <p data-src={three ? MIT : EIA}>
+              <strong>The current:</strong> I = S ÷ {three ? '(√3 × V)' : 'V'} = <Val v={sShown * 1000} unit="VA" src="input" /> ÷{' '}
+              {three ? <>(√3 × {V})</> : V} {eq(r.amps, (sShown * 1000) / (m * r.volts))} {I}.
+            </p>
+          )}
+          {!dc && kwEntered && PF && P && (
+            <p data-src={EIA}>
+              <strong>The apparent power:</strong> S = P ÷ PF = {P} ÷ {PF} {eq(r.kva * k, (pShown as number) / (r.pf as number))} {S}.
+            </p>
+          )}
+          {kvaEntered && PF && P && (
+            <p data-src={EIA}>
+              <strong>The real power:</strong> P = S × PF = {S} × {PF} {eq((r.kw as number) * k, sShown * (r.pf as number))} {P}.
+            </p>
+          )}
+          {Q && P && (
+            <p data-src={PFC}>
+              <strong>The reactive power:</strong> Q = √(S² − P²) = √(({S})² − ({P})²){' '}
+              {eq(r.kvar as number, Math.sqrt(Math.max(0, sShown * sShown - (pShown as number) * (pShown as number))))} {Q}.
+            </p>
+          )}
+          {three && (
+            <p data-src={MIT}>
+              √3, about <Num v={r4(SQRT3)} src={CALC} />, is the ratio of the line-to-line to the line-to-neutral voltage.
+            </p>
+          )}
+        </div>
+
+        {!dc && (
           <>
-            {three ? 'in each of the three lines.' : 'in the circuit.'}{' '}
-            {dc ? null : P && PF ? (
-              <>The load draws {S} of apparent power, of which {P} is real power, the part that does the work.</>
-            ) : (
-              <>Add a power factor to get the real and reactive power; the current is the same either way.</>
-            )}
+            <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.65] text-ink">
+              The current of the same load at {three ? 'the nominal three-phase voltages' : 'other voltages'}: it falls as the voltage rises.
+            </p>
+            <div className="mt-4 max-w-[40rem]">
+              <ValueBars rows={bars} label={`Current of the same load at ${three ? 'three-phase' : 'single-phase'} voltages`} />
+            </div>
           </>
         )}
-      </p>
 
-      <ValuesTable rows={rows} />
-
-      <div className={PROSE}>
-        {dc && !fromAmps && (
-          <p data-src={SI}>
-            <strong>The current:</strong> I = P ÷ V = <Val v={pW} unit="W" src="input" /> ÷ {V} {eq(r.amps, pW / r.volts)} {I}.
-          </p>
-        )}
-        {dc && fromAmps && P && (
-          <p data-src={SI}>
-            <strong>The power:</strong> P = V × I = {V} × {I} {eq((r.kw as number) * 1000, r.volts * r.amps)} {P}.
-          </p>
-        )}
-        {!dc && fromAmps && P && PF && (
-          <p data-src={three ? DOE : EIA}>
-            <strong>The real power:</strong> P = {sqrt}V × I × PF = {sqrt}
-            {V} × {I} × {PF} {eq((r.kw as number) * 1000, m * r.volts * r.amps * (r.pf as number))} {P}.
-          </p>
-        )}
-        {!dc && fromAmps && (
-          <p data-src={three ? MIT : EIA}>
-            <strong>The apparent power:</strong> S = {sqrt}V × I = {sqrt}
-            {V} × {I} {eq(r.kva * 1000, m * r.volts * r.amps)} {S}.
-          </p>
-        )}
-        {!dc && kwEntered && PF && P && (
-          <p data-src={three ? DOE : EIA}>
-            <strong>The current:</strong> I = P ÷ ({sqrt}V × PF) = <Val v={pW} unit="W" src="input" /> ÷ ({sqrt}
-            {V} × {PF}) {eq(r.amps, pW / (m * r.volts * (r.pf as number)))} {I}.
-          </p>
-        )}
-        {kvaEntered && (
-          <p data-src={three ? MIT : EIA}>
-            <strong>The current:</strong> I = S ÷ {three ? '(√3 × V)' : 'V'} = <Val v={sShown * 1000} unit="VA" src="input" /> ÷{' '}
-            {three ? <>(√3 × {V})</> : V} {eq(r.amps, (sShown * 1000) / (m * r.volts))} {I}.
-          </p>
-        )}
-        {!dc && kwEntered && PF && P && (
-          <p data-src={EIA}>
-            <strong>The apparent power:</strong> S = P ÷ PF = {P} ÷ {PF} {eq(r.kva * k, (pShown as number) / (r.pf as number))} {S}.
-          </p>
-        )}
-        {kvaEntered && PF && P && (
-          <p data-src={EIA}>
-            <strong>The real power:</strong> P = S × PF = {S} × {PF} {eq((r.kw as number) * k, sShown * (r.pf as number))} {P}.
-          </p>
-        )}
-        {Q && P && (
-          <p data-src={PFC}>
-            <strong>The reactive power:</strong> Q = √(S² − P²) = √(({S})² − ({P})²){' '}
-            {eq(r.kvar as number, Math.sqrt(Math.max(0, sShown * sShown - (pShown as number) * (pShown as number))))} {Q}.
-          </p>
-        )}
-        {three && (
-          <p data-src={MIT}>
-            √3, about <Num v={r4(SQRT3)} src={CALC} />, is the ratio of the line-to-line to the line-to-neutral voltage.
-          </p>
-        )}
+        <Footer
+          assumed={
+            dc
+              ? 'Assumed: a steady DC voltage and current.'
+              : three
+                ? 'Assumed: a balanced load with sinusoidal voltage and current, the same current in all three lines. V is the voltage between two lines and I the current in one line; the powers are for the whole load.'
+                : 'Assumed: sinusoidal voltage and current; the current is the current in the circuit’s conductors.'
+          }
+          method={dc ? 'si-units' : three ? 'three-phase-power' : 'power-terms'}
+        />
       </div>
-
-      {!dc && (
-        <>
-          <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.65] text-ink">
-            The current of the same load at {three ? 'the nominal three-phase voltages' : 'other voltages'}: it falls as the voltage rises.
-          </p>
-          <div className="mt-4 max-w-[40rem]">
-            <ValueBars rows={bars} label={`Current of the same load at ${three ? 'three-phase' : 'single-phase'} voltages`} />
-          </div>
-        </>
-      )}
-
-      <Footer
-        assumed={
-          dc
-            ? 'Assumed: a steady DC voltage and current.'
-            : three
-              ? 'Assumed: a balanced load with sinusoidal voltage and current, the same current in all three lines. V is the voltage between two lines and I the current in one line; the powers are for the whole load.'
-              : 'Assumed: sinusoidal voltage and current; the current is the current in the circuit’s conductors.'
-        }
-        method={dc ? 'si-units' : three ? 'three-phase-power' : 'power-terms'}
-      />
       <ResultActions shareUrl={shareUrl} />
     </section>
   );
@@ -596,32 +598,36 @@ function OhmOutcome({ r, headingRef, shareUrl }: { r: OhmResult; headingRef: Rea
   const I = <Val v={r4(r.amps)} unit="A" src={CALC} />;
   const W = <Val v={r4(r.watts)} unit="W" src={CALC} />;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className={HEADING}>
-        Current through {R} at {V}
-      </h2>
-      <p className={BIG}>{I}</p>
-      <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">through the resistance, which takes {W} of power.</p>
-      <ValuesTable
-        rows={[
-          { key: 'i', label: 'Current', value: I },
-          { key: 'p', label: 'Power', value: W },
-          { key: 'v', label: 'Voltage', value: V },
-          { key: 'r', label: 'Resistance', value: R },
-        ]}
-      />
-      <div className={PROSE} data-src={SI}>
-        <p>
-          <strong>The current, by Ohm&apos;s law:</strong> I = V ÷ R = {V} ÷ {R} {eq(r.amps, r.volts / r.ohms)} {I}.
-        </p>
-        <p>
-          <strong>The power:</strong> P = V × I = {V} × {I} {eq(r.watts, r.volts * r4(r.amps))} {W}.
-        </p>
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className={HEADING}>
+          Current through {R} at {V}
+        </h2>
+        <p className={BIG}>{I}</p>
+        <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">through the resistance, which takes {W} of power.</p>
+        <ValuesTable
+          rows={[
+            { key: 'i', label: 'Current', value: I },
+            { key: 'p', label: 'Power', value: W },
+            { key: 'v', label: 'Voltage', value: V },
+            { key: 'r', label: 'Resistance', value: R },
+          ]}
+        />
       </div>
-      <Footer
-        assumed="Assumed: a resistance that stays the same at this voltage; on AC, a purely resistive load, so the current and voltage are in step."
-        method="si-units"
-      />
+      <div className={RESULT_WORK}>
+        <div className={PROSE} data-src={SI}>
+          <p>
+            <strong>The current, by Ohm&apos;s law:</strong> I = V ÷ R = {V} ÷ {R} {eq(r.amps, r.volts / r.ohms)} {I}.
+          </p>
+          <p>
+            <strong>The power:</strong> P = V × I = {V} × {I} {eq(r.watts, r.volts * r4(r.amps))} {W}.
+          </p>
+        </div>
+        <Footer
+          assumed="Assumed: a resistance that stays the same at this voltage; on AC, a purely resistive load, so the current and voltage are in step."
+          method="si-units"
+        />
+      </div>
       <ResultActions shareUrl={shareUrl} />
     </section>
   );

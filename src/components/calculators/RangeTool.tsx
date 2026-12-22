@@ -4,15 +4,17 @@
 // load of a range, of a cooktop with one or two wall ovens on one circuit, or of one oven or cooktop, by NEC 2023 Table
 // 220.55 and its notes; its current at 240 or 208 V; and the wire and ground wire for the circuit rating the
 // appliance's instructions give. Engine: rangeRun in src/lib/calculations/range-circuit.ts; its stepParts are the steps
-// shown. Results appear only after Calculate; a share link restores them.
+// shown. Results follow the inputs (D-50); a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_HINT, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { formatValue, indefiniteArticle } from '@/lib/calculations/format';
 import { ENGINE_ID, RANGE_CIRCUITS, RANGE_ERROR_MESSAGES, isRangeError, rangeRun } from '@/lib/calculations/range-circuit';
@@ -142,6 +144,7 @@ export function RangeTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -271,11 +274,7 @@ export function RangeTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'error' in result && (
         <p role="alert" className="mt-8 max-w-[38rem] border-t-2 border-ink pt-6 text-[17px] font-semibold text-ink">
           {result.error}
@@ -330,97 +329,101 @@ function Result({
     load: Math.round(r.amps * 100) / 100,
   })}`;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        {heading(inputs, r)}
-      </h2>
-      <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={CALC}>
-        <Val v={r.amps} unit="A" src={CALC} format={{ upTo: 2 }} />
-      </p>
-      <p className="mt-2 text-[17px] text-ink" data-src={CALC}>
-        branch-circuit load, <Val v={r.loadKw} unit="kW" src={CALC} format={{ upTo: 2 }} />; on {indefiniteArticle(r.circuitA)}{' '}
-        <Val v={r.circuitA} unit="A" src="input" /> circuit, <Size s={r.size} /> {METAL_FULL[inputs.material]}
-        {r.egc ? (
-          <>
-            {' '}
-            with {indefiniteArticle(r.egc)} <Size s={r.egc} /> ground wire
-          </>
-        ) : null}
-      </p>
-      {!r.circuitCarriesLoad && (
-        <p className={`mt-4 ${NOTE} font-semibold`} data-src={CALC}>
-          The <Val v={r.circuitA} unit="A" src="input" /> circuit is below the <Val v={r.amps} unit="A" src={CALC} format={{ upTo: 2 }} /> the appliance
-          draws by Table 220.55. Use the circuit its instructions give.
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          {heading(inputs, r)}
+        </h2>
+        <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={CALC}>
+          <Val v={r.amps} unit="A" src={CALC} format={{ upTo: 2 }} />
         </p>
-      )}
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">Range circuit result</caption>
-          <tbody>
-            <tr className={`${ROW} border-t-2 border-t-ink`}>
-              <th scope="row" className={TH}>
-                Branch-circuit load, Table 220.55
-              </th>
-              <td className={TD}>
-                <Val v={r.loadKw} unit="kW" src={CALC} format={{ upTo: 2 }} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Current at <Val v={inputs.volts} unit="V" src="input" />
-              </th>
-              <td className={TD}>
-                <Val v={r.amps} unit="A" src={CALC} format={{ upTo: 2 }} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Wire for the <Val v={r.circuitA} unit="A" src="input" /> circuit, <Val v={r.columnC} unit="°C" src={CALC} /> column
-              </th>
-              <td className={TD}>
-                <Size s={r.size} /> (<Val v={r.ampacity} unit="A" src={CALC} />)
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Ground wire
-              </th>
-              <td className={TD}>{r.egc ? <Size s={r.egc} /> : '–'}</td>
-            </tr>
-          </tbody>
-        </table>
+        <p className="mt-2 text-[17px] text-ink" data-src={CALC}>
+          branch-circuit load, <Val v={r.loadKw} unit="kW" src={CALC} format={{ upTo: 2 }} />; on {indefiniteArticle(r.circuitA)}{' '}
+          <Val v={r.circuitA} unit="A" src="input" /> circuit, <Size s={r.size} /> {METAL_FULL[inputs.material]}
+          {r.egc ? (
+            <>
+              {' '}
+              with {indefiniteArticle(r.egc)} <Size s={r.egc} /> ground wire
+            </>
+          ) : null}
+        </p>
+        {!r.circuitCarriesLoad && (
+          <p className={`mt-4 ${NOTE} font-semibold`} data-src={CALC}>
+            The <Val v={r.circuitA} unit="A" src="input" /> circuit is below the <Val v={r.amps} unit="A" src={CALC} format={{ upTo: 2 }} /> the appliance
+            draws by Table 220.55. Use the circuit its instructions give.
+          </p>
+        )}
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">Range circuit result</caption>
+            <tbody>
+              <tr className={`${ROW} border-t-2 border-t-ink`}>
+                <th scope="row" className={TH}>
+                  Branch-circuit load, Table 220.55
+                </th>
+                <td className={TD}>
+                  <Val v={r.loadKw} unit="kW" src={CALC} format={{ upTo: 2 }} />
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Current at <Val v={inputs.volts} unit="V" src="input" />
+                </th>
+                <td className={TD}>
+                  <Val v={r.amps} unit="A" src={CALC} format={{ upTo: 2 }} />
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Wire for the <Val v={r.circuitA} unit="A" src="input" /> circuit, <Val v={r.columnC} unit="°C" src={CALC} /> column
+                </th>
+                <td className={TD}>
+                  <Size s={r.size} /> (<Val v={r.ampacity} unit="A" src={CALC} />)
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Ground wire
+                </th>
+                <td className={TD}>{r.egc ? <Size s={r.egc} /> : '–'}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        {maker && (
+          <p className={`mt-5 ${NOTE}`} data-src={MFR_DOMAIN}>
+            For a range of this rating, Whirlpool&apos;s freestanding range manual ({WHIRLPOOL_RANGE.doc}) calls for{' '}
+            {maker.circuitsA.map((a, k) => (
+              <span key={a}>
+                {k > 0 ? ' or ' : ''}
+                <Val v={a} unit="A" src={MFR_DOMAIN} />
+              </span>
+            ))}
+            . Other makers&apos; instructions may differ.
+          </p>
+        )}
       </div>
-      {maker && (
-        <p className={`mt-5 ${NOTE}`} data-src={MFR_DOMAIN}>
-          For a range of this rating, Whirlpool&apos;s freestanding range manual ({WHIRLPOOL_RANGE.doc}) calls for{' '}
-          {maker.circuitsA.map((a, k) => (
-            <span key={a}>
-              {k > 0 ? ' or ' : ''}
-              <Val v={a} unit="A" src={MFR_DOMAIN} />
-            </span>
+      <div className={RESULT_WORK}>
+        <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
+          {r.stepParts.map((parts, k) => (
+            <li key={k}>
+              <ValText parts={parts} />
+            </li>
           ))}
-          . Other makers&apos; instructions may differ.
+        </ol>
+        <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={EXC}>
+          The 2023 NEC requires GFCI protection for the branch circuit or outlet of an electric range, wall-mounted oven or counter-mounted cooking unit
+          (210.8(D)). The calculator does not choose the circuit rating; the appliance&apos;s instructions do.{' '}
+          <Link href={wireSizeHref} className={LINK}>
+            Open this circuit in the wire size calculator
+          </Link>{' '}
+          for a long run or heat.{' '}
+          <Link href="/methodology#range-method" className={LINK}>
+            How the calculator works
+          </Link>
+          .
         </p>
-      )}
-      <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={EXC}>
-        The 2023 NEC requires GFCI protection for the branch circuit or outlet of an electric range, wall-mounted oven or counter-mounted cooking unit
-        (210.8(D)). The calculator does not choose the circuit rating; the appliance&apos;s instructions do.{' '}
-        <Link href={wireSizeHref} className={LINK}>
-          Open this circuit in the wire size calculator
-        </Link>{' '}
-        for a long run or heat.{' '}
-        <Link href="/methodology#range-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
+      </div>
       <ResultActions shareUrl={shareUrl} />
     </section>
   );

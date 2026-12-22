@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
@@ -116,7 +116,6 @@ export default function PowerFactorExplainedPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main="Power Factor Explained" sub="kW, kVA and kVAR" joiner=": " />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -183,7 +182,11 @@ export default function PowerFactorExplainedPage() {
             <p className={P} data-src={CALC}>
               At power factor <Num v={GOLD.pf} src={CALC} format={PF2} />, <Val v={GOLD.kw} unit="kW" src={CALC} /> of real power comes with{' '}
               <Val v={r4(GOLD.kvar)} unit="kVAR" src={CALC} /> of reactive power and <Val v={r4(GOLD.kva)} unit="kVA" src={CALC} /> of apparent
-              power.
+              power. A transformer is rated in the last of the three, and the{' '}
+              <Link href="/calculators/kva-to-amps-calculator" className={LINK}>
+                kVA to amps calculator
+              </Link>{' '}
+              turns its rating into current.
             </p>
           </section>
 
@@ -237,7 +240,12 @@ export default function PowerFactorExplainedPage() {
             <p className={P} data-src={DOE}>
               For a motor, the DOE motor fact sheet lists the full-load power factor among the nameplate data to record. Its worked example
               measures it instead: the electrician&apos;s readings include the power factor of each phase, averaged for the motor. With the real
-              power and the current measured, the three-phase calculator&apos;s &quot;kW and amps&quot; choice works it out.
+              power and the current measured, the three-phase calculator&apos;s &quot;kW and amps&quot; choice works it out. With only a horsepower
+              rating, start from the NEC&apos;s table current in the{' '}
+              <Link href="/calculators/horsepower-to-amps-calculator" className={LINK}>
+                horsepower to amps calculator
+              </Link>
+              .
             </p>
           </section>
 
@@ -390,6 +398,7 @@ export default function PowerFactorExplainedPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

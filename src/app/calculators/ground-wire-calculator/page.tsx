@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -40,6 +40,7 @@ import type { ServiceLookupResult } from '@/lib/calculations/service-lookup';
 import { articleDates } from '@/lib/page-dates';
 import { areaCmil } from '@/lib/verified/awg';
 import type { Material, SizeKey } from '@/lib/verified/awg';
+import { BOX_FILL_DOMAIN, FILL_RULES } from '@/lib/verified/nec-314-16';
 
 // /calculators/ground-wire-calculator (WSZ-008a; spec: research/page-specs-held.md "WSZ-008"): the two ground wires kept
 // apart. The equipment grounding conductor comes from NEC Table 250.122 by the breaker or fuse rating, grown by the
@@ -66,6 +67,7 @@ const GND = 'nec-250-grounding';
 const OCPD = 'nec-240-ocpd';
 const SVC = 'nec-310-12';
 const GEO = 'awg-geometry';
+const BOX = BOX_FILL_DOMAIN;
 const CALC = `calc:${ENGINE_ID}`;
 const LOOKUP = 'calc:service-lookup';
 const SIZING = 'calc:conductor-sizing';
@@ -155,7 +157,6 @@ export default function GroundWirePage() {
           <p className={clsx(LOOK_LEAD, 'mt-5')}>
             Size the equipment grounding conductor for a breaker or fuse, or the grounding electrode conductor for a service.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -322,7 +323,7 @@ export default function GroundWirePage() {
               2020 grounding fact sheet. A conductor that runs only to a rod, pipe, plate or concrete-encased electrode has rules of its own,
               which this page doesn&apos;t cover.
             </p>
-            <DataTable id="table-250-66-rows" variant="ruled" src={GND} caption="NEC Table 250.66, grounding electrode conductors (sizes in AWG or kcmil)">
+            <DataTable id="table-250-66-rows" variant="ruled" wrapLabels src={GND} caption="NEC Table 250.66, grounding electrode conductors (sizes in AWG or kcmil)">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -345,7 +346,7 @@ export default function GroundWirePage() {
                     <th scope="row" className={RSTICKY_TD}>
                       {r.service_cu}
                     </th>
-                    <td className={RTD}>{r.service_al_cca}</td>
+                    <td className={clsx(RTD, 'max-sm:!whitespace-normal')}>{r.service_al_cca}</td>
                     <td className={RTD}>
                       <Size s={r.gec_cu} />
                     </td>
@@ -369,7 +370,7 @@ export default function GroundWirePage() {
               other case: its ground wire comes from Table 250.122, <Size s={EGC_200.table.cu} /> copper or <Size s={EGC_200.table.alCca} />{' '}
               aluminum.
             </p>
-            <DataTable id="service-ground" variant="ruled" src={LOOKUP} caption="Dwelling services: conductors (Table 310.12) and electrode conductor (Table 250.66)">
+            <DataTable id="service-ground" variant="ruled" dense src={LOOKUP} caption="Dwelling services: conductors (Table 310.12) and electrode conductor (Table 250.66)">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -473,11 +474,22 @@ export default function GroundWirePage() {
                 the rating needs. Then it grows in proportion to their area (250.122(B)).
               </p>
             </div>
+            <div className="space-y-1.5">
+              <h3 className={H3}>Do ground wires count in box fill?</h3>
+              <p className={P} data-src={BOX}>
+                Yes, but together: up to <Num v={FILL_RULES.egcSingleUpTo} src={BOX} /> equipment ground wires in a box take the space of one wire
+                of the largest size among them, and each one more adds a quarter of that (314.16(B)(5)). The{' '}
+                <Link href="/calculators/box-fill-calculator" className={LINK}>
+                  box fill calculator
+                </Link>{' '}
+                adds them to the other wires and the devices.
+              </p>
+            </div>
           </section>
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[GND, OCPD, SVC, GEO]}
+              domains={[GND, OCPD, SVC, GEO, BOX]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -492,6 +504,7 @@ export default function GroundWirePage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

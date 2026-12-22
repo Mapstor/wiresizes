@@ -16,11 +16,22 @@ interface ValProps {
   format?: ValueFormat;
   /** Inside an SVG <text>: a <tspan>, since a <span> does not render there. */
   svg?: boolean;
+  /** In a wide table whose caption or header names the unit: phones show the number alone (WSZ-049). */
+  unitFromSm?: boolean;
 }
 
-export function Val({ v, unit, src, format, svg = false }: ValProps) {
+export function Val({ v, unit, src, format, svg = false, unitFromSm = false }: ValProps) {
   const text = withUnit(v, unit, format);
   if (svg) return <tspan data-src={src}>{text}</tspan>;
+  if (unitFromSm) {
+    const cut = text.lastIndexOf(' ');
+    return (
+      <span data-src={src} className="whitespace-nowrap">
+        {text.slice(0, cut)}
+        <span className="max-sm:sr-only">{text.slice(cut)}</span>
+      </span>
+    );
+  }
   return (
     <span data-src={src} className="whitespace-nowrap">
       {text}

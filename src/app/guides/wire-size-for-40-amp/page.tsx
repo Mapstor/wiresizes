@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
 import { Figure } from '@/components/content/Figure';
@@ -106,7 +106,6 @@ export default function WireSizeFor40AmpPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main={`Wire Size for ${G.ratingA} Amp Breaker`} sub={`${NM.cu.size} AWG Copper`} joiner=": " src={AMP} />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -353,6 +352,7 @@ export default function WireSizeFor40AmpPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

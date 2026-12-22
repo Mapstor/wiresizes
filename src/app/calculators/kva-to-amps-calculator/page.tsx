@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -115,7 +115,6 @@ export default function KvaToAmpsPage() {
             Enter the apparent power in kVA and the voltage to get the current, for a transformer, a generator or any load on a single-phase
             or three-phase circuit.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -211,7 +210,7 @@ export default function KvaToAmpsPage() {
               The current at the rated kVA, in amperes, for single-phase at <Val v={240} unit="V" src={VOLTS} /> and three-phase at four
               line-to-line voltages.
             </p>
-            <DataTable id="kva-table" variant="ruled" src={CALC} caption="Amps by kVA and voltage">
+            <DataTable id="kva-table" variant="ruled" dense src={CALC} caption="Amps by kVA and voltage">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -232,7 +231,7 @@ export default function KvaToAmpsPage() {
                     </th>
                     {TABLE_COLS.map((c) => (
                       <td key={c.key} className={RTD}>
-                        <Val v={ampsOf(s, c.volts, c.phases)} unit="A" src={CALC} format={SIG} />
+                        <Val v={ampsOf(s, c.volts, c.phases)} unit="A" src={CALC} format={SIG} unitFromSm />
                       </td>
                     ))}
                   </tr>
@@ -295,6 +294,7 @@ export default function KvaToAmpsPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

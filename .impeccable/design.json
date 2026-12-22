@@ -556,6 +556,11 @@
         "section": "typography"
       },
       {
+        "name": "The Byline Last Rule",
+        "body": "\"By Marko Visic, BSc Physics · Updated …\" is the last line of a page, under its sources and a hairline, in Muted Gray at 15 px. The top of the page goes to the title, the answer and the tool.",
+        "section": "layout"
+      },
+      {
         "name": "The Table First Rule",
         "body": "On the two reference pages, the AWG chart and Table 310.16, a reader below 768 px came for the table: after the H1 and the answer comes the main table's section, then the drawing, then the page list, then the rest. The HTML keeps its order (the answer, the drawing, the page list, the table) and the move is made with `order` while the page's wrappers step aside (`display: contents` on plain divs only), so screen readers and every width from 768 px read the page as before. No other page moves its table.",
         "section": "layout"

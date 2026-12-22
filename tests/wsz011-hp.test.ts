@@ -131,7 +131,7 @@ describe('WSZ-011 the page', () => {
     const route = ROUTES.find((r) => r.path === ROUTE);
     assert.ok(route);
     assert.equal(route.group, 'conversions');
-    assert.deepEqual((PAGE_DATES as Record<string, { published: string; modified: string }>)[ROUTE], { published: '2026-11-15', modified: '2026-11-15' });
+    assert.deepEqual((PAGE_DATES as Record<string, { published: string; modified: string }>)[ROUTE], { published: '2026-11-15', modified: '2026-12-22' });
     const withdrawals = readFileSync(join(root, 'research', 'wsz002-withdrawals.csv'), 'utf8');
     assert.ok(!withdrawals.includes(`${ROUTE},`));
     const page = readFileSync(join(root, 'src', 'app', 'calculators', 'horsepower-to-amps-calculator', 'page.tsx'), 'utf8');

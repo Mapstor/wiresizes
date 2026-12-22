@@ -5,15 +5,17 @@
 // induction) or 430.247 (DC), the cell the horsepower and the voltage column pick, never a formula (430.6(A)). Beside
 // it, the motor's rating in watts and the current of that power alone, as a comparison. No conductor, overload or
 // breaker output: Article 430's sizing rules are unverified (nec-430-motors GAP). Engine: motorRun in
-// src/lib/calculations/motor-flc.ts; its stepParts are the steps shown. Results appear only after Calculate; a share
+// src/lib/calculations/motor-flc.ts; its stepParts are the steps shown. Results follow the inputs (D-50); a share
 // link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_STEPS, RESULT_STEPS_NOTE } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, SelectInput } from '@/components/look/Form';
-import { focusResults, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam } from '@/lib/calculations/fields';
 import { formatValue, indefiniteArticle } from '@/lib/calculations/format';
 import {
@@ -87,6 +89,7 @@ export function HorsepowerTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -150,11 +153,7 @@ export function HorsepowerTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'error' in result && (
         <p role="alert" className="mt-8 max-w-[38rem] border-t-2 border-ink pt-6 text-[17px] font-semibold text-ink">
           {result.error}
@@ -185,7 +184,7 @@ function Result({
       <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none" data-src={FLC}>
         {article} {hpText(inputs.hp)} hp {PHASE_WORD[inputs.phase]} motor {dc ? 'rated' : 'at'} <ColumnRange c={r.column} src={FLC} />
       </h2>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:gap-x-14">
         <div className="border-t border-cut-rule pt-4">
           <h3 className="font-display text-[17px] font-semibold text-ink">Full-load current, Table {r.table}</h3>
           {r.flcA === null ? (
@@ -216,38 +215,44 @@ function Result({
           </p>
         </div>
       </div>
-      {r.others.length > 0 && (
-        <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.65] text-ink" data-src={FLC}>
-          {r.flcA === null ? 'The row prints ' : 'The same row: '}
-          {r.others.map((o, k) => (
-            <span key={o.column.column}>
-              {k > 0 ? (k === r.others.length - 1 ? ' and ' : ', ') : null}
-              <Val v={o.flcA} unit="A" src={FLC} /> at <Val v={o.column.volts} unit="V" src={FLC} />
-            </span>
-          ))}
-          .
-        </p>
-      )}
-      <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={EXC}>
-        430.6(A) sizes the conductors, switches and short-circuit and ground-fault protection from the table current, not the nameplate&apos;s; the
-        overload protection follows the nameplate current. This site does not size motor circuits yet.{' '}
-        <a href={TABLE_ANCHOR[inputs.phase]} className={LINK}>
-          Table {r.table} in full
-        </a>
-        .{' '}
-        <Link href="/methodology#hp-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
-      <ResultActions shareUrl={shareUrl} />
+      <div className={RESULT_STEPS}>
+        <div>
+          {r.others.length > 0 && (
+            <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.65] text-ink" data-src={FLC}>
+              {r.flcA === null ? 'The row prints ' : 'The same row: '}
+              {r.others.map((o, k) => (
+                <span key={o.column.column}>
+                  {k > 0 ? (k === r.others.length - 1 ? ' and ' : ', ') : null}
+                  <Val v={o.flcA} unit="A" src={FLC} /> at <Val v={o.column.volts} unit="V" src={FLC} />
+                </span>
+              ))}
+              .
+            </p>
+          )}
+          <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
+            {r.stepParts.map((parts, k) => (
+              <li key={k}>
+                <ValText parts={parts} />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={RESULT_STEPS_NOTE}>
+          <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={EXC}>
+            430.6(A) sizes the conductors, switches and short-circuit and ground-fault protection from the table current, not the nameplate&apos;s; the
+            overload protection follows the nameplate current. This site does not size motor circuits yet.{' '}
+            <a href={TABLE_ANCHOR[inputs.phase]} className={LINK}>
+              Table {r.table} in full
+            </a>
+            .{' '}
+            <Link href="/methodology#hp-method" className={LINK}>
+              How the calculator works
+            </Link>
+            .
+          </p>
+          <ResultActions shareUrl={shareUrl} />
+        </div>
+      </div>
     </section>
   );
 }

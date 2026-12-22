@@ -32,7 +32,7 @@ describe('WSZ-029 sourcing', () => {
       assert.equal(r.verified_date, '2026-11-17');
       assert.equal(r.key_required, 'no');
     }
-    assert.match(row('nec-cable-rules')!.coverage, /Not covered: 340\.80 \(UF cable\) and 310\.15\(F\)/);
+    assert.match(row('nec-cable-rules')!.coverage, /Not covered: 340\.80 \(UF cable\)\. 310\.15\(F\) is in nec-310-15-counting/);
     assert.match(row('nec-feeders-outbuildings')!.coverage, /225\.32 does not exist in 2023/);
   });
 
@@ -59,7 +59,7 @@ describe('WSZ-029 sourcing', () => {
     assert.match(rule(f, '250.32(A)').status, /^VERIFIED-2023/);
   });
 
-  it('334.80 holds NM cable at the 60 °C column; 340.80 and 310.15(F) stay unverified', () => {
+  it('334.80 holds NM cable at the 60 °C column; 340.80 stays unverified, and this file never had 310.15(F)', () => {
     const f = json('../data/verified/nec-cable-rules-2023.json');
     assert.equal(rule(f, '334.80').values.max_column_c, 60);
     assert.equal(rule(f, '334.80').values.derating_from_column_c, 90);
@@ -67,10 +67,11 @@ describe('WSZ-029 sourcing', () => {
     assert.match(rule(f, '310.15(F)').status, /^UNVERIFIED/);
   });
 
-  it('the section allowlist gains the verified sections and never 340.80 or 310.15(F)', () => {
+  it('the section allowlist gains the verified sections and never 340.80; 310.15(F) came with WSZ-049', () => {
     const refs = new Set((parseCsv(read('../research/nec-sections-allowlist.csv')) as Record<string, string>[]).map((r) => r.ref));
     for (const ref of ['225.18', '225.30', '225.31(B)', '225.39', '250.32(A)', '250.32(B)(1)', '334.80', '310.15(E)']) assert.ok(refs.has(ref), ref);
-    for (const ref of ['340.80', '310.15(F)', '225.32']) assert.ok(!refs.has(ref), ref);
+    for (const ref of ['340.80', '225.32']) assert.ok(!refs.has(ref), ref);
+    assert.ok(refs.has('310.15(F)'), 'verified from the 2023 cycle on 2026-12-22 (nec-310-15-counting)');
   });
 
   it('the 100 A guide and the garage subpanel require nec-250-32 as well as nec-feeders-outbuildings', () => {

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -109,7 +109,6 @@ export default function AmpsToWattsPage() {
           <p className={clsx(LOOK_LEAD, 'mt-5')}>
             Enter the current and the voltage, and on AC the power factor, to get the power in watts.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -174,7 +173,7 @@ export default function AmpsToWattsPage() {
             <p className={P} data-src={CALC}>
               The power at power factor <Num v={1} src={CALC} />; for a lower power factor, multiply by it.
             </p>
-            <DataTable id="amps-table" variant="ruled" src={CALC} caption="Watts by amps, power factor 1">
+            <DataTable id="amps-table" variant="ruled" dense src={CALC} caption="Watts by amps, power factor 1">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -195,7 +194,7 @@ export default function AmpsToWattsPage() {
                     </th>
                     {TABLE_COLS.map((c) => (
                       <td key={c.key} className={RTD}>
-                        {Wt(solved({ phases: c.phases, volts: c.volts, amps: a, pf: 1 }))}
+                        <Val v={watts(solved({ phases: c.phases, volts: c.volts, amps: a, pf: 1 }))} unit="W" src={CALC} unitFromSm />
                       </td>
                     ))}
                   </tr>
@@ -262,6 +261,7 @@ export default function AmpsToWattsPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

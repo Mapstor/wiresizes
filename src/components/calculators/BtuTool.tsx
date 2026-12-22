@@ -2,15 +2,17 @@
 
 // The BTU to watts calculator in the look (WSZ-007d; spec: research/page-specs.md "WSZ-007"; D-35): Btu per hour, watts or
 // tons of refrigeration in, the other two out, from the conversions engine (src/lib/calculations/conversions.ts) on NIST
-// SP 811's factors: 1 Btu_IT/h = 0.2930711 W and 1 ton of refrigeration = 12,000 Btu_IT/h = 3,516.853 W. Results appear
-// only after Calculate; a share link restores them.
+// SP 811's factors: 1 Btu_IT/h = 0.2930711 W and 1 ton of refrigeration = 12,000 Btu_IT/h = 3,516.853 W. Results follow
+// the inputs (D-50); a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import {
   BTU_PER_H_PER_TON,
@@ -74,6 +76,7 @@ export function BtuTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -129,11 +132,7 @@ export function BtuTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Outcome inputs={result.inputs} out={result.out} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );
@@ -163,53 +162,57 @@ function Outcome({
   const factor = <Val v={W_PER_BTU_PER_H} unit="W" src={SP811} />;
   const perTon = <Val v={BTU_PER_H_PER_TON} unit="Btu/h" src={SP811} />;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        {inputs.from === 'btu' ? B : inputs.from === 'w' ? W : T} is
-      </h2>
-      <div className="mt-3 flex flex-wrap gap-x-10 gap-y-2">
-        {big.map((node, k) => (
-          <p key={k} className="font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]">
-            {node}
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          {inputs.from === 'btu' ? B : inputs.from === 'w' ? W : T} is
+        </h2>
+        <div className="mt-3 flex flex-wrap gap-x-10 gap-y-2">
+          {big.map((node, k) => (
+            <p key={k} className="font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]">
+              {node}
+            </p>
+          ))}
+        </div>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">The same rate in Btu per hour, watts and tons</caption>
+            <tbody>
+              {[
+                ['Btu per hour', B],
+                ['Watts', W],
+                ['Tons of refrigeration', T],
+              ].map(([label, node]) => (
+                <tr key={String(label)} className="border-b border-cut-rule first:border-t-2 first:border-t-ink">
+                  <th scope="row" className="py-2 pr-4 text-left font-normal">
+                    {label}
+                  </th>
+                  <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">{node}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className={RESULT_WORK}>
+        <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink" data-src={SP811}>
+          <p>
+            <strong>The factors, from NIST SP 811:</strong> 1 Btu/h = {factor}; 1 ton of refrigeration = {perTon}.
           </p>
-        ))}
-      </div>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">The same rate in Btu per hour, watts and tons</caption>
-          <tbody>
-            {[
-              ['Btu per hour', B],
-              ['Watts', W],
-              ['Tons of refrigeration', T],
-            ].map(([label, node]) => (
-              <tr key={String(label)} className="border-b border-cut-rule first:border-t-2 first:border-t-ink">
-                <th scope="row" className="py-2 pr-4 text-left font-normal">
-                  {label}
-                </th>
-                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">{node}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink" data-src={SP811}>
-        <p>
-          <strong>The factors, from NIST SP 811:</strong> 1 Btu/h = {factor}; 1 ton of refrigeration = {perTon}.
-        </p>
-        <p>
-          Btu per hour × <Num v={W_PER_BTU_PER_H} src={SP811} /> = watts; Btu per hour ÷ <Num v={BTU_PER_H_PER_TON} src={SP811} /> = tons.
-        </p>
-      </div>
-      <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
-        <p>
-          These are rates of heat. The watts here are the heat a unit moves or gives off, not the electric power it draws; that is on its
-          nameplate.{' '}
-          <Link href="/methodology#conversions" className={LINK}>
-            How these values are calculated
-          </Link>
-          .
-        </p>
+          <p>
+            Btu per hour × <Num v={W_PER_BTU_PER_H} src={SP811} /> = watts; Btu per hour ÷ <Num v={BTU_PER_H_PER_TON} src={SP811} /> = tons.
+          </p>
+        </div>
+        <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
+          <p>
+            These are rates of heat. The watts here are the heat a unit moves or gives off, not the electric power it draws; that is on its
+            nameplate.{' '}
+            <Link href="/methodology#conversions" className={LINK}>
+              How these values are calculated
+            </Link>
+            .
+          </p>
+        </div>
       </div>
       <ResultActions shareUrl={shareUrl} />
     </section>

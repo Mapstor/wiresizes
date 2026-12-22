@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -166,7 +166,6 @@ export default function ThreePhaseCalculatorPage() {
             Enter the line-to-line voltage and any two of real power, apparent power, current and power factor to get the rest, and the
             capacitor that raises the power factor to a target.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -516,7 +515,11 @@ export default function ThreePhaseCalculatorPage() {
               <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                 voltage drop calculator
               </Link>{' '}
-              checks a three-phase run.
+              checks a three-phase run. For a motor rated in horsepower, the{' '}
+              <Link href="/calculators/horsepower-to-amps-calculator" className={LINK}>
+                horsepower to amps calculator
+              </Link>{' '}
+              reads the full-load current the NEC has you size with.
             </p>
           </section>
 
@@ -597,6 +600,7 @@ export default function ThreePhaseCalculatorPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

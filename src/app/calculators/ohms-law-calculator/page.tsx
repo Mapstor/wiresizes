@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -98,7 +98,6 @@ export default function OhmsLawPage() {
         <header className="pt-10 sm:pt-12">
           <PageTitle main="Ohm's Law Calculator" sub="Volts, Amps, Ohms and Watts" joiner=": " />
           <p className={clsx(LOOK_LEAD, 'mt-5')}>Enter any two of voltage, current, resistance and power to get the other two.</p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -125,7 +124,7 @@ export default function OhmsLawPage() {
               NIST&apos;s guide to the SI defines the volt as a watt per ampere and the ohm as a volt per ampere. From those two definitions come
               three ways to find each quantity:
             </p>
-            <DataTable id="ohms-formulas" variant="ruled" src={SI} caption="Each quantity from each pair of the others">
+            <DataTable id="ohms-formulas" variant="ruled" wrapLabels src={SI} caption="Each quantity from each pair of the others">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -150,7 +149,8 @@ export default function OhmsLawPage() {
                     </th>
                     {f.rows.map((r) => (
                       <td key={r} className={RTD}>
-                        {f.symbol} = {r}
+                        <span className="max-sm:hidden">{f.symbol} = </span>
+                        {r}
                       </td>
                     ))}
                   </tr>
@@ -223,7 +223,12 @@ export default function OhmsLawPage() {
             <div className="space-y-1.5">
               <h3 className={H3}>How do you find watts from volts and ohms?</h3>
               <p className={P} data-src={CALC}>
-                P = V² ÷ R: {plain(TWELVE.voltage, 'V')} across {plain(TWELVE.resistance, 'Ω')} is {W(TWELVE.power)}.
+                P = V² ÷ R: {plain(TWELVE.voltage, 'V')} across {plain(TWELVE.resistance, 'Ω')} is {W(TWELVE.power)}. From volts and amps, on AC and
+                three-phase too, use the{' '}
+                <Link href="/calculators/amps-to-watts-calculator" className={LINK}>
+                  amps to watts calculator
+                </Link>
+                .
               </p>
             </div>
             <div className="space-y-1.5">
@@ -264,6 +269,7 @@ export default function OhmsLawPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

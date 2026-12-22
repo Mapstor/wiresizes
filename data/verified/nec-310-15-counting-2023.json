@@ -1,0 +1,39 @@
+{
+  "id": "nec-310-15-counting",
+  "title": "Which conductors count as current-carrying for Table 310.15(C)(1): NEC 2023, 310.15(C)(1), (E) and (F)",
+  "status": "VERIFIED-2023",
+  "retrieved": "2026-12-22",
+  "source": {
+    "publisher": "NFPA",
+    "document": "NFPA 70, 2023 cycle (A2022), CMP-6 First Draft with final ballot results: First Revision No. 8336-NFPA 70-2021 [Section No. 310.15], passed 14 to 0",
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2022_NEC_P06_FD_BallotFinal.pdf#page=110",
+    "pdf_pages": [110, 111],
+    "sha256_first_16": "3fe1e159cf7fdab8",
+    "bytes": 2580484,
+    "last_modified": "2021-04-15"
+  },
+  "why_2023": [
+    "First Revision 8336 rewrote the whole of 310.15 for the 2023 edition and passed ballot. Its marks (scripts/research/nfpa-markup.py) leave 310.15(F), 310.15(C)(1)(b), the parallel-conductor sentence and the note to Table 310.15(C)(1) untouched; in 310.15(E)(2) they change only \"a common\" to \"the neutral\".",
+    "The 2023 cycle's Second Draft (70_A2022_NEC_P06_SD_BallotFinal.pdf) has Second Revisions in Article 310 for 310.1, 310.10(G), 310.14(A)(1) and 310.21 only, so 310.15 went into the 2023 edition as First Revision 8336 left it.",
+    "A public comment on 310.15(A) in that cycle, rejected, reprints 310.15 with the same (E) and (F) (70_A2022_NEC_P06_SD_PCStatements.pdf, pdf page 112).",
+    "Public Inputs 779 and 3112 to the 2026 edition reprint the 2023 text of 310.15(E): the same three items (registry nec-cable-rules).",
+    "The 2020 edition's Second Draft (70_NEC_P06_A2020_SD_prelimSR.pdf, pdf page 23) has the same sentence in 310.15(F)."
+  ],
+  "rows": [
+    { "id": "hot", "counts": true, "ref": "310.15(C)(1)", "rule": "Every power and lighting conductor that carries current counts, each conductor of a parallel set included." },
+    { "id": "neutral-two-wire", "counts": true, "ref": "310.15(E)(1)", "rule": "Item (1) excuses only a neutral that carries nothing but the unbalanced current of other conductors of its circuit. The neutral of a two-wire circuit carries the whole current, so it counts." },
+    { "id": "neutral-unbalanced", "counts": false, "ref": "310.15(E)(1)", "rule": "A neutral that carries only the unbalanced current from other conductors of the same circuit is not required to be counted." },
+    { "id": "neutral-two-of-wye", "counts": true, "ref": "310.15(E)(2)", "rule": "In a 3-wire circuit of two phase conductors and the neutral of a 4-wire, 3-phase, wye-connected system, the neutral carries about the same current as the others and counts." },
+    { "id": "neutral-nonlinear", "counts": true, "ref": "310.15(E)(3)", "rule": "On a 4-wire, 3-phase wye circuit where the major portion of the load is nonlinear, harmonic currents flow in the neutral and it counts." },
+    { "id": "ground", "counts": false, "ref": "310.15(F)", "rule": "A grounding or bonding conductor is not counted." },
+    { "id": "spare", "counts": true, "ref": "Table 310.15(C)(1), note", "rule": "The number is the total number of conductors in the raceway or cable, spare conductors included, adjusted by 310.15(E) and (F)." },
+    { "id": "not-together", "counts": false, "ref": "Table 310.15(C)(1), note", "rule": "Conductors connected to electrical components that cannot be energized simultaneously are not included in the count." }
+  ],
+  "short_raceway": { "ref": "310.15(C)(1)(b)", "max_length_in": 24, "max_length_mm": 600, "rule": "Adjustment factors do not apply to conductors in raceways no longer than 600 mm (24 in.)." },
+  "quote_segments": [
+    "A grounding or bonding conductor shall not be counted when applying the provisions of",
+    "Adjustment factors shall not apply to conductors in raceways having a length not",
+    "spare conductors. The count shall be adjusted in accordance with 310.15(E) and (F)."
+  ],
+  "not_covered": "310.15(C)(1)(a) cable trays (392.80), (c) underground conductors leaving a trench and (d) AC and MC cable are in the same pages and are not shown on the site yet."
+}

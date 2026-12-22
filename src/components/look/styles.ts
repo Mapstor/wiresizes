@@ -30,8 +30,8 @@ export const LOOK_RULED = 'border-t-2 border-ink pt-3';
 /** Formulas and other set-apart figures in running text. */
 export const LOOK_FORMULA = 'max-w-[35rem] border-t-2 border-ink pt-3 font-figures text-[15px] leading-relaxed text-ink';
 
-/** The byline's text and link classes on a page in the look. */
-export const LOOK_BYLINE = 'mt-5 text-[15px] text-cut-muted';
+/** The byline's text and link classes: it closes the page (D-52), a hairline and one muted line under the sources. */
+export const LOOK_BYLINE = '!mt-8 border-t border-cut-rule pt-4 text-[15px] text-cut-muted';
 export const LOOK_BYLINE_LINK = 'text-ink decoration-cut-line decoration-2 hover:text-cut-deep';
 
 /** Sources at the foot of a page: the section, its heading, the list and the "Retrieved" note. */
@@ -39,3 +39,14 @@ export const LOOK_SOURCES_SECTION = 'space-y-3 border-t-2 border-ink pt-4 text-[
 export const LOOK_SOURCES_HEADING = 'font-display text-[32px] font-extrabold tracking-[-0.035em] text-ink';
 export const LOOK_SOURCES_LIST = 'list-disc space-y-1 pl-6';
 export const LOOK_SOURCES_NOTE = 'text-sm text-cut-muted';
+
+/**
+ * A calculator's result from 1024 px up (D-53): the answer and its values on the left with the buttons under them, how they
+ * were worked out beside them, so both show at once. One column below that, in the same order as the HTML.
+ */
+export const RESULT_SPLIT =
+  'mt-10 border-t-2 border-ink pt-6 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-14 [&>*]:min-w-0';
+export const RESULT_WORK = 'lg:row-span-2 lg:[&>*:first-child]:mt-0';
+/** The same for a result that opens with panels across the page: under them, the steps beside the note and the buttons. */
+export const RESULT_STEPS = 'lg:grid lg:grid-cols-2 lg:gap-x-14 [&>*]:min-w-0';
+export const RESULT_STEPS_NOTE = 'lg:[&>*:first-child]:mt-6';

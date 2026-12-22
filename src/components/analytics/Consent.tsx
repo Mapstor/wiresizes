@@ -9,7 +9,7 @@
 // after an Accept. "Cookie settings" in the footer reopens the banner for every visitor. Banner copy from
 // research/trust-pages-copy.md ("Cookie banner").
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { asksNotToTrack, CLARITY_PROJECT_ID, clarityAllowed } from '@/lib/clarity-gate';
 
 const MEASUREMENT_ID = 'G-T871GVJZE2';

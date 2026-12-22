@@ -22,7 +22,7 @@ interface GoldenCase {
 }
 const cases = (golden.cases as unknown as GoldenCase[]).filter((c) => c.group === 'ampacity-arithmetic');
 const ROUTE = '/calculators/ampacity-calculator';
-const CITED = ['nec-310-16', 'nec-310-15-corrections', 'nec-110-14c', 'nec-240-4-d'];
+const CITED = ['nec-310-16', 'nec-310-15-corrections', 'nec-110-14c', 'nec-240-4-d', 'nec-310-15-counting'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
 /** A whole-degree temperature inside a printed row ("41–45" → 43; "10 or less" → 10). */
@@ -111,8 +111,9 @@ describe('WSZ-009a sources and removals', () => {
   const registry = parseCsv(read('../research/data-sources.csv')) as Record<string, string>[];
   const pageMap = parseCsv(read('../research/page-map.csv')) as Record<string, string>[];
 
-  it('the engine, /methodology, the registry and the page map agree on the four sources', () => {
-    assert.deepEqual([...DOMAINS].sort(), [...CITED].sort());
+  it('the engine, /methodology, the registry and the page map agree on the sources', () => {
+    // the counting rules (WSZ-049) are the page's, not the engine's: the reader enters the count
+    assert.deepEqual([...DOMAINS, 'nec-310-15-counting'].sort(), [...CITED].sort());
     const listed = METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain);
     assert.deepEqual([...listed].sort(), [...CITED].sort());
     for (const row of registry) {

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
@@ -32,6 +32,7 @@ import { AMP_VOLTS, wireSizeLink } from '@/lib/amp-guide';
 import { GUIDE_15, LIMIT_ROWS, LOW_VOLTS } from '@/lib/amp-guides';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { BOX_FILL_DOMAIN, VOLUME_PER_CONDUCTOR } from '@/lib/verified/nec-314-16';
 import { VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 import { NM_CABLE } from '@/lib/verified/nec-separate-buildings';
 import { AMPACITY_COLUMNS } from '@/lib/verified/nec-310-16';
@@ -75,6 +76,8 @@ const NEMA = 'nema-receptacle-configs';
 const SPAS = 'mfr-spas';
 const RES = 'conductor-resistance-20c';
 const VD = 'calc:voltage-drop';
+const BOX = BOX_FILL_DOMAIN;
+const BOX_IN3 = VOLUME_PER_CONDUCTOR;
 
 const TOC: ([string, string] | [string, string, string])[] = [
   ['limit', `Why ${G.cu} AWG stops at ${G.ratingA} A`, SMALL],
@@ -152,7 +155,6 @@ export default function WireSizeFor15AmpPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main={`Wire Size for ${G.ratingA} Amp Breaker`} sub={`${G.cu} AWG Copper`} joiner=": " src={AMP} />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -363,11 +365,25 @@ export default function WireSizeFor15AmpPage() {
                 guide covers the next breaker up.
               </p>
             </div>
+            <div className="space-y-1.5">
+              <h3 className={H3} data-src={BOX}>
+                How much box space does <Size s={G.cu} /> wire take?
+              </h3>
+              <p className={P} data-src={BOX}>
+                <Val v={BOX_IN3[G.cu as '12'].in3} unit="in³" src={BOX} format={{ fixed: 2 }} /> for each <Size s={G.cu} /> wire that ends or is
+                spliced in the box, against <Val v={BOX_IN3[G.up as '12'].in3} unit="in³" src={BOX} format={{ fixed: 2 }} /> for{' '}
+                <Size s={G.up} /> (314.16(B)). Switches, receptacles, cable clamps and ground wires take volume too; the{' '}
+                <Link href="/calculators/box-fill-calculator" className={LINK}>
+                  box fill calculator
+                </Link>{' '}
+                adds them up.
+              </p>
+            </div>
           </section>
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[AMP, SMALL, TERM, CABLE, OCPD, GND, NEMA, SPAS, LOAD, RES]}
+              domains={[AMP, SMALL, TERM, CABLE, OCPD, GND, NEMA, SPAS, LOAD, RES, BOX]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -382,6 +398,7 @@ export default function WireSizeFor15AmpPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

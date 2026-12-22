@@ -2,14 +2,16 @@
 
 // The Ohm's law calculator in the look (WSZ-007d; spec: research/page-specs.md "WSZ-007"; D-35): any two of volts, amps,
 // ohms and watts give the other two, from the Ohm's law engine (src/lib/calculations/ohms-law.ts, solvePair) on the SI
-// definitions of NIST SP 330 Table 4 (V = W/A, Ω = V/A). Results appear only after Calculate and show the formula behind
+// definitions of NIST SP 330 Table 4 (V = W/A, Ω = V/A). Results follow the inputs (D-50) and show the formula behind
 // each value; a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { ENGINE_ID, OHMS_PAIRS, OHMS_VALUE_MAX, solvePair } from '@/lib/calculations/ohms-law';
 import type { OhmsLawQuantity, OhmsLawValues, OhmsPair } from '@/lib/calculations/ohms-law';
@@ -88,6 +90,7 @@ export function OhmsLawTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
@@ -163,11 +166,7 @@ export function OhmsLawTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Outcome inputs={result.inputs} v={result.values} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );
@@ -192,61 +191,65 @@ function Outcome({
   const show = (q: OhmsLawQuantity) =>
     known.includes(q) ? <Val v={entered[q]} unit={UNIT[q]} src="input" /> : <Val v={r4(v[q])} unit={UNIT[q]} src={CALC} />;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        {NAME[known[0]]} {show(known[0])} and {NAME[known[1]].toLowerCase()} {show(known[1])}
-      </h2>
-      <div className="mt-3 flex flex-wrap gap-x-10 gap-y-2">
-        {found.map((q) => (
-          <p key={q} className="font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]">
-            {show(q)}
-          </p>
-        ))}
-      </div>
-      <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
-        {NAME[found[0]].toLowerCase()} and {NAME[found[1]].toLowerCase()}.
-      </p>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">Voltage, current, resistance and power</caption>
-          <tbody>
-            {(['voltage', 'current', 'resistance', 'power'] as OhmsLawQuantity[]).map((q) => (
-              <tr key={q} className="border-b border-cut-rule first:border-t-2 first:border-t-ink">
-                <th scope="row" className="py-2 pr-4 text-left font-normal">
-                  {NAME[q]} ({SYMBOL[q]}){known.includes(q) ? ', entered' : ''}
-                </th>
-                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">{show(q)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink" data-src={SI}>
-        {found.map((q) => (
-          <p key={q}>
-            <strong>{NAME[q]}:</strong> {FORMULA[inputs.pair][q]} = {show(q)}.
-          </p>
-        ))}
-      </div>
-      <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
-        <p>
-          Assumed: DC, or AC with a purely resistive load; the resistance stays the same.{' '}
-          <Link href="/methodology#si-units" className={LINK}>
-            How these values are calculated
-          </Link>
-          .
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          {NAME[known[0]]} {show(known[0])} and {NAME[known[1]].toLowerCase()} {show(known[1])}
+        </h2>
+        <div className="mt-3 flex flex-wrap gap-x-10 gap-y-2">
+          {found.map((q) => (
+            <p key={q} className="font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]">
+              {show(q)}
+            </p>
+          ))}
+        </div>
+        <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
+          {NAME[found[0]].toLowerCase()} and {NAME[found[1]].toLowerCase()}.
         </p>
-        <p className="mt-3">
-          For a load with a power factor below 1, use the{' '}
-          <Link href="/calculators/watts-to-amps-calculator" className={LINK}>
-            watts to amps calculator
-          </Link>
-          ; for the resistance of a wire, the{' '}
-          <Link href="/calculators/wire-resistance-calculator" className={LINK}>
-            wire resistance calculator
-          </Link>
-          .
-        </p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">Voltage, current, resistance and power</caption>
+            <tbody>
+              {(['voltage', 'current', 'resistance', 'power'] as OhmsLawQuantity[]).map((q) => (
+                <tr key={q} className="border-b border-cut-rule first:border-t-2 first:border-t-ink">
+                  <th scope="row" className="py-2 pr-4 text-left font-normal">
+                    {NAME[q]} ({SYMBOL[q]}){known.includes(q) ? ', entered' : ''}
+                  </th>
+                  <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">{show(q)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className={RESULT_WORK}>
+        <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink" data-src={SI}>
+          {found.map((q) => (
+            <p key={q}>
+              <strong>{NAME[q]}:</strong> {FORMULA[inputs.pair][q]} = {show(q)}.
+            </p>
+          ))}
+        </div>
+        <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
+          <p>
+            Assumed: DC, or AC with a purely resistive load; the resistance stays the same.{' '}
+            <Link href="/methodology#si-units" className={LINK}>
+              How these values are calculated
+            </Link>
+            .
+          </p>
+          <p className="mt-3">
+            For a load with a power factor below 1, use the{' '}
+            <Link href="/calculators/watts-to-amps-calculator" className={LINK}>
+              watts to amps calculator
+            </Link>
+            ; for the resistance of a wire, the{' '}
+            <Link href="/calculators/wire-resistance-calculator" className={LINK}>
+              wire resistance calculator
+            </Link>
+            .
+          </p>
+        </div>
       </div>
       <ResultActions shareUrl={shareUrl} />
     </section>

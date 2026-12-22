@@ -5,15 +5,17 @@
 // 310.15(B)(1)(1), the row whose printed range holds the temperature) and the count of current-carrying conductors adjusts
 // it (Table 310.15(C)(1)). The corrected ampacity is then shown against each termination column 110.14(C) allows, and the
 // 240.4(D) limit beside it. NM and UF cable stay in the 60 °C column (engine rule nm-cable). Engine: ampacityRun in
-// src/lib/calculations/ampacity.ts. Results appear only after Calculate; a share link restores them.
+// src/lib/calculations/ampacity.ts. Results follow the inputs (D-50); a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { formatValue } from '@/lib/calculations/format';
 import {
@@ -119,6 +121,7 @@ export function AmpacityTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -222,7 +225,7 @@ export function AmpacityTool() {
             ]}
             onChange={(unit) => update({ unit })}
           />
-          <Field id="count" label="Current-carrying conductors" hint="In the raceway or cable, counted together." error={shownCount}>
+          <Field id="count" label="Current-carrying conductors" hint="Together in the raceway or cable, ground wires left out." error={shownCount}>
             <TextInput
               id="count"
               value={inputs.count}
@@ -244,11 +247,7 @@ export function AmpacityTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Outcome r={result.r} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );
@@ -273,117 +272,124 @@ function Outcome({ r, headingRef, shareUrl }: { r: AmpacityRun; headingRef: Reac
   const { result, caps } = r;
   const ok = result.ampacity !== null;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        <Size s={r.size} /> {MATERIAL_NAME[r.material]}, {r.method === 'cable' ? 'NM or UF cable' : <><Val v={r.column} unit="°C" src="input" /> insulation</>}, at{' '}
-        <Val v={r.temp} unit={r.unit === 'C' ? '°C' : '°F'} src="input" /> with <Num v={r.count} src="input" /> current-carrying
-      </h2>
-      {ok ? (
-        <>
-          <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={CALC}>
-            <Val v={result.ampacity ?? 0} unit="A" src={CALC} format={AMPS} />
-          </p>
-          <p className="mt-2 text-[17px] text-ink">corrected ampacity, before the terminals and the breaker</p>
-        </>
-      ) : (
-        <p className="mt-3 text-[20px] font-semibold text-ink" data-src={COR}>
-          {r.row ? (
-            <>
-              Table 310.15(B)(1)(1) gives no factor for <Val v={r.column} unit="°C" src="input" /> conductors at <RowRange r={r} />: they may not
-              be used there.
-            </>
-          ) : (
-            <>
-              Table 310.15(B)(1)(1) stops at <Val v={warmestTemp(r.unit)} unit={r.unit === 'C' ? '°C' : '°F'} src={COR} />; it gives no factor
-              above that.
-            </>
-          )}
-        </p>
-      )}
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">How the ampacity is found</caption>
-          <tbody>
-            <tr className={`${ROW} border-t-2 border-t-ink`}>
-              <th scope="row" className={TH}>
-                Table 310.16, <Val v={r.column} unit="°C" src={AMP} /> column
-              </th>
-              <td className={TD} data-src={AMP}>
-                {result.tableAmpacity === null ? '–' : <Val v={result.tableAmpacity} unit="A" src={AMP} />}
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Ambient correction{r.row && <>, <RowRange r={r} /></>}
-              </th>
-              <td className={TD} data-src={COR}>
-                {result.correctionFactor === null ? '–' : <>× <Num v={result.correctionFactor} src={COR} format={{ fixed: 2 }} /></>}
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Adjustment, <span data-src={COR}>{r.band}</span> conductors
-              </th>
-              <td className={TD} data-src={COR}>
-                <Val v={result.adjustmentPercent} unit="%" src={COR} />
-              </td>
-            </tr>
-            {caps.map((c) => (
-              <tr key={c.column} className={ROW}>
-                <th scope="row" className={TH}>
-                  With <Val v={c.column} unit="°C" src={TERM} /> terminals
-                  {c.capped && c.tableA !== null && (
-                    <>
-                      , capped at <Val v={c.tableA} unit="A" src={AMP} />
-                    </>
-                  )}
-                </th>
-                <td className={TD} data-src={CALC}>
-                  {c.usableA === null ? '–' : <Val v={c.usableA} unit="A" src={CALC} format={AMPS} />}
-                </td>
-              </tr>
-            ))}
-            {result.ocpdLimitA !== null && (
-              <tr className={ROW}>
-                <th scope="row" className={TH}>
-                  Largest breaker or fuse, 240.4(D)
-                </th>
-                <td className={TD} data-src={SMALL}>
-                  <Val v={result.ocpdLimitA} unit="A" src={SMALL} />
-                </td>
-              </tr>
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          <Size s={r.size} /> {MATERIAL_NAME[r.material]}, {r.method === 'cable' ? 'NM or UF cable' : <><Val v={r.column} unit="°C" src="input" /> insulation</>}, at{' '}
+          <Val v={r.temp} unit={r.unit === 'C' ? '°C' : '°F'} src="input" /> with <Num v={r.count} src="input" /> current-carrying
+        </h2>
+        {ok ? (
+          <>
+            <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={CALC}>
+              <Val v={result.ampacity ?? 0} unit="A" src={CALC} format={AMPS} />
+            </p>
+            <p className="mt-2 text-[17px] text-ink">corrected ampacity, before the terminals and the breaker</p>
+          </>
+        ) : (
+          <p className="mt-3 text-[20px] font-semibold text-ink" data-src={COR}>
+            {r.row ? (
+              <>
+                Table 310.15(B)(1)(1) gives no factor for <Val v={r.column} unit="°C" src="input" /> conductors at <RowRange r={r} />: they may not
+                be used there.
+              </>
+            ) : (
+              <>
+                Table 310.15(B)(1)(1) stops at <Val v={warmestTemp(r.unit)} unit={r.unit === 'C' ? '°C' : '°F'} src={COR} />; it gives no factor
+                above that.
+              </>
             )}
-          </tbody>
-        </table>
-      </div>
-      <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
-        <p data-src={TERM}>
-          <strong>Terminals:</strong> under 110.14(C), equipment for circuits rated <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} /> or
-          less is used at the <Val v={TERMINATION_RULES.columnAtOrBelowLimit} unit="°C" src={TERM} /> value unless every termination is listed and
-          identified for <Val v={TERMINATION_RULES.columnAboveLimit} unit="°C" src={TERM} /> conductors; above{' '}
-          <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} />, at the <Val v={TERMINATION_RULES.columnAboveLimit} unit="°C" src={TERM} /> value.
-          {r.method === 'cable' && <> This site keeps NM and UF cable at <Val v={CABLE_COLUMN} unit="°C" src={TERM} /> whatever the terminals.</>}
-        </p>
-        {result.ocpdLimitA !== null && (
-          <p data-src={SMALL}>
-            <strong>Breaker:</strong> 240.4(D) limits the breaker or fuse on <Size s={r.size} /> {MATERIAL_NAME[r.material]} to{' '}
-            <Val v={result.ocpdLimitA} unit="A" src={SMALL} />, whatever its ampacity.
           </p>
         )}
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">How the ampacity is found</caption>
+            <tbody>
+              <tr className={`${ROW} border-t-2 border-t-ink`}>
+                <th scope="row" className={TH}>
+                  Table 310.16, <Val v={r.column} unit="°C" src={AMP} /> column
+                </th>
+                <td className={TD} data-src={AMP}>
+                  {result.tableAmpacity === null ? '–' : <Val v={result.tableAmpacity} unit="A" src={AMP} />}
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Ambient correction{r.row && <>, <RowRange r={r} /></>}
+                </th>
+                <td className={TD} data-src={COR}>
+                  {result.correctionFactor === null ? '–' : <>× <Num v={result.correctionFactor} src={COR} format={{ fixed: 2 }} /></>}
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Adjustment, <span data-src={COR}>{r.band}</span> conductors
+                </th>
+                <td className={TD} data-src={COR}>
+                  <Val v={result.adjustmentPercent} unit="%" src={COR} />
+                </td>
+              </tr>
+              {caps.map((c) => (
+                <tr key={c.column} className={ROW}>
+                  <th scope="row" className={TH}>
+                    With <Val v={c.column} unit="°C" src={TERM} /> terminals
+                    {c.capped && c.tableA !== null && (
+                      <>
+                        , capped at <Val v={c.tableA} unit="A" src={AMP} />
+                      </>
+                    )}
+                  </th>
+                  <td className={TD} data-src={CALC}>
+                    {c.usableA === null ? '–' : <Val v={c.usableA} unit="A" src={CALC} format={AMPS} />}
+                  </td>
+                </tr>
+              ))}
+              {result.ocpdLimitA !== null && (
+                <tr className={ROW}>
+                  <th scope="row" className={TH}>
+                    Largest breaker or fuse, 240.4(D)
+                  </th>
+                  <td className={TD} data-src={SMALL}>
+                    <Val v={result.ocpdLimitA} unit="A" src={SMALL} />
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div className="mt-8 max-w-[38rem] space-y-3 border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
-        <p data-src={COR}>
-          You count the current-carrying conductors; the rules for whether neutrals and ground wires count are not covered here. Need a size
-          for a load? The{' '}
-          <Link href="/calculators/wire-size-calculator" className={LINK}>
-            wire size calculator
-          </Link>{' '}
-          picks one.{' '}
-          <Link href="/methodology#ampacity" className={LINK}>
-            How these values are found
-          </Link>
-          .
-        </p>
+      <div className={RESULT_WORK}>
+        <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
+          <p data-src={TERM}>
+            <strong>Terminals:</strong> under 110.14(C), equipment for circuits rated <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} /> or
+            less is used at the <Val v={TERMINATION_RULES.columnAtOrBelowLimit} unit="°C" src={TERM} /> value unless every termination is listed and
+            identified for <Val v={TERMINATION_RULES.columnAboveLimit} unit="°C" src={TERM} /> conductors; above{' '}
+            <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} />, at the <Val v={TERMINATION_RULES.columnAboveLimit} unit="°C" src={TERM} /> value.
+            {r.method === 'cable' && <> This site keeps NM and UF cable at <Val v={CABLE_COLUMN} unit="°C" src={TERM} /> whatever the terminals.</>}
+          </p>
+          {result.ocpdLimitA !== null && (
+            <p data-src={SMALL}>
+              <strong>Breaker:</strong> 240.4(D) limits the breaker or fuse on <Size s={r.size} /> {MATERIAL_NAME[r.material]} to{' '}
+              <Val v={result.ocpdLimitA} unit="A" src={SMALL} />, whatever its ampacity.
+            </p>
+          )}
+        </div>
+        <div className="mt-8 max-w-[38rem] space-y-3 border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
+          <p data-src={COR}>
+            Ground wires don&apos;t count as current-carrying, and a neutral does unless it carries only the unbalanced current:{' '}
+            <Link href="/guides/nec-table-310-16#counting" className={LINK}>
+              which wires count
+            </Link>
+            . Need a size for a load? The{' '}
+            <Link href="/calculators/wire-size-calculator" className={LINK}>
+              wire size calculator
+            </Link>{' '}
+            picks one.{' '}
+            <Link href="/methodology#ampacity" className={LINK}>
+              How these values are found
+            </Link>
+            .
+          </p>
+        </div>
       </div>
       <ResultActions shareUrl={shareUrl} />
     </section>
