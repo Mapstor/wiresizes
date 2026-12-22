@@ -33,6 +33,7 @@ import {
   lightsAtConstantPower,
 } from '@/lib/calculations/lighting-run';
 import type { LightInput, LightPlacement, LightRun, LightSystem } from '@/lib/calculations/lighting-run';
+import { movedLightLink } from '@/lib/moved-links';
 import { formatSize } from '@/lib/verified/awg';
 import type { SizeKey } from '@/lib/verified/awg';
 import { LIGHTING_RULES } from '@/lib/verified/nec-411';
@@ -157,7 +158,7 @@ export function LandscapeLightingTool() {
     });
   }, [result]);
   const { markChanged, shareUrl } = useUrlState(query, (params) => {
-    const next = inputsFromQuery(params);
+    const next = inputsFromQuery(movedLightLink(params));
     setInputs(next);
     setResult(compute(next));
   });

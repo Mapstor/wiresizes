@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import Link from '@/components/look/SiteLink';
 import { LandscapeLightingTool } from '@/components/calculators/LandscapeLightingTool';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
@@ -35,6 +36,7 @@ import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { ENGINE_ID, LIGHT_CHART_LIGHTS, LIGHT_DECIMALS, LIGHT_MARGIN_PCT, lightCableLimitA, lightChartSize } from '@/lib/calculations/lighting-run';
 import { CHART_FT, CHART_WATTS, CROWDED, EXAMPLE, EXAMPLE_24, LOWEST_12, REACH, WIRED, raisedFirst } from '@/lib/landscape-lighting-page';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { LIGHTING_RULES } from '@/lib/verified/nec-411';
 import { NOTES } from '@/lib/verified/nec-voltage-drop-rules';
 
@@ -58,9 +60,9 @@ export const metadata: Metadata = {
     url: URL,
     title: TITLE,
     description: DESCRIPTION,
-    images: ['/opengraph-image'],
+    images: shareImages(ROUTE),
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const CALC = `calc:${ENGINE_ID}`;
@@ -304,6 +306,7 @@ export default function LandscapeLightingPage() {
               <Size s={CROWDED.size} />: <Size s={CROWDED.thinner} /> would lose little enough voltage, but the lights draw{' '}
               <Val v={CROWDED.amps} unit="A" src={CALC} format={A3} />.
             </p>
+            <ChartPicture id="landscape-lighting-wire-size-chart" />
           </section>
 
           <section aria-labelledby="system" className="space-y-4">

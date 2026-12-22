@@ -57,7 +57,7 @@ test('each page has one drawing without words, 1200 × 630, named after the page
     assert.equal(shortHash(png), m.file);
     assert.deepEqual(pngSize(png), [1200, 630]);
   }
-  assert.equal(names.length, 19);
+  assert.equal(names.length, 21);
   assert.deepEqual(readdirSync(new URL('../public/drawings', import.meta.url)).sort(), names.sort());
   assert.deepEqual(pngSize(file('src/assets/site-card.png')), [1200, 630]);
   // copper, aluminum and the ground wire of the 50 A guide, in words
@@ -90,6 +90,9 @@ test('the numbers in the pictures are the tables’ own', () => {
   assert.deepEqual(row('kva-to-amps-chart', 0, '75'), ['75', '312.5', '208.2', '180.4', '90.21', '72.17']);
   assert.deepEqual(row('kw-to-amps-chart', 0, '7.2'), ['7.2', '60.0', '34.6', '30.0', '20.0', '8.7']);
   assert.deepEqual(row('12-volt-wire-size-chart', 0, '10 A'), ['10 A', '14', '10', '8', '8', '6', '6', '4', '4']);
+  assert.deepEqual(row('voltage-drop-chart', 0, '12'), ['12', '60', '45', null, null, null, null, null]);
+  assert.deepEqual(row('voltage-drop-chart', 1, '2/0'), ['2/0', '2,208', '1,656', '1,104', '828', '662', '552', '331']);
+  assert.deepEqual(row('landscape-lighting-wire-size-chart', 0, '100 W'), ['100 W', '14', '12', '10', '10', '8', '8', null, null]);
   assert.deepEqual(row('ev-charger-wire-size-chart', 0, '48 A'), ['48 A', '11.5', '60 A', '4', '6', '10']);
   assert.deepEqual(row('50-amp-wire-size-chart', 0, 'Ground wire'), ['Ground wire', '10 AWG', '8 AWG']);
   assert.deepEqual(row('200-amp-wire-size-chart', 0, 'Other 200 A feeder'), ['Other 200 A feeder', '3/0 AWG', '250 kcmil']);

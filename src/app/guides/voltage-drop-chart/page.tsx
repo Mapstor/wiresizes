@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { VoltageDropChart } from '@/components/calculators/VoltageDropChart';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
@@ -35,6 +36,7 @@ import { ENGINE_ID, NEC_SIG, asShown } from '@/lib/calculations/nec-voltage-drop
 import type { NecDrop } from '@/lib/calculations/nec-voltage-drop';
 import { decimalsAtSig } from '@/lib/calculations/format';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { TABLE_8_TEMP_C } from '@/lib/verified/nec-ch9-table8';
 import { TABLE_AMBIENT, table31016 } from '@/lib/verified/nec-310-16';
 import { NOTES, rulePct } from '@/lib/verified/nec-voltage-drop-rules';
@@ -77,9 +79,9 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: URL,
-    images: ['/opengraph-image'],
+    images: shareImages(ROUTE),
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const TABLES = 'nec-ch9-t8-t9';
@@ -250,6 +252,7 @@ export default function VoltageDropChartPage() {
               ))}
             </div>
             <SourceLine domains={[TABLES, AMP, SMALL]} />
+            <ChartPicture id="voltage-drop-chart" />
           </section>
 
           <section aria-labelledby="by-distance" className="space-y-5">
