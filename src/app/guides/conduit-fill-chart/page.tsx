@@ -123,7 +123,7 @@ const articleData = { headline: 'Conduit Fill Chart', description: DESCRIPTION, 
 function StaticTable({ t }: { t: (typeof STATIC_TABLES)[number] }) {
   return (
     <div className="space-y-2">
-      <h3 id={`thhn-${t.id}`} className={clsx(H3, 'scroll-mt-24')}>
+      <h3 id={`thhn-${t.id}`} className={clsx(H3, 'scroll-mt-24')} data-src={FILL}>
         {t.name}
       </h3>
       <DataTable id={`thhn-${t.id}-table`} variant="ruled" dense src={FILL} caption={`Most THHN, THWN or THWN-2 wires by trade size, Table ${t.table}`}>

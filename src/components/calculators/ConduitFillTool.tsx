@@ -147,7 +147,7 @@ export function ConduitFillTool() {
                   {inputs.wires.map((w, k) => {
                     const cable = w.type === 'cable';
                     return (
-                      <div key={k} className={ROW_GRID}>
+                      <div key={k} className={ROW_GRID} data-src="input">
                         <div>
                           <label htmlFor={`n${k}`} className="sr-only">
                             How many wires of kind {k + 1}

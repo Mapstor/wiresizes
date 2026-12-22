@@ -61,7 +61,7 @@ export function BurialDepthFinder({ source }: { source: ReactNode }) {
           <Field id="bury-trade" label="Conduit trade size">
             <SelectInput id="bury-trade" value={trade} onChange={setTrade}>
               {BURY_TRADES.map((t) => (
-                <option key={t} value={t}>
+                <option key={t} value={t} data-src={runOutside(method, t)?.domain}>
                   {t}
                 </option>
               ))}
