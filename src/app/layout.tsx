@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Consent } from '@/components/analytics/Consent';
 import { ReadingAid } from '@/components/look/ReadingAid';
+import { PageJumps } from '@/components/layout/PageJumps';
 import { TableEdge } from '@/components/look/TableEdge';
 import { AUTHOR_NAME, AUTHOR_URL, PUBLISHER_NAME } from '@/lib/identity';
 import { archivo, azeretMono } from './fonts';
@@ -85,7 +86,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${azeretMono.variable}`}>
+    // data-scroll-behavior: Next switches smooth scrolling off while it changes pages, also when a jump within the page is still
+    // gliding (PageJumps). Without it every page opened at the old scroll position and stopped with its headline under the header.
+    <html lang="en" data-scroll-behavior="smooth" className={`${archivo.variable} ${azeretMono.variable}`}>
       <head>
         {/* Manifest */}
         <link rel="manifest" href="/manifest.json" />
@@ -98,6 +101,7 @@ export default function RootLayout({
         <Footer />
         <Consent />
         <ReadingAid />
+        <PageJumps />
         <TableEdge />
         <SpeedInsights />
       </body>

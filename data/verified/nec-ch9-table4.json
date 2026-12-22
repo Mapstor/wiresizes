@@ -1,7 +1,7 @@
 {
  "id": "nec-ch9-table4",
- "title": "NEC Chapter 9 Table 4, dimensions and percent area of conduit and tubing: Article 342 IMC only",
- "status": "partial: IMC trade sizes 3/8 (dashes) and 1/2–4 verified-sd2023; IMC 5 and 6 HOLD (draft defects); every other conduit type UNVERIFIED",
+ "title": "NEC Chapter 9 Table 4, dimensions and percent area of conduit and tubing: the 40 % column of EMT, IMC, RMC and rigid PVC (Schedule 80; Schedule 40 with HDPE), and the full IMC block",
+ "status": "over_2_wires_40: VERIFIED-2023 (WSZ-056), EMT and IMC trade sizes 5 and 6 on HOLD; imc block (WSZ round 4): verified-sd2023 for trade sizes 1/2–4",
  "retrieved": "2026-10-20",
  "source": {
   "publisher": "NFPA",
@@ -312,7 +312,167 @@
  ],
  "notes": [
   "Third-party Table 4 copies are banned as sources (PDHonline's 'EMT' block is the IMC block).",
-  "Do not build a conduit-fill tool on this file alone: EMT, PVC, RMC, FMC and Table 5 are unverified."
+  "over_2_wires_40 (2026-12-22, WSZ-056) holds the 40 percent areas of EMT, IMC, RMC and PVC; ENT, FMC, LFMC and LFNC are unread, and their insides come from Annex C's counts (src/lib/calculations/fill-areas.ts)."
  ],
- "condition_3_note": "Condition 3 (checked 2026-10-24): 2022 Technical Meeting per-CAM results and Standards Council per-appeal decisions not seen. NFPA (blog, 31 Aug 2022): 55 CAMs; 14 appeals 'resulted in 18 amendments and four concurrently issuing' TIAs (by date, TIAs 23-3 to 23-6); appeal topics optical fiber cable, copper-clad aluminum wiring, surge protection devices, GFCI protection, swimming pool bonding. Overlap: none. Rendered as 2023 NEC under decision D-09. (IMC rows only; the conduit-fill page is HOLD.)"
+ "condition_3_note": "Condition 3 (checked 2026-10-24): 2022 Technical Meeting per-CAM results and Standards Council per-appeal decisions not seen. NFPA (blog, 31 Aug 2022): 55 CAMs; 14 appeals 'resulted in 18 amendments and four concurrently issuing' TIAs (by date, TIAs 23-3 to 23-6); appeal topics optical fiber cable, copper-clad aluminum wiring, surge protection devices, GFCI protection, swimming pool bonding. Overlap: none. Rendered as 2023 NEC under decision D-09. (IMC rows only; the conduit-fill page is HOLD.)",
+ "over_2_wires_40": {
+  "ref": "NFPA 70 Chapter 9 Table 4, column \"Over 2 Wires 40%\", in.²",
+  "edition": "2023",
+  "status": "VERIFIED-2023",
+  "retrieved": "2026-12-22",
+  "trade_sizes": [
+   "1/2",
+   "3/4",
+   "1",
+   "1-1/4",
+   "1-1/2",
+   "2",
+   "2-1/2",
+   "3",
+   "3-1/2",
+   "4",
+   "5",
+   "6"
+  ],
+  "raceways": {
+   "emt": {
+    "article": "Article 358 — Electrical Metallic Tubing (EMT)",
+    "in2": [
+     0.122,
+     0.213,
+     0.346,
+     0.598,
+     0.814,
+     1.342,
+     2.343,
+     3.538,
+     4.618,
+     5.901,
+     null,
+     null
+    ],
+    "id_in": [
+     0.622,
+     0.824,
+     1.049,
+     1.38,
+     1.61,
+     2.067,
+     2.731,
+     3.356,
+     3.834,
+     4.334,
+     null,
+     null
+    ],
+    "source": "First Revision 7626 of the 2023 cycle (CMP-8), PDF page 169 (printed 156 of 157); trade sizes 1/2 to 4 carry no revision marks",
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2022_NEC_P08_FD_BallotFinal.pdf#page=169"
+   },
+   "imc": {
+    "article": "Article 342 — Intermediate Metal Conduit (IMC)",
+    "in2": [
+     0.137,
+     0.235,
+     0.384,
+     0.659,
+     0.89,
+     1.452,
+     2.054,
+     3.169,
+     4.234,
+     5.452,
+     null,
+     null
+    ],
+    "source": "Public Input 1875 of the 2026 cycle (Aug 6, 2023), which reprints the 2023 table, PDF page 556; matches SR-8183 of the 2023 cycle (imc block)",
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P08_PISubmittals.pdf#page=556"
+   },
+   "rmc": {
+    "article": "Article 344 — Rigid Metal Conduit (RMC)",
+    "in2": [
+     0.125,
+     0.22,
+     0.355,
+     0.61,
+     0.829,
+     1.363,
+     1.946,
+     3.0,
+     4.004,
+     5.153,
+     8.085,
+     11.663
+    ],
+    "source": "Public Input 1876 of the 2026 cycle (Aug 6, 2023), which reprints the 2023 table, PDF page 558",
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P08_PISubmittals.pdf#page=558"
+   },
+   "pvc-80": {
+    "article": "Article 352 — Rigid PVC Conduit (PVC), Schedule 80",
+    "in2": [
+     0.087,
+     0.164,
+     0.275,
+     0.495,
+     0.684,
+     1.15,
+     1.647,
+     2.577,
+     3.475,
+     4.503,
+     7.142,
+     10.239
+    ],
+    "source": "Public Input 1878 of the 2026 cycle (Aug 6, 2023), which reprints the 2023 table, PDF page 560",
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P08_PISubmittals.pdf#page=560"
+   },
+   "pvc-40": {
+    "article": "Articles 352 and 353 — Rigid PVC Conduit (PVC), Schedule 40, and HDPE Conduit (HDPE)",
+    "in2": [
+     0.114,
+     0.203,
+     0.333,
+     0.581,
+     0.794,
+     1.316,
+     1.878,
+     2.907,
+     3.895,
+     5.022,
+     7.904,
+     11.427
+    ],
+    "source": "Public Input 1877 of the 2026 cycle (Aug 6, 2023), which reprints the 2023 table, PDF page 562",
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P08_PISubmittals.pdf#page=562"
+   }
+  },
+  "hold": [
+   {
+    "raceway": "emt",
+    "trade_sizes": [
+     "5",
+     "6"
+    ],
+    "printed_in2": [
+     8.085,
+     11.663
+    ],
+    "reason": "FR-7626 added these rows with the RMC areas; the Annex C counts for them (Table C.1) follow areas of 8.865 to 8.869 and 12.516 to 12.522 in², so the published rows differ. The panel’s Steel Tube Institute member abstained on the revision."
+   },
+   {
+    "raceway": "imc",
+    "trade_sizes": [
+     "5",
+     "6"
+    ],
+    "printed_in2": [
+     8.528,
+     12.304
+    ],
+    "reason": "The Annex C counts for these rows (Table C.4) do not follow one area: no value reproduces them all."
+   }
+  ],
+  "reading": "Text layer (pdftotext -layout) and page images read separately, 2026-12-22; the two agree on every cell. Columns: metric designator, trade size, over 2 wires 40 % (mm², in.²), 60 %, 1 wire 53 %, 2 wires 31 %.",
+  "check": "With these areas one wire area per type and size reproduces all 7,504 Annex C counts of the five raceways (src/lib/calculations/fill-areas.ts; tests/wsz056-conduit-and-burial.test.ts).",
+  "evidence": "research/sources/round9/WSZ-056-conduit-and-burial.md"
+ }
 }

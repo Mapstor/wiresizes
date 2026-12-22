@@ -290,7 +290,11 @@ export default function WireSizeFor30AmpPage() {
               <Link href="/calculators/garage-subpanel-calculator" className={LINK}>
                 garage subpanel calculator
               </Link>{' '}
-              sizes the feeder for larger breakers and gives the burial depth.
+              sizes the feeder for larger breakers. The{' '}
+              <Link href="/guides/conduit-burial-depth" className={LINK}>
+                conduit burial depth guide
+              </Link>{' '}
+              has the depth under a lawn, a driveway or a slab.
             </p>
           </section>
 

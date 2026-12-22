@@ -41,7 +41,8 @@ import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
 import { conditions240_4D, max240_4D, ROWS_240_4_D } from '@/lib/verified/nec-240-4-d';
 import type { Row240_4D } from '@/lib/verified/nec-240-4-d';
 import { NEC_2026_DOMAIN, NEC_2026_EFFECTIVE, NEC_2026_ISSUANCE_DOMAIN, NEC_2026_ISSUED, NEC_2026_MIN_SIZES } from '@/lib/verified/nec-2026-edition';
-import { ADOPTION_AS_OF, ADOPTION_TABLE_HREF, NEC_ADOPTION_DOMAIN } from '@/lib/verified/nec-adoption';
+import { NEC_2017_TABLE_DOMAIN, RENUMBERED, SAME_AMPACITIES } from '@/lib/verified/nec-2017-table';
+import { ADOPTION_AS_OF, ADOPTION_TABLE_HREF, NEC_ADOPTION_DOMAIN, editionGroups, joinNames, stateName } from '@/lib/verified/nec-adoption';
 import { SERVICE_AMPACITY_PERCENT, TABLE_310_12_ROWS, table31012 } from '@/lib/verified/nec-310-12';
 import { AMBIENT_ROWS } from '@/lib/verified/nec-310-15-B-1-1';
 import { ADJUSTMENT_ROWS } from '@/lib/verified/nec-310-15-C-1';
@@ -54,14 +55,15 @@ import { assertNominal } from '@/lib/verified/us-nominal-voltages';
 // /guides/nec-table-310-16 (WSZ-005a): all 30 rows of the 2023 NEC Table 310.16, both correction tables, the 240.4(D)
 // limits, the Table 310.12 dwelling sizes and the final 2026-edition facts, every value from src/lib/verified, the
 // registry or an engine. Spec: research/page-specs.md "WSZ-005". The worked problems (WSZ-049, src/lib/ampacity-problems.ts)
-// answer the kinds of question the page is found for, terminations by 110.14(C) included. Not here: NM cable, Table 310.17.
+// answer the kinds of question the page is found for, terminations by 110.14(C) included. The table's number in the 2017 code,
+// 310.15(B)(16), with proof that the values are the same, is WSZ-056's (nec-2017-310-15-b-16). Not here: NM cable, Table 310.17.
 // NFPA's text is not quoted; values are shown as data with attribution.
 const ROUTE = '/guides/nec-table-310-16';
 const URL = `https://wiresizes.com${ROUTE}`;
 const H1 = 'NEC Table 310.16 Ampacity Chart (2023 NEC)';
 const TITLE = 'NEC Table 310.16 Ampacity Chart (2023 NEC)';
 const DESCRIPTION =
-  'All 30 rows of 2023 NEC Table 310.16, copper and aluminum at 60, 75 and 90 °C, with the heat and bundling corrections and ampacity problems worked out.';
+  'All 30 rows of 2023 NEC Table 310.16, which the 2017 code called 310.15(B)(16): copper and aluminum at 60, 75 and 90 °C, with the derating factors.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -91,7 +93,10 @@ const ISSUE = NEC_2026_ISSUANCE_DOMAIN;
 const ADOPT = NEC_ADOPTION_DOMAIN;
 const CALC_AMP = 'calc:ampacity';
 const CALC_SVC = 'calc:service-lookup';
-const SOURCE_DOMAINS = [AMP, COR, COUNT, TERM, OCPD, SVC, ISSUE, ED, ADOPT];
+const OLD = NEC_2017_TABLE_DOMAIN;
+const SOURCE_DOMAINS = [AMP, COR, COUNT, TERM, OCPD, SVC, OLD, ISSUE, ED, ADOPT];
+/** The states whose code is still the 2017 edition, by name. */
+const ON_2017 = (editionGroups().find((g) => g.edition === '2017')?.states ?? []).map(stateName);
 
 
 const COLUMNS: Table31016Column[] = ['cu_60', 'cu_75', 'cu_90', 'al_60', 'al_75', 'al_90'];
@@ -252,12 +257,13 @@ function CorrectionChain({ narrow = false }: { narrow?: boolean }) {
 const TOC: [string, string][] = [
   ['table', 'Table 310.16, all sizes'],
   ['columns', 'Reading the columns'],
-  ['ambient', 'Ambient temperature correction'],
-  ['bundling', 'More than three current-carrying conductors'],
+  ['ambient', 'Derating for heat'],
+  ['bundling', 'Derating for bundled wires'],
   ['example', 'Worked example'],
   ['problems', 'Ampacity problems by type'],
   ['small-conductors', 'Small conductors and 240.4(D)'],
   ['dwellings', 'Dwelling services and Table 310.12'],
+  ['old-number', 'NEC 310.15(B)(16), the 2017 number'],
   ['nec-2026', 'What the 2026 NEC changed'],
   ['faq', 'Questions'],
   ['sources', 'Sources'],
@@ -274,7 +280,7 @@ export default function NecTable31016Page() {
       <DatasetSchema
         path={ROUTE}
         name="NEC Table 310.16 allowable ampacities (2023)"
-        alternateName={['NEC 310.16', 'Table 310.16 ampacity chart']}
+        alternateName={['NEC 310.16', 'Table 310.16 ampacity chart', 'NEC Table 310.15(B)(16) (2017)']}
         description="Allowable ampacities of insulated copper and aluminum or copper-clad aluminum conductors, 18 AWG to 2000 kcmil, in the 60, 75 and 90 °C columns of NFPA 70 (NEC) 2023 Table 310.16, with the Table 310.15(B)(1)(1) ambient correction factors and Table 310.15(C)(1) adjustment percents. Values shown as data with attribution to NFPA."
         variableMeasured={[
           { name: 'Allowable ampacity', unitText: 'ampere', unitCode: 'AMP' },
@@ -432,7 +438,7 @@ export default function NecTable31016Page() {
 
       <section aria-labelledby="ambient" className="space-y-4">
         <h2 id="ambient" className={H2}>
-          Ambient temperature correction
+          Derating for heat: ambient temperature correction
         </h2>
         <p className={P} data-src={COR}>
           Where the conductors run in surroundings other than <Val v={TABLE_AMBIENT.c} unit="°C" src={AMP} />, multiply the Table 310.16 value
@@ -492,15 +498,15 @@ export default function NecTable31016Page() {
 
       <section aria-labelledby="bundling" className="space-y-4">
         <h2 id="bundling" className={H2}>
-          More than three current-carrying conductors
+          Derating for more than three current-carrying conductors
         </h2>
         <p className={P} data-src={COR}>
           Table 310.16 assumes no more than three current-carrying conductors in a raceway or cable. With more, multiply by the percent below,
           after any ambient correction. A raceway of <Val v={SHORT_RACEWAY.in} unit="in" src={COUNT} /> (
           <Val v={SHORT_RACEWAY.mm} unit="mm" src={COUNT} />) or less needs no adjustment. How many wires a raceway holds is a limit of its own:
           the{' '}
-          <Link href="/calculators/conduit-fill-calculator" className={LINK}>
-            conduit fill calculator
+          <Link href="/guides/conduit-fill-chart" className={LINK}>
+            conduit fill chart
           </Link>{' '}
           gives it for each trade size.
         </p>
@@ -826,6 +832,48 @@ export default function NecTable31016Page() {
             ))}
           </tbody>
         </DataTable>
+      </section>
+
+      <section aria-labelledby="old-number" className="space-y-4">
+        <h2 id="old-number" className={H2}>
+          NEC <span className="whitespace-nowrap">310.15(B)(16):</span> the same table in the 2017 code
+        </h2>
+        <p className={P} data-src={OLD}>
+          A book or label that sends you to Table 310.15(B)(16) means this table. The 2017 NEC printed it under that number, and its two derating
+          tables under others. The values did not change: all <Num v={SAME_AMPACITIES} src={OLD} /> ampacities and every derating factor are the
+          same in both editions.
+        </p>
+        <DataTable id="table-numbers" variant="ruled" wrapLabels src={OLD} caption="The ampacity tables by their numbers in the 2017 and the 2023 NEC">
+          <thead>
+            <tr>
+              <th scope="col" className={clsx(RTH, '!text-left')}>
+                Table
+              </th>
+              <th scope="col" className={clsx(RTH, '!text-left')}>
+                In the 2017 NEC
+              </th>
+              <th scope="col" className={clsx(RTH, '!text-left')}>
+                In the 2023 NEC
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {RENUMBERED.map((t) => (
+              <tr key={t.id}>
+                <th scope="row" className={clsx(RSTICKY_TD, '!static !whitespace-normal !font-display !font-normal')}>
+                  {t.gives}
+                </th>
+                <td className={clsx(RTD, '!text-left !font-display !text-[15px]')}>{t.ref2017.replace('Table ', '')}</td>
+                <td className={clsx(RTD, '!text-left !font-display !text-[15px]')}>{t.ref2023.replace('Table ', '')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+        {ON_2017.length > 0 && (
+          <p className={P} data-src={ADOPT}>
+            The 2017 edition is still the code in {joinNames(ON_2017)}.
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="nec-2026" className="space-y-4">

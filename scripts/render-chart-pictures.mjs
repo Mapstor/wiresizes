@@ -21,6 +21,8 @@ const sharp = require('sharp');
 
 const { CHART_PICTURES, pagePicture, pictureDrawing, pictureSources, pictureValues } = await import('../src/lib/chart-pictures.ts');
 const { AWG_DEFINITION, AWG_TABLE, conductor, sizeKeyFromAwgName } = await import('../src/lib/verified/awg.ts');
+const { SCENES, SCENE_WIDTH, runPath } = await import('../src/lib/burial-scene.ts');
+const { pile } = await import('../src/components/look/pile.ts');
 
 const WIDTH = 1600;
 const HEIGHT = 1200;
@@ -196,6 +198,18 @@ function raceway(art, R = 178) {
   return `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${DEFS}<circle cx="${c}" cy="${c}" r="${R + 5}" fill="none" stroke="#fff" stroke-width="10"/>${wires.join('')}</svg>`;
 }
 
+/** A conduit cut across with wires at rest in it, as the calculator draws them. */
+function pulled(art, R = 182) {
+  const k = R / (art.inside / 2);
+  const kinds = art.wires.flatMap((w) => Array.from({ length: w.n }, () => w));
+  const placed = pile(kinds.map((w) => (w.od / 2) * k), R);
+  if (!placed) throw new Error('the pull does not lie in its conduit');
+  const S = 2 * R + 28;
+  const c = S / 2;
+  const wires = placed.map((p, i) => `<circle cx="${(c + p.x).toFixed(1)}" cy="${(c + p.y).toFixed(1)}" r="${(p.r - 1.5).toFixed(1)}" fill="#3a3835" stroke="#fff" stroke-width="3"/>${disc(c + p.x, c + p.y, (kinds[i].cu / 2) * k)}`);
+  return `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${DEFS}<circle cx="${c}" cy="${c}" r="${R + 6}" fill="none" stroke="#fff" stroke-width="12"/>${wires.join('')}</svg>`;
+}
+
 /** A cable cut across: insulated conductors around the bare ground, the metal to one scale, the insulation not. */
 function cable(art) {
   const scale = 480;
@@ -265,6 +279,62 @@ function gaugeLine(art) {
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Archivo">${parts.join('')}</svg>`;
 }
 
+/** Cable and conduit hanging under one ground line, each at its depth. */
+function depths(art) {
+  const W = 528;
+  const perIn = 13;
+  const ground = 74;
+  const r = 15;
+  const colW = W / art.items.length;
+  const H = ground + Math.max(...art.items.map((i) => i.inches)) * perIn + 2 * r + 46;
+  const parts = [`<rect x="0" y="${ground}" width="${W}" height="${H - ground}" fill="#24221f"/>`, `<rect x="0" y="${ground - 4}" width="${W}" height="4" fill="#fff"/>`];
+  art.items.forEach((it, i) => {
+    const x = (i + 0.5) * colW;
+    const top = ground + it.inches * perIn;
+    parts.push(`<text x="${x}" y="24" text-anchor="middle" fill="#fff" font-size="23" font-weight="700" letter-spacing="-.2">${esc(it.name[0])}</text>`);
+    parts.push(`<text x="${x}" y="51" text-anchor="middle" fill="#cfc8c1" font-size="19" letter-spacing="-.2">${esc(it.name[1])}</text>`);
+    parts.push(`<path d="M${x} ${ground}V${top}M${x - 9} ${top}H${x + 9}" stroke="#fff" stroke-width="2.4" fill="none"/>`);
+    const cy = top + r + 1;
+    if (it.pipe === 'cable') parts.push(`<rect x="${x - 17}" y="${top + 1}" width="34" height="20" rx="10" fill="#050505" stroke="#8f877f" stroke-width="2.5"/>${[-8, 0, 8].map((dx) => disc(x + dx, top + 11, 3.4)).join('')}`);
+    else parts.push(`<circle cx="${x}" cy="${cy}" r="${r - 2}" fill="#111" stroke="${it.pipe === 'steel' ? '#fff' : '#a39b93'}" stroke-width="${it.pipe === 'steel' ? 4.5 : 3}"/>${[[-4.6, 4.2], [4.6, 4.2], [0, -4]].map(([dx, dy]) => disc(x + dx, cy + dy, 4.1)).join('')}`);
+    const under = top + (it.pipe === 'cable' ? 22 : 2 * r) + 33;
+    parts.push(`<text x="${x}" y="${under}" text-anchor="middle" fill="#fff" font-size="32" font-weight="800" letter-spacing="-.6">${it.inches} in</text>`);
+  });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Archivo">${DEFS}${parts.join('')}</svg>`;
+}
+
+/** The buried run of the burial guide without its words: the ground cut open, white on ink. */
+function buriedRun(art) {
+  const W = CARD.width;
+  const perIn = 13;
+  const grade = 214;
+  const od = 24;
+  const colW = W / art.places.length;
+  const tone = { ink: '#fff', paper: '#111', steel: '#a39b93' };
+  const attrs = (o) => Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}="${v}"`).join(' ');
+  const shape = (s) => {
+    const line = s.stroke ? { stroke: tone[s.stroke], 'stroke-width': s.w * 1.3, 'vector-effect': 'non-scaling-stroke' } : {};
+    if ('r' in s) return `<circle ${attrs({ cx: s.cx, cy: s.cy, r: s.r, fill: tone[s.fill] })}/>`;
+    if ('d' in s) return `<path ${attrs({ d: s.d, fill: s.fill ? tone[s.fill] : 'none', ...line })}/>`;
+    return `<rect ${attrs({ x: s.x, y: s.y, width: s.width, height: s.height, fill: tone[s.fill], ...line })}/>`;
+  };
+  const ys = art.places.map((p) => grade + p.inches * perIn + od / 2);
+  const rise = { x: colW * 0.36, y: grade - 46 };
+  const d = runPath(rise, art.places.slice(1).map((_, i) => colW * (i + 1)), ys, W + 10, 26);
+  const parts = [`<rect x="0" y="${grade}" width="${W}" height="${CARD.height - grade}" fill="#24221f"/>`];
+  art.places.forEach((p, i) => {
+    const x = i * colW;
+    if (p.place === 'slab') parts.push(`<rect x="${x + 10}" y="${grade}" width="${colW - 20}" height="${4 * perIn}" fill="#57514c"/>`);
+    if (p.place === 'dwelling-driveway' || p.place === 'street') parts.push(`<rect x="${x}" y="${grade}" width="${colW}" height="${p.place === 'street' ? 18 : 11}" fill="#8f877f"/>`);
+    if (p.place === 'trench-concrete') parts.push(`<rect x="${x + 24}" y="${grade + p.inches * perIn - 2 * perIn}" width="${colW - 48}" height="${2 * perIn}" fill="#57514c"/>`);
+    parts.push(`<g transform="translate(${x} ${grade}) scale(${colW / SCENE_WIDTH})" stroke-linecap="round" stroke-linejoin="round">${SCENES[p.place].map(shape).join('')}</g>`);
+  });
+  parts.push(`<rect x="0" y="${grade - 2}" width="${W}" height="4" fill="#fff"/>`);
+  parts.push(`<rect x="${rise.x - 19}" y="${rise.y - 54}" width="38" height="56" fill="#111" stroke="#fff" stroke-width="3.4"/>`);
+  for (const [color, w] of [['#cbc4bb', od], ['#111', od - 5], ['#d6904f', 9]]) parts.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round"/>`);
+  return `<svg width="${W}" height="${CARD.height}" viewBox="0 0 ${W} ${CARD.height}">${parts.join('')}</svg>`;
+}
+
 function art(a, table) {
   switch (a.kind) {
     case 'spiral':
@@ -273,8 +343,12 @@ function art(a, table) {
       return `${discs(a)}<p class="cap">${prose(a.caption)}</p>`;
     case 'raceway':
       return `${raceway(a)}<p class="cap">${prose(a.caption)}</p>`;
+    case 'pull':
+      return `${pulled(a)}<p class="cap">${prose(a.caption)}</p>`;
     case 'cable':
       return `${cable(a)}<p class="cap">${prose(a.caption)}</p>`;
+    case 'depths':
+      return `${depths(a)}<p class="cap">${prose(a.caption)}</p>`;
     case 'bars':
       return bars(a);
     case 'gauge-line':
@@ -332,8 +406,10 @@ function table(t, fontPx) {
 /** A page's drawing alone on ink: a pair or a row of wires standing on one line, the spiral, or the conduit. */
 function drawingHtml(a) {
   let inner;
+  if (a.kind === 'run') return cardHtml(buriedRun(a));
   if (a.kind === 'spiral') inner = spiral(478, false);
   else if (a.kind === 'raceway') inner = raceway(a, 236);
+  else if (a.kind === 'pull') inner = pulled(a, 236);
   else {
     const choice = a.wires.some((w) => w.metal === 'al'); // copper or aluminum, and the ground wire: together in the middle
     const [gap, room, tallest] = choice ? [46, 740, 370] : [44, 1000, 320];

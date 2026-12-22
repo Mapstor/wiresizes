@@ -48,7 +48,7 @@ import { DROP_ROWS as HT_DROP_ROWS, HT_DROP_PCT, HT_MAIN_A } from '@/lib/hot-tub
 import { AC_DROP_PCT, AC_VOLTS, DROP_ROWS as AC_DROP_ROWS, EXAMPLE as AC_EXAMPLE } from '@/lib/ac-page';
 import { DROP_ROWS as WD_DROP_ROWS, EXAMPLE_WELDER as WD_EXAMPLE, WD_DROP_PCT } from '@/lib/welder-page';
 import { WD_VOLTS } from '@/lib/calculations/welder';
-import { COMPARE as CF_COMPARE, COMPARE_SIZE as CF_SIZE, COMPARE_TRADE as CF_TRADE } from '@/lib/conduit-fill-page';
+import { COMPARE as CF_COMPARE, COMPARE_SIZE as CF_SIZE, COMPARE_TRADE as CF_TRADE } from '@/lib/conduit-chart-page';
 import type { BoxFillResult, FillRule } from '@/lib/calculations/box-fill';
 import type { EvRow } from '@/lib/ev-guide';
 import type { LadderRow } from '@/lib/subpanel-guide';
@@ -4538,10 +4538,10 @@ function RacewayPlot({ narrow }: { narrow: boolean }) {
         {`NEC Annex C, the most ${CF_SIZE} AWG THHN conductors in trade size ${CF_TRADE} of each raceway: ${CF_COMPARE.map((r) => `${CF_SHORT[r.id]} ${r.n}`).join(', ')}.`}
       </title>
       <text x={0} y={14} fontSize={13} fill={MUTED}>
-        Raceway
+        Conduit
       </text>
       <text x={W - 1} y={14} textAnchor="end" fontSize={13} fill={MUTED}>
-        Conductors
+        Wires
       </text>
       {CF_COMPARE.map((r, k) => {
         const y = top + k * rowH;

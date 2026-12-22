@@ -57,7 +57,7 @@ test('each page has one drawing without words, 1200 × 630, named after the page
     assert.equal(shortHash(png), m.file);
     assert.deepEqual(pngSize(png), [1200, 630]);
   }
-  assert.equal(names.length, 21);
+  assert.equal(names.length, 23);
   assert.deepEqual(readdirSync(new URL('../public/drawings', import.meta.url)).sort(), names.sort());
   assert.deepEqual(pngSize(file('src/assets/site-card.png')), [1200, 630]);
   // copper, aluminum and the ground wire of the 50 A guide, in words
@@ -84,6 +84,9 @@ test('the numbers in the pictures are the tables’ own', () => {
   assert.deepEqual(row('ground-wire-size-chart-nec-table-250-122', 0, '200 A'), ['200 A', '6', '4']);
   assert.deepEqual(row('conduit-fill-chart', 0, '12'), ['12', '9', '16', '26', '45', '61', '101']);
   assert.deepEqual(row('conduit-fill-chart', 1, '12'), ['12', '8', '15', '25', '43', '59', '99']);
+  assert.deepEqual(row('conduit-size-chart', 0, '6'), ['6', '1/2', '3/4', '3/4', '1', '1', '1-1/4']);
+  assert.deepEqual(row('conduit-size-chart', 1, '3/0'), ['3/0', '1-1/2', '1-1/2', '2', '2', '2-1/2', '3']);
+  assert.deepEqual(row('burial-depth-chart', 0, 'Lawn or other open ground'), ['Lawn or other open ground', '24', '6', '18', '12', '6']);
   assert.deepEqual(row('motor-full-load-amps-chart', 0, '10'), ['10', '32.2', '30.8', '28', '14', '11']);
   assert.deepEqual(row('service-wire-size-chart-nec-table-310-12', 0, '200 A'), ['200 A', '2/0', '1-1/2', '4/0', '1-1/2', '4']);
   assert.deepEqual(row('ser-cable-size-chart', 0, '2-2-2-4'), ['2-2-2-4', '75', '90', '90 A', '100 A']);

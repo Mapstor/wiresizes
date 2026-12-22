@@ -326,6 +326,12 @@ export default function WellPumpCalculatorPage() {
               . With jacketed cable the calculator skips them and moves to the next size. A <Hp hp={ZERO[0].hp} /> motor cannot use{' '}
               <Size s={ZERO[0].size} /> at all.
             </p>
+            <p className={P}>
+              How deep the run from the house to the well lies is an NEC matter, not Franklin&apos;s: see the{' '}
+              <Link href="/guides/conduit-burial-depth" className={LINK}>
+                burial depth of cable and conduit
+              </Link>.
+            </p>
           </section>
 
           <section aria-labelledby="aluminum" className="space-y-5">

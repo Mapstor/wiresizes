@@ -1,8 +1,8 @@
 {
  "id": "nec-300-5-2023",
- "title": "Minimum cover for underground installations, NEC Table 300.5(A) (2023) and 300.5(D)",
- "status": "Table 300.5(A): verified-sd2023 (SR-8551; 2022 Technical Meeting record not seen; rendered per D-09); row 1 columns 1–4 also VERIFIED-2023 (three government sources); EMT column placement UNVERIFIED; 300.5(D) parent text VERIFIED-draft",
- "retrieved": "2026-10-20",
+ "title": "Minimum cover for underground installations, NEC Table 300.5(A) (2023), with 300.5(D)(3), (G) and (J)",
+ "status": "Table 300.5(A): VERIFIED-2023 (WSZ-056: public inputs 1616, 2268 and 3078 of the 2026 cycle reprint the published table and agree with each other and with SR-8551); 300.5(D)(3), (G) and (J): VERIFIED-2023 (public inputs 1858 and 2193, 2052, 1268 and 1999); protection from below grade: two states' 2023 guides",
+ "retrieved": "2026-12-22",
  "source": {
   "publisher": "NFPA",
   "document": "NEC CMP-3 Second Revisions, 2023 cycle (A2022), SR-8551 and SR-8553",
@@ -12,8 +12,8 @@
  },
  "table_300_5_A": {
   "ref": "Table 300.5(A) (2023 numbering; cited as 'Table 300.5' in earlier editions and on the current site)",
-  "edition": "2023 (A2022 Second Draft, SR-8551)",
-  "status": "verified-sd2023 for conditions 1-2 (SR-8551 is revised text in the A2022 Second Draft; two pulls agree; 6 planted canaries rejected). Condition 3 (checked 2026-10-24): 2022 Technical Meeting per-CAM results and Standards Council per-appeal decisions not seen. NFPA (blog, 31 Aug 2022): 55 CAMs; 14 appeals 'resulted in 18 amendments and four concurrently issuing' TIAs (by date, TIAs 23-3 to 23-6); appeal topics optical fiber cable, copper-clad aluminum wiring, surge protection devices, GFCI protection, swimming pool bonding. Overlap: none. Rendered as 2023 NEC under decision D-09. Row 1 (all locations not specified below), columns 1-4, is also VERIFIED-2023 (government paraphrase, three 2023 sources). EMT column placement UNVERIFIED (flattened headings)",
+  "edition": "2023",
+  "status": "VERIFIED-2023 (2026-12-22): three public inputs of July and August 2023 reprint the published table; every cell, note and footnote agrees with SR-8551 as read on 2026-10-20",
   "caption": "Table 300.5(A) Minimum Cover Requirements, 0 to 1000 Volts ac, 1500 Volts dc, Nominal, Burial in Millimeters (Inches)",
   "columns": [
    {
@@ -22,13 +22,12 @@
    },
    {
     "col": 2,
-    "label_as_extracted": "Electrical Metallic Tubing, Rigid Metal Conduit, or Intermediate Metal Conduit",
-    "note": "EMT term probably struck here (flattened markup); final 2023 heading UNVERIFIED"
+    "label": "Rigid Metal Conduit or Intermediate Metal Conduit"
    },
    {
     "col": 3,
-    "label_as_extracted": "Electric Metallic Tubing, Nonmetallic Raceways Listed for Direct Burial Without Concrete Encasement, or Other Approved Raceways",
-    "note": "EMT term probably inserted here; T4 STI commentary says EMT ended in Column 3; final 2023 heading UNVERIFIED"
+    "label": "Electrical Metallic Tubing, Nonmetallic Raceways Listed for Direct Burial Without Concrete Encasement, or Other Approved Raceways",
+    "note": "electrical metallic tubing entered column 3 with the 2023 edition (SR-8551); Note 6 sends directly buried EMT to 358.10"
    },
    {
     "col": 4,
@@ -78,8 +77,14 @@
     "all_columns_mm": 0,
     "all_columns_in": 0,
     "qualifier": "(in raceway or Type MC or Type MI cable identified for direct burial)",
-    "qualifier_note": "qualifier printed three times; which three columns it attaches to is not determinable from the extraction (UNVERIFIED)",
-    "raw_tokens": "0 00 00 0 0 0 0 0"
+    "qualifier_note": "the qualifier stands under the zeros of columns 1, 4 and 5 (page images of public inputs 2268 and 3078); columns 2 and 3 are raceways themselves",
+    "raw_tokens": "0 00 00 0 0 0 0 0",
+    "qualifier_columns": [
+     1,
+     4,
+     5
+    ],
+    "status": "VERIFIED-2023"
    },
    {
     "row": 4,
@@ -215,7 +220,7 @@
  "rule_300_5_D": {
   "ref": "300.5(D)",
   "edition": "2023",
-  "status": "Parent text: VERIFIED-draft (A2022 Second Draft SR-8553; single pull; TM check not done). (D)(1)-(4) values: VERIFIED-2023 (government paraphrase only); verbatim UNVERIFIED",
+  "status": "(D)(3) VERIFIED-2023 (public inputs 1858 and 2193); protection from below grade VERIFIED-2023 as government paraphrase only; parent text VERIFIED-draft (SR-8553)",
   "rule_summary": "2023 parent text (per SR-8553 and its statement): 'Conductors and cables shall be protected from damage in accordance with 300.5(D)(1) through (D)(4).' The word 'Direct-buried' was removed so the subdivisions also cover conductors in raceways. Government paraphrases of 2023: conductors emerging from grade protected by RMC, IMC or Schedule 80 PVC from 18 in below grade (or the minimum cover) to the point of termination above ground; warning ribbon at least 12 in above underground service conductors.",
   "values": {
    "sr": "SR-8553-NFPA 70-2021",
@@ -253,11 +258,108 @@
   ],
   "source_url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2022_NEC_P03_SD_SRStatements.pdf",
   "permission_notice": "none (NFPA's own committee report)",
-  "retrieved": "2026-10-20"
+  "retrieved": "2026-10-20",
+  "warning_ribbon": {
+   "ref": "300.5(D)(3)",
+   "applies_to": "underground service conductors that are not encased in concrete and are buried 18 in or more below grade",
+   "above_in": 12,
+   "above_mm": 300,
+   "from_depth_in": 18,
+   "from_depth_mm": 450
+  }
  },
  "render": [
-  "Call it 'Table 300.5(A)' (2023 numbering), never 'Table 300.5'.",
-  "Never state an EMT depth (column placement unverified).",
-  "Row 3 (under a building) qualifier columns are unresolved: show 0 in. only with the qualifier text, or omit the row."
- ]
+  "Call it 'Table 300.5(A)' (2023 numbering); 'Table 300.5' only as the number of the 2020 and earlier editions.",
+  "EMT takes column 3, and any EMT depth stands with Note 6 (358.10, supplemental protection).",
+  "Row 3 (under a building) shows 0 in only with its condition for columns 1, 4 and 5.",
+  "Values as data with attribution; no verbatim reproduction of the table or its notes."
+ ],
+ "source_2026_inputs": {
+  "publisher": "NFPA",
+  "document": "NEC CMP-3 public inputs, 2026 cycle (A2025), filed July and August 2023 against the published 2023 code",
+  "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P03_PISubmittals.pdf",
+  "items": [
+   {
+    "input": 1616,
+    "date": "2023-07-27",
+    "pdf_pages": "184–188",
+    "reprints": "Table 300.5(A) with notes"
+   },
+   {
+    "input": 2268,
+    "date": "2023-08-15",
+    "pdf_pages": "189–192",
+    "reprints": "Table 300.5(A) with notes"
+   },
+   {
+    "input": 3078,
+    "date": "2023-08-29",
+    "pdf_pages": "193–196",
+    "reprints": "Table 300.5(A) with notes"
+   },
+   {
+    "input": 1858,
+    "date": "2023-08-06",
+    "pdf_pages": "197",
+    "reprints": "300.5(D)(3)"
+   },
+   {
+    "input": 2193,
+    "date": "2023-08-14",
+    "pdf_pages": "198",
+    "reprints": "300.5(D)(3)"
+   },
+   {
+    "input": 2052,
+    "date": "2023-08-11",
+    "pdf_pages": "199",
+    "reprints": "300.5(G)"
+   },
+   {
+    "input": 1268,
+    "date": "2023-07-03",
+    "pdf_pages": "200",
+    "reprints": "300.5(J)"
+   },
+   {
+    "input": 1999,
+    "date": "2023-08-10",
+    "pdf_pages": "201",
+    "reprints": "300.5(J)"
+   }
+  ],
+  "reading": "Text layer and page images, 2026-12-22. The column headings stand upright on the page, so each term's column is plain: electrical metallic tubing heads column 3, not column 2."
+ },
+ "rule_300_5_G": {
+  "ref": "300.5(G)",
+  "edition": "2023",
+  "status": "VERIFIED-2023 (public input 2052, unmarked base text)",
+  "rule_summary": "Raceways through which moisture may contact live parts are sealed or plugged at either or both ends; spare or unused raceways are sealed as well; the sealant is identified for the insulation it touches.",
+  "source_url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P03_PISubmittals.pdf#page=199"
+ },
+ "rule_300_5_J": {
+  "ref": "300.5(J)",
+  "edition": "2023",
+  "status": "VERIFIED-2023 (public inputs 1268 and 1999, base text)",
+  "rule_summary": "Direct-buried conductors, raceways or cables that settlement or frost can move are arranged so that the movement does not damage the enclosed conductors or the equipment connected to the raceways. The informational note names S loops, expansion fittings in risers and flexible connections.",
+  "source_url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P03_PISubmittals.pdf#page=200"
+ },
+ "uf_cable": {
+  "ref": "340.10(1)",
+  "edition": "2023",
+  "status": "VERIFIED-2023 (public input 2666 of the 2026 cycle, CMP-6, base text)",
+  "rule_summary": "Type UF cable may be used underground, including direct burial in the earth.",
+  "source_url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P06_PISubmittals.pdf",
+  "retrieved": "2026-12-22"
+ },
+ "edition_2026": {
+  "section": "300.7",
+  "table": "Table 300.7(A)",
+  "status": "VERIFIED-draft (First Revision 9277 renumbers 300.2–300.26 as 300.4–300.28; Second Revision 7529 uses the new number; no revision of either draft changes a depth)",
+  "source_urls": [
+   "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P03_FD_PrelimFR.pdf#page=100",
+   "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P03_SD_SRStatements.pdf#page=31"
+  ],
+  "retrieved": "2026-12-22"
+ }
 }

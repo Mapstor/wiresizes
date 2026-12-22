@@ -125,7 +125,7 @@ export function SelectInput({
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedById}
-        className={clsx(CONTROL, error ? BORDER_ERROR : BORDER_OK, 'appearance-none pr-10', words && '!font-display')}
+        className={clsx(CONTROL, error ? BORDER_ERROR : BORDER_OK, 'appearance-none text-ellipsis pr-10', words && '!font-display')}
       >
         {children}
       </select>

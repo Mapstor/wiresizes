@@ -233,7 +233,10 @@ export default function WireSizeFor60AmpPage() {
               <Link href="/calculators/garage-subpanel-calculator" className={LINK}>
                 garage subpanel calculator
               </Link>{' '}
-              sizes the feeder for your run and gives the burial depth.
+              sizes the feeder for your run. For the trench, see the{' '}
+              <Link href="/guides/conduit-burial-depth" className={LINK}>
+                burial depth of PVC, rigid conduit and cable
+              </Link>.
             </p>
           </section>
 

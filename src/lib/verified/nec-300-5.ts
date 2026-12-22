@@ -1,7 +1,8 @@
 // data/verified/nec-300-5-2023.json: NEC 2023 Table 300.5(A), minimum cover for underground wiring of 0 to 1000 V ac
-// (registry domain nec-300-5-burial; verified-sd2023, rendered as 2023 under D-09). Only the three wiring-method
-// columns a feeder uses and the five locations a garage run meets are read here, and never an EMT depth: the file
-// leaves EMT's column unresolved (its render rules). Row 3, under a building, has unresolved qualifiers and is left out.
+// (registry domain nec-300-5-burial; VERIFIED-2023 since WSZ-056: three of NFPA's 2026-cycle public inputs reprint it). First
+// the three wiring methods a feeder uses and the five places a garage run meets (WSZ-008f); below them the whole table for the
+// burial depth guide: six things to bury, seven places, EMT in column 3 with Note 6 and the row for runs under a building
+// with its condition.
 import data from '../../../data/verified/nec-300-5-2023.json';
 
 export const NEC_300_5_DOMAIN = 'nec-300-5-burial';
@@ -60,7 +61,7 @@ interface RawRow {
 }
 
 const table = data.table_300_5_A as unknown as { status: string; rows: RawRow[]; notes: Record<string, string> };
-if (!table.status.startsWith('verified-sd2023')) throw new Error('nec-300-5-2023.json: Table 300.5(A) is not verified-sd2023');
+if (!table.status.startsWith('VERIFIED-2023')) throw new Error('nec-300-5-2023.json: Table 300.5(A) is not verified as 2023');
 
 export interface Cover {
   inches: number;
@@ -92,3 +93,63 @@ export const COVER_NOTE = (() => {
   }
   return n;
 })();
+
+// ── The whole table (WSZ-056, /guides/conduit-burial-depth) ─────────────────────────────────────────────────────────
+
+/** What can be buried, by Table 300.5(A) column. EMT and nonmetallic raceways share column 3. */
+export type BuryWhat = 'direct' | 'nonmetallic' | 'rmc' | 'emt' | 'gfci' | 'low-voltage';
+/** Where it runs, by Table 300.5(A) row. */
+export type BuryWhere = BurialPlace | 'building' | 'runway';
+
+export const BURY_COLUMN: Record<BuryWhat, 1 | 2 | 3 | 4 | 5> = { direct: 1, rmc: 2, nonmetallic: 3, emt: 3, gfci: 4, 'low-voltage': 5 };
+export const BURY_ROW: Record<BuryWhere, number> = { general: 1, 'trench-concrete': 2, building: 3, slab: 4, street: 5, 'dwelling-driveway': 6, runway: 7 };
+
+export interface BuryCover {
+  cover: Cover;
+  /** Columns 4 and 5 under a slab: a raceway may lie less deep than the cable itself. */
+  inRaceway?: Cover;
+  /** Under a building, columns 1, 4 and 5: only in a raceway, or Type MC or MI cable identified for direct burial. */
+  onlyInRaceway?: true;
+}
+
+const inMm = (row: RawRow, key: string): Cover | null => {
+  const inches = row[`${key}_in`];
+  const mm = row[`${key}_mm`];
+  return typeof inches === 'number' && typeof mm === 'number' ? { inches, mm } : null;
+};
+
+/** Table 300.5(A)'s minimum cover for anything it lists, anywhere it lists. */
+export function buryCover(what: BuryWhat, where: BuryWhere): BuryCover {
+  const column = BURY_COLUMN[what];
+  const row = table.rows.find((r) => r.row === BURY_ROW[where]);
+  if (!row) throw new Error(`Table 300.5(A): no row for ${where}`);
+  const cover = inMm(row, 'all_columns') ?? inMm(row, `col${column}`) ?? inMm(row, `col${column}_direct_burial`);
+  if (!cover) throw new Error(`Table 300.5(A): no cover for ${what} ${where}`);
+  const inRaceway = inMm(row, `col${column}_in_raceway`);
+  const held = (row.qualifier_columns as number[] | undefined)?.includes(column);
+  return { cover, ...(inRaceway ? { inRaceway } : {}), ...(held ? { onlyInRaceway: true as const } : {}) };
+}
+
+function rule<K extends 'rule_300_5_D' | 'rule_300_5_G' | 'rule_300_5_J' | 'uf_cable'>(key: K) {
+  const r = data[key];
+  if (!/VERIFIED-2023/.test(r.status)) throw new Error(`nec-300-5-2023.json: ${key} is not verified as 2023`);
+  return r;
+}
+
+/** 300.5(D)(3): the warning ribbon over buried service conductors. */
+export const RIBBON = (() => {
+  const r = rule('rule_300_5_D').warning_ribbon;
+  return { above: { inches: r.above_in, mm: r.above_mm }, from: { inches: r.from_depth_in, mm: r.from_depth_mm } };
+})();
+/** Conductors coming out of the ground: protected from this far below grade (two states' guides to the 2023 code). */
+export const PROTECT_FROM_IN: number = rule('rule_300_5_D').values.protection_from_below_grade_in;
+rule('rule_300_5_G');
+rule('rule_300_5_J');
+rule('uf_cable');
+
+/** The concrete Notes 2 and 5 ask for, and the slab and trench of rows 2 and 4, in. */
+export const CONCRETE = { trench: 2, slab: 4, slabPast: 6, overRock: 2 } as const;
+if (!/2 in\./.test(table.notes['5']) || !/2 in\./.test(table.notes['2'])) throw new Error('nec-300-5-2023.json: Notes 2 and 5 changed');
+
+/** The section's number in the 2026 edition. */
+export const EDITION_2026 = data.edition_2026;

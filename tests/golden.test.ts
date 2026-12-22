@@ -43,6 +43,9 @@ import * as hotTubEngine from '../src/lib/calculations/hot-tub';
 import * as acCircuitEngine from '../src/lib/calculations/ac-circuit';
 import * as welderEngine from '../src/lib/calculations/welder';
 import * as conduitFillEngine from '../src/lib/calculations/conduit-fill';
+import * as fillAreasEngine from '../src/lib/calculations/fill-areas';
+import * as pullSizeEngine from '../src/lib/calculations/pull-size';
+import * as burialDepthEngine from '../src/lib/calculations/burial-depth';
 import * as motorFlc from '../src/lib/calculations/motor-flc';
 import * as ohmsLaw from '../src/lib/calculations/ohms-law';
 import * as power from '../src/lib/calculations/power';
@@ -676,6 +679,9 @@ describe('engines', () => {
     'ac-circuit': acCircuitEngine,
     welder: welderEngine,
     'conduit-fill': conduitFillEngine,
+    'fill-areas': fillAreasEngine,
+    'pull-size': pullSizeEngine,
+    'burial-depth': burialDepthEngine,
     'service-lookup': serviceLookup,
     'voltage-drop': voltageDrop,
     'nec-voltage-drop': necVoltageDrop,

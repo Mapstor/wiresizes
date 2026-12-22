@@ -52,10 +52,15 @@ import { DRYER_CIRCUITS } from '@/lib/calculations/dryer-circuit';
 import { DISCONNECT_ABOVE, EV_OCPD_PERCENT, INDIVIDUAL_CIRCUIT } from '@/lib/verified/nec-625';
 import { CHARGEPOINT, EMPORIA, TESLA } from '@/lib/verified/mfr-evse';
 import { OUTDOOR_GFCI } from '@/lib/verified/nec-210-8-f';
+import { FILL_AREA_CALC, INSULATED_ALIKE, areaFromCount, countsBehind, insulationAdds, wireArea } from '@/lib/calculations/fill-areas';
 import { GARAGE_RATINGS } from '@/lib/calculations/garage-subpanel';
+import { MIXED_RACEWAYS } from '@/lib/calculations/pull-size';
 import { BURIAL_METHODS, BURIAL_PLACES } from '@/lib/verified/nec-300-5';
+import { FILL_NOTES, FILL_PERCENT, RACEWAYS } from '@/lib/verified/nec-annex-c';
 import { NEMA_CONFIGS } from '@/lib/verified/nema-receptacle-configs';
 import { AMPACITY_COLUMNS, TABLE_310_16_ROWS, TABLE_310_16_SIZES, TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
+import { NEC_2017_TABLE_DOMAIN, SAME_AMPACITIES } from '@/lib/verified/nec-2017-table';
+import { NEC_680_11_DOMAIN, POOL_UNDERGROUND } from '@/lib/verified/nec-680-11';
 import { attribution, attributionParts, coverage, nextCheck } from '@/lib/verified/registry';
 import { NEC_2026_DOMAIN, NEC_2026_EFFECTIVE, NEC_2026_ISSUANCE_DOMAIN, NEC_2026_ISSUED, NEC_2026_MIN_SIZES } from '@/lib/verified/nec-2026-edition';
 import { formatDate } from '@/lib/page-dates';
@@ -158,6 +163,24 @@ const IEC_LARGEST = <Val v={Number(IEC_RANGE[2])} unit="mm²" src="iec-60228-met
 const DOE_PF_RUN = threePhase({ volts: 480, known: 'kw-kva', kw: DOE_PF.kw, kva: DOE_PF.kva, targetPf: DOE_PF.to });
 if (isTpError(DOE_PF_RUN) || !DOE_PF_RUN.correction) throw new Error('methodology: the DOE power factor example has no result');
 const DOE_PF_KVAR = DOE_PF_RUN.correction.capKvar;
+
+// The wire areas behind Annex C (WSZ-056): one count worked back, and what the insulation adds on two groups of sizes
+function known<T>(v: T | null, what: string): T {
+  if (v === null) throw new Error(`methodology: no ${what}`);
+  return v;
+}
+const FROM_COUNT = known(areaFromCount('emt', '4', 'thhn', '12'), 'count of 12 AWG in trade size 4 EMT');
+const ONE_12 = known(wireArea('thhn', '12'), 'area of 12 AWG THHN');
+const WIDE_500 = known(wireArea('thhn', '500'), 'area of 500 kcmil THHN');
+const THHN_ADDS = [known(insulationAdds('thhn', '1'), 'insulation on 1 AWG'), known(insulationAdds('thhn', '500'), 'insulation on 500 kcmil')];
+if (INSULATED_ALIKE[0].join() !== '1,1/0,2/0,3/0,4/0' || INSULATED_ALIKE[1].join() !== '250,300,350,400,500') throw new Error('methodology: the insulation groups moved');
+const NO_AREAS = RACEWAYS.filter((r) => !MIXED_RACEWAYS.includes(r.id));
+if (NO_AREAS.map((r) => r.id).join() !== 'lfnc-c') throw new Error('methodology: the raceways without inside areas changed');
+const inch2 = (v: number, digits: number) => (
+  <span className="whitespace-nowrap">
+    <Num v={v} src={FILL_AREA_CALC} format={{ fixed: digits }} /> in²
+  </span>
+);
 
 const materialLabel = (material: string) => (material === 'Cu' ? 'copper' : 'aluminum or copper-clad aluminum');
 
@@ -283,6 +306,7 @@ const TOC = [
   METHODOLOGY_EXTRA_SECTIONS.garageMethod,
   METHODOLOGY_EXTRA_SECTIONS.boxFillMethod,
   METHODOLOGY_EXTRA_SECTIONS.conduitFillMethod,
+  METHODOLOGY_EXTRA_SECTIONS.fillAreasMethod,
   METHODOLOGY_EXTRA_SECTIONS.rvMethod,
   METHODOLOGY_EXTRA_SECTIONS.wellPumpMethod,
   METHODOLOGY_EXTRA_SECTIONS.hotTubMethod,
@@ -311,7 +335,7 @@ const HP_EATON_LAST = (() => {
 })();
 
 export default function MethodologyPage() {
-  const { method, breakerMethod, loadMethod, rangeMethod, dryerMethod, hpMethod, garageMethod, boxFillMethod, conduitFillMethod, rvMethod, wellPumpMethod, hotTubMethod, acMethod, welderMethod, notCovered, errors } = METHODOLOGY_EXTRA_SECTIONS;
+  const { method, breakerMethod, loadMethod, rangeMethod, dryerMethod, hpMethod, garageMethod, boxFillMethod, conduitFillMethod, fillAreasMethod, rvMethod, wellPumpMethod, hotTubMethod, acMethod, welderMethod, notCovered, errors } = METHODOLOGY_EXTRA_SECTIONS;
   return (
     <div className={LOOK_PAGE}>
     <div className="container pb-16">
@@ -323,9 +347,9 @@ export default function MethodologyPage() {
         <p>
           The calculators on wiresizes.com work from the published tables and definitions on this page. Each source
           has a section below: what it is and which edition was used, where it was read, how the calculators use it,
-          and where that use stops. The first thirteen sections show how the wire size, circuit breaker, residential load,
-          range, dryer, horsepower to amps, garage subpanel, box fill, RV hookup, well pump, hot tub, air conditioner and welder calculators
-          work from them. Every calculator page, the AWG wire size chart, the NEC Table 310.16 page, NEC edition by state, the
+          and where that use stops. The first sections show how the wire size, circuit breaker, residential load, range,
+          dryer, horsepower to amps, garage subpanel, box fill, conduit fill, RV hookup, well pump, hot tub, air conditioner and welder
+          calculators work from them. Every calculator page, the AWG wire size chart, the NEC Table 310.16 page, NEC edition by state, the
           homepage and the calculators and guides pages also list their sources under Sources, near the bottom of the
           page.
         </p>
@@ -730,7 +754,13 @@ export default function MethodologyPage() {
           <Limits>
             <li>The calculator never picks the feeder&apos;s rating; a load calculation does.</li>
             <li>It sizes the hots; the neutral is sized for the 220.61 neutral load, at most the hots&apos; size.</li>
-            <li>No conduit size, no electrode size and no depth for EMT.</li>
+            <li>
+              No electrode size and no conduit size, which the{' '}
+              <Link href="/calculators/conduit-fill-calculator" className={LINK}>
+                conduit fill calculator
+              </Link>{' '}
+              gives.
+            </li>
           </Limits>
         </section>
 
@@ -771,26 +801,85 @@ export default function MethodologyPage() {
             <Link href="/calculators/conduit-fill-calculator" className={LINK}>
               conduit fill calculator
             </Link>{' '}
-            reads one row of Annex C (see <SectionLink domain="nec-ch9-fill">Conduit fill</SectionLink>):
+            reads the answer from Annex C where the wires are all one size and type, and adds up their areas where they are not (see{' '}
+            <SectionLink domain="nec-ch9-fill">Conduit fill</SectionLink>).
+          </p>
+          <p>
+            <strong>One size.</strong> The raceway picks the table, Table C.1 for EMT to Table C.13 for Type EB PVC, and compact wire its (A)
+            table. The insulation and the wire size pick the row. THW and TW take <Size s="14" /> to <Size s="8" /> from their own rows and
+            larger sizes from the rows they share with RHH and RHW without an outer covering; XHHW takes its smaller sizes from the rows it
+            shares with ZW. &ldquo;How many fit&rdquo; reads the count under the trade size; &ldquo;Conduit size&rdquo; takes the smallest
+            trade size whose count reaches the number entered.
+          </p>
+          <p>
+            <strong>A mix of sizes.</strong> The calculator adds the areas (Chapter 9, Note 6):
           </p>
           <ol className="list-decimal space-y-2 pl-6 marker:font-bold marker:text-cut-line">
-            <li>The raceway picks the table, Table C.1 for EMT to Table C.13 for Type EB PVC, and compact stranding its (A) table.</li>
             <li>
-              The insulation type and the wire size pick the row. THW and TW take <Size s="14" /> to <Size s="8" /> from their own rows and larger sizes from
-              the rows they share with RHH and RHW without an outer covering; XHHW takes its smaller sizes from the rows it shares with ZW.
+              An insulated wire at the area worked back from Annex C (see{' '}
+              <a href={`#${fillAreasMethod.id}`} className={LINK}>
+                {fillAreasMethod.title}
+              </a>
+              ).
             </li>
+            <li>A bare copper ground at its diameter in Chapter 9 Table 8 (Note 8).</li>
             <li>
-              &ldquo;How many fit&rdquo; reads the count under the trade size; &ldquo;Conduit size&rdquo; takes the smallest trade size whose
-              count is at least the number entered.
+              A cable as a circle as wide as its wider side (Note 9): NM-B at the width Southwire lists (see{' '}
+              <SectionLink domain="mfr-southwire-nm">NM-B cable</SectionLink>), any other at the width entered.
             </li>
           </ol>
           <p>
-            Every count is the annex&apos;s own, which applies Chapter 9 Table 1, Table 4 and Table 5 (Table 5A for compact stranding) with
-            Note 7&apos;s rounding; the calculator computes no area.
+            The smallest trade size that the sum fills to no more than Table 1&apos;s limit is the answer:{' '}
+            <Val v={FILL_PERCENT.one} unit="%" src="nec-ch9-fill" /> for one wire or cable,{' '}
+            <Val v={FILL_PERCENT.two} unit="%" src="nec-ch9-fill" /> for two and{' '}
+            <Val v={FILL_PERCENT.overTwo} unit="%" src="nec-ch9-fill" /> for more.
           </p>
           <Limits>
-            <li>Conductors all of one size and type; no mixed sizes, which need Table 4 and Table 5.</li>
-            <li>No fixture wires, cables or cable trays, and no nipple fill (Note 4).</li>
+            <li>
+              A mix is not rounded up: Note 7&apos;s <Num v={FILL_NOTES.roundUpDecimal} src="nec-ch9-fill" /> of a wire counts only for wires of
+              one size.
+            </li>
+            <li>LFNC-C can be sized only for wires of one size: its counts give no inside area.</li>
+            <li>No fixture wires and no cable trays. The larger fill of a short nipple (Note 4) is named, not calculated.</li>
+          </Limits>
+        </section>
+
+        <section id={fillAreasMethod.id} data-src={FILL_AREA_CALC} aria-labelledby={`${fillAreasMethod.id}-title`} className="scroll-mt-24 space-y-4">
+          <h2 id={`${fillAreasMethod.id}-title`} className={H2}>
+            {fillAreasMethod.title}
+          </h2>
+          <p>
+            The NEC prints the area of each insulated wire in Chapter 9 Table 5. No NFPA record we have read shows that table. But NFPA made
+            Annex C&apos;s counts with it, so the counts give the areas back. For more than two wires:
+          </p>
+          <Formula src={FILL_AREA_CALC} words>
+            count = area that may be filled ÷ area of one wire, up to the next whole number from{' '}
+            <Num v={FILL_NOTES.roundUpDecimal} src="nec-ch9-fill" /> (Note 7)
+          </Formula>
+          <p>
+            Each count allows only a narrow range. Trade size 4 EMT may be filled with{' '}
+            <span className="whitespace-nowrap">
+              <Num v={FROM_COUNT.fill} src="nec-ch9-table4" format={{ fixed: 3 }} /> in²
+            </span>{' '}
+            and holds <Num v={FROM_COUNT.n} src="nec-ch9-fill" /> THHN wires of <Size s="12" />, so one wire takes between{' '}
+            <Num v={FROM_COUNT.range.lo} src={FILL_AREA_CALC} format={{ fixed: 5 }} /> and {inch2(FROM_COUNT.range.hi, 5)}. Where the ranges of all
+            trade sizes in five kinds of conduit overlap, there is the wire&apos;s area: {inch2(ONE_12.hi, 4)}. One area per wire reproduces all{' '}
+            <Num v={countsBehind()} src={FILL_AREA_CALC} /> counts of those five.
+          </p>
+          <p>
+            Few large wires fit in a conduit, so their ranges are wider: from <Num v={WIDE_500.lo} src={FILL_AREA_CALC} format={{ fixed: 4 }} /> to{' '}
+            {inch2(WIDE_500.hi, 4)} for <Size s="500" /> THHN. There the insulation settles it. In each group of sizes, one thickness over the bare
+            diameters of Table 8 fits the counts of every size. On THHN the insulation adds{' '}
+            <Val v={THHN_ADDS[0]} unit="in" src={FILL_AREA_CALC} format={{ fixed: 3 }} /> to the diameter from <Size s="1" /> to{' '}
+            <Size s="4/0" /> and <Val v={THHN_ADDS[1]} unit="in" src={FILL_AREA_CALC} format={{ fixed: 3 }} /> from <Size s="250" /> to{' '}
+            <Size s="500" />.
+          </p>
+          <p>
+            The room inside flexible, liquidtight and nonmetallic tubing and in Type A and Type EB PVC follows from the wire areas in the same
+            way.
+          </p>
+          <Limits>
+            <li>Where more than one value fits, the calculator takes the largest wire and the smallest conduit, so a doubt never lets a wire too many in.</li>
           </Limits>
         </section>
 
@@ -1263,6 +1352,19 @@ export default function MethodologyPage() {
           </Limits>
         </SourceSection>
 
+        <SourceSection domain="nec-2017-310-15-b-16">
+          <p data-src={NEC_2017_TABLE_DOMAIN}>
+            The 2017 NEC prints the ampacity table as Table 310.15(B)(16), &ldquo;formerly Table 310.16&rdquo;, and its temperature and bundling
+            tables as 310.15(B)(2)(a) and 310.15(B)(3)(a). They were read on the page images of the 2017 book. When this site is built, each of
+            their values is compared with the 2023 tables: the <Num v={SAME_AMPACITIES} src={NEC_2017_TABLE_DOMAIN} /> ampacities, the temperature
+            factors and the bundling percentages are all equal.
+          </p>
+          <SourceFacts s={section('nec-2017-310-15-b-16')} />
+          <Limits>
+            <li>The 2011 and 2014 editions were not read, so the page names the 2017 one.</li>
+          </Limits>
+        </SourceSection>
+
         <SourceSection domain="nec-310-15-counting">
           <p>
             Table 310.15(C)(1) goes by the number of current-carrying conductors, and three rules of the 2023 NEC say which
@@ -1679,7 +1781,9 @@ export default function MethodologyPage() {
             less than the calculated load.
           </p>
           <Limits>
-            <li>Burial depth and other wiring methods for the run to the building are not covered yet.</li>
+            <li>
+              How deep to bury the run is under <SectionLink domain="nec-300-5-burial">Underground cover</SectionLink>.
+            </li>
           </Limits>
         </SourceSection>
 
@@ -1706,20 +1810,62 @@ export default function MethodologyPage() {
 
         <SourceSection domain="nec-300-5-burial">
           <p>
-            Table 300.5(A) of the NEC (2023) gives the minimum cover, in inches and millimeters, for underground wiring of
-            up to 1000 V by wiring method and location. It is read from NFPA&apos;s Second Revision SR-8551 of the 2023
-            cycle; the first row also matches three state and city summaries of the 2023 edition.
+            Table 300.5(A) of the NEC (2023) gives the minimum cover, in inches and millimeters, for underground wiring of up to 1000 V by
+            wiring method and location. Three public inputs of the 2026 cycle reprint the published table and agree with each other and with
+            NFPA&apos;s Second Revision SR-8551 of the 2023 cycle. Other public inputs reprint the rules on the warning ribbon (300.5(D)(3)),
+            on sealing the conduit (300.5(G)) and on ground that moves (300.5(J)), and 340.10 on Type UF cable.
           </p>
           <SourceFacts s={section('nec-300-5-burial')} />
           <p>
-            The garage subpanel calculator uses three of its columns (direct burial, rigid or intermediate metal conduit,
-            and nonmetallic raceways listed for direct burial) and five of its rows. Cover is measured from the top of the
-            cable, conductor or raceway to the top of finished grade, concrete or a similar cover (Note 1).
+            The{' '}
+            <Link href="/guides/conduit-burial-depth" className={LINK}>
+              burial depth guide
+            </Link>{' '}
+            shows all seven rows and five columns; EMT stands in the third column, with PVC. The garage subpanel calculator uses three of the
+            columns and five of the rows. Cover is measured from the top of the cable, conductor or raceway to the top of finished grade,
+            concrete or a similar cover (Note 1), and where a run fits two columns the lesser depth counts (Note 4).
           </p>
           <Limits>
-            <li>No depth for EMT: the 2023 column it falls in was not read clearly.</li>
-            <li>The row for runs under a building is left out: its conditions were not read clearly.</li>
+            <li>
+              Under a building the table asks for no depth, but the wires must be in a raceway there, or in Type MC or MI cable identified for
+              direct burial.
+            </li>
+            <li>The 2026 edition numbers the table 300.7(A). Both of its drafts keep the depths.</li>
           </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-680-11-underground">
+          <p data-src={NEC_680_11_DOMAIN}>
+            Section 680.11(A) of the NEC (2023) lists <Num v={POOL_UNDERGROUND.methods.length} src={NEC_680_11_DOMAIN} /> wiring methods that suit the
+            ground within <Val v={POOL_UNDERGROUND.withinFt} unit="ft" src={NEC_680_11_DOMAIN} /> of a pool&apos;s inside wall: six kinds of conduit, and
+            jacketed Type MC cable listed for burial. The burial depth guide uses the list to say which cable stays away from a pool. It was read in
+            NFPA&apos;s Second Draft for the 2023 edition.
+          </p>
+          <SourceFacts s={section('nec-680-11-underground')} />
+          <Limits>
+            <li>The section&apos;s other parts, and what Article 680 asks around hot tubs, were not read for this page.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="mn-underground-checklist">
+          <p>
+            Minnesota&apos;s Department of Labor and Industry publishes an electrical inspection checklist for one-family dwellings under the
+            2023 NEC. Items 075 to 079 state the burial rules in the department&apos;s own words. The burial depth guide takes one rule from
+            it that the NFPA records we have read do not print whole: which conduit protects wires where they come up out of the ground.
+          </p>
+          <SourceFacts s={section('mn-underground-checklist')} />
+          <Limits>
+            <li>The checklist&apos;s own depths match Table 300.5(A), but it lists only the most common cases.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="phmsa-811">
+          <p>
+            The Pipeline and Hazardous Materials Safety Administration, part of the U.S. Department of Transportation, describes how to dig
+            safely: a free call to 811 reaches the local one-call center, which has the utilities mark their buried lines. The burial depth
+            guide cites it for that step.
+          </p>
+          <SourceFacts s={section('phmsa-811')} />
         </SourceSection>
 
         <SourceSection domain="nec-314-16-box-fill">
@@ -1748,8 +1894,62 @@ export default function MethodologyPage() {
           </p>
           <SourceFacts s={section('nec-ch9-fill')} />
           <Limits>
-            <li>Table 4 beyond intermediate metal conduit, and Table 5, are not verified, so the site calculates no conductor or conduit area.</li>
+            <li>
+              Table 5, the areas of insulated wire, stands in no NFPA record we have read; the site{' '}
+              <a href={`#${fillAreasMethod.id}`} className={LINK}>
+                works them back from the counts
+              </a>
+              .
+            </li>
             <li>Two printing slips in the record, a missing dash on two RMC rows and a THHN label in the LFNC-C table, are read as the other tables print them.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-ch9-table4">
+          <p>
+            Table 4 of Chapter 9 gives the inside of each conduit by trade size. The site uses its column for more than two wires, the area
+            that <Val v={FILL_PERCENT.overTwo} unit="%" src="nec-ch9-fill" /> of the inside makes, for EMT, rigid metal conduit, intermediate
+            metal conduit and PVC of Schedule 40 and 80. EMT is read from First Revision 7626 of the 2023 cycle, the others from public inputs
+            1875 to 1878 of the 2026 cycle.
+          </p>
+          <SourceFacts s={section('nec-ch9-table4')} />
+          <Limits>
+            <li>Trade sizes 5 and 6 of EMT and of intermediate metal conduit are left out: their printed areas and Annex C&apos;s counts do not agree.</li>
+            <li>The table&apos;s rows for flexible, liquidtight and nonmetallic tubing were not read; their areas follow from the counts.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="mfr-steel-conduit">
+          <p>
+            Wheatland Tube&apos;s brochure lists the outside and inside diameters of EMT, rigid metal conduit and intermediate metal conduit, each
+            made to its UL and ANSI standard. The conduit fill chart shows them in inches, and the drawings of cut conduits and trenches are to
+            scale with them.
+          </p>
+          <SourceFacts s={section('mfr-steel-conduit')} />
+          <Limits>
+            <li>One maker&apos;s sheet. EMT&apos;s inside diameters equal Table 4&apos;s; rigid and intermediate metal conduit come very close to its areas.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="mfr-pvc-conduit">
+          <p>
+            JM Eagle&apos;s sheet lists the average outside and nominal inside diameters of Schedule 40 and Schedule 80 PVC conduit. The conduit
+            fill chart shows them in inches, and the burial depth guide adds the outside diameter to the cover to get the depth of a trench.
+          </p>
+          <SourceFacts s={section('mfr-pvc-conduit')} />
+          <Limits>
+            <li>The NEC counts with a slightly smaller inside than these nominal ones.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="mfr-southwire-nm">
+          <p>
+            Southwire&apos;s specification 10028 lists the overall size of its copper NM-B cables. The conduit fill calculator takes the wider
+            side, because a flat cable counts as a circle that wide.
+          </p>
+          <SourceFacts s={section('mfr-southwire-nm')} />
+          <Limits>
+            <li>Nominal widths of one maker&apos;s cable. Measure another maker&apos;s and enter it by its width.</li>
           </Limits>
         </SourceSection>
 
@@ -2479,8 +2679,6 @@ export default function MethodologyPage() {
           </p>
           <ul className={LIST}>
             <li>The ampacity rule for UF cable.</li>
-            <li>Stranded conductor dimensions, and the AC resistance and reactance of conductors.</li>
-            <li>Conduit fill for conductors of different sizes, which needs the NEC&apos;s conduit and wire area tables.</li>
             <li>
               Grounding electrode conductors to ground rods and concrete-encased electrodes, and how electrodes are
               installed.

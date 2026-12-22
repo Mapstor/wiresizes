@@ -131,8 +131,11 @@
     margin: 0;
   }
 
-  html {
-    scroll-behavior: smooth;
+  /* only a jump within the page glides, not a page change and not Back (PageJumps, WSZ-056) */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-glide] {
+      scroll-behavior: smooth;
+    }
   }
 
   /* no paragraph ends on one lonely word, where the browser can help it (WSZ-049) */
@@ -613,6 +616,21 @@
   }
 }
 
+/* A wire dropping into the conduit of ConduitCut.tsx (WSZ-056), from the top of the pipe to where it rests. */
+@keyframes wire-fall {
+  from {
+    opacity: 0;
+    transform: translateY(var(--drop, -60px));
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes viz-rise {
   from {
     opacity: 0;
@@ -640,6 +658,26 @@
 
   .viz-fade-once {
     animation: viz-fade 0.35s linear 0.75s both;
+  }
+
+  /* The conduit cut open (WSZ-056, ConduitCut.tsx): each wire falls to its place, one after the other; a pipe with more
+     wires than can be told apart fades in as a whole. */
+  .wire-fall {
+    animation: wire-fall 0.38s cubic-bezier(0.55, 0.05, 0.9, 0.75) both;
+  }
+
+  .wire-all {
+    animation: viz-fade 0.4s ease-out both;
+  }
+
+  /* The buried run (WSZ-056, BuriedRun.tsx): the conduit, its measures and the marked place move to where the choice puts them. */
+  .buried-move,
+  .buried-column {
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .buried-line {
+    transition: d 0.55s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* The formula board (WSZ-052): its terms come in one after the other as the page opens, each a delay of its own. */

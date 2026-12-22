@@ -142,7 +142,7 @@ export const ROUTES: readonly SiteRoute[] = [
     path: '/calculators/conduit-fill-calculator',
     group: 'wire-sizing',
     name: 'Conduit Fill Calculator',
-    line: 'How many wires of one size fit in each trade size of conduit and tubing, and the smallest trade size for a number of them, from the NEC 2023 Annex C tables.',
+    line: 'The conduit size for any mix of wires, with a smaller or bare ground wire and NM-B cable included, or how many wires of one size a conduit takes, by the NEC 2023 fill tables.',
   },
   {
     path: '/calculators/residential-load-calculator',
@@ -251,6 +251,18 @@ export const ROUTES: readonly SiteRoute[] = [
     group: 'tables',
     name: 'Copper vs Aluminum Wire',
     line: 'The aluminum size that stands in for each copper size, drawn to scale, with its rating, voltage drop, weight and metal price, and what the NEC asks of aluminum wire.',
+  },
+  {
+    path: '/guides/conduit-fill-chart',
+    group: 'tables',
+    name: 'Conduit Fill Chart',
+    line: 'How many wires of each size fit in EMT, PVC, rigid and flexible conduit, from NEC Annex C, with the conduit drawn to scale, how many of the wires may carry current, and conduit diameters.',
+  },
+  {
+    path: '/guides/conduit-burial-depth',
+    group: 'tables',
+    name: 'Conduit Burial Depth',
+    line: 'How deep to bury PVC, rigid metal and EMT conduit, cable and low-voltage wire under a lawn, driveway, slab or street, NEC Table 300.5(A), drawn to scale, and how deep to dig for each conduit size.',
   },
   {
     path: '/guides/nec-code-compliance',

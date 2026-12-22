@@ -391,7 +391,10 @@ export default function AmpacityCalculatorPage() {
                 <Val v={SHARED.twelve.most.ampacity} unit="A" src={CALC} />, still enough for the breaker. With one more the factor drops to{' '}
                 <Val v={SHARED.twelve.next.percent} unit="%" src={COR} /> and the wire to <Val v={SHARED.twelve.next.ampacity} unit="A" src={CALC} />. The
                 count is the same for <Size s={SHARED.fourteen.size} /> on <Val v={SHARED.fourteen.breakerA} unit="A" src={SMALL} />, at up to{' '}
-                <Val v={TABLE_AMBIENT.c} unit="°C" src={AMP} />.
+                <Val v={TABLE_AMBIENT.c} unit="°C" src={AMP} />. How many the conduit has room for is a second limit, in the{' '}
+                <Link href="/guides/conduit-fill-chart" className={LINK}>
+                  conduit fill chart
+                </Link>.
               </p>
             </div>
           </section>

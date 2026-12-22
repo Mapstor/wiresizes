@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import data from '../data/verified/nec-ch9-annex-c.json';
 import { CONDUCTOR_TYPES, FILL_NOTES, FILL_PERCENT, RACEWAYS, TRADE_SIZES, allAnnexCRows, annexCRows, racewayTradeIndexes } from '../src/lib/verified/nec-annex-c';
 import { annexCCount, conduitFill, isConduitFillError, racewayInSentence, sizesFor } from '../src/lib/calculations/conduit-fill';
-import { ANSWER, COMPACT_EXAMPLE, COMPACT_FIRST, COMPACT_THHN_FIRST, COMPARE, NO_TRADE_ONE, SIZE_EXAMPLE } from '../src/lib/conduit-fill-page';
+import { COMPARE, NO_TRADE_ONE } from '../src/lib/conduit-chart-page';
+import { COMPACT_EXAMPLE, COMPACT_FIRST, COMPACT_THHN_FIRST } from '../src/lib/conduit-fill-page';
 import { ROUTES } from '../src/lib/routes';
 import PAGE_DATES from '../src/data/page-dates.json';
 
@@ -125,12 +126,10 @@ describe('WSZ-039 engine', () => {
 });
 
 describe('WSZ-039 page and registration', () => {
-  it('page values come from the tables', () => {
-    assert.deepEqual(ANSWER.map((a) => a.counts.map((c) => c.n)), [[12, 22, 35], [9, 16, 26], [5, 10, 16]]);
+  it('the comparison of the raceways comes from the tables', () => {
     assert.equal(COMPARE[0].id, 'pvc-a');
     assert.equal(COMPARE.at(-1)?.id, 'pvc-80');
     assert.deepEqual(NO_TRADE_ONE.map((r) => r.id), ['pvc-eb']);
-    assert.equal(SIZE_EXAMPLE.pvc40.smallest?.trade.trade, '3/4');
   });
 
   it('the page is live: route, dates, gates, footer, methodology; the withdrawal is gone', () => {
