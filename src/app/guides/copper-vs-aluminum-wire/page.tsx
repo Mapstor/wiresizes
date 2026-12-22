@@ -115,6 +115,10 @@ const limit = (size: string, material: 'Cu' | 'Al') => <Val v={max240_4D(size, m
 
 const SERVICE_SHARE = shareOfCopper(SERVICE.byAmpacity, SERVICE.copper);
 
+/** The seven columns of the size chart fit a 360 px phone and the text column at 1024 px. */
+const PAIR_TH = clsx(RTH, '!min-w-0 max-sm:!px-[3px]');
+const PAIR_TD = clsx(RTD, 'max-sm:!px-[3px]');
+
 function Rule({ name, children }: { name: string; children: ReactNode }) {
   return (
     <li className="grid gap-x-6 gap-y-0.5 border-b border-cut-rule py-3 last:border-b-0 sm:grid-cols-[11rem_minmax(0,1fr)]">
@@ -167,25 +171,25 @@ export default function CopperVsAluminumPage() {
             >
               <thead>
                 <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
+                  <th scope="col" className={clsx(PAIR_TH, RSTICKY_TH)}>
                     Copper
                   </th>
-                  <th scope="col" className={RTH}>
+                  <th scope="col" className={PAIR_TH}>
                     Rated
                   </th>
-                  <th scope="col" className={RTH}>
+                  <th scope="col" className={PAIR_TH}>
                     Aluminum
                   </th>
-                  <th scope="col" className={RTH}>
+                  <th scope="col" className={PAIR_TH}>
                     Rated
                   </th>
-                  <th scope="col" className={RTH}>
+                  <th scope="col" className={PAIR_TH}>
                     Drop
                   </th>
-                  <th scope="col" className={RTH}>
+                  <th scope="col" className={PAIR_TH}>
                     Weight
                   </th>
-                  <th scope="col" className={RTH}>
+                  <th scope="col" className={PAIR_TH}>
                     Same drop
                   </th>
                 </tr>
@@ -196,23 +200,23 @@ export default function CopperVsAluminumPage() {
                     <th scope="row" className={RSTICKY_TD}>
                       <span data-size={p.copper.size}>{p.copper.size}</span>
                     </th>
-                    <td className={RTD}>
+                    <td className={PAIR_TD}>
                       <Val v={p.copper.ratedA} unit="A" src={AMP} unitFromSm />
                     </td>
-                    <td className={clsx(RTD, 'font-semibold')}>
+                    <td className={clsx(PAIR_TD, 'font-semibold')}>
                       <span data-size={p.byAmpacity.size}>{p.byAmpacity.size}</span>
                     </td>
-                    <td className={RTD}>
+                    <td className={PAIR_TD}>
                       <Val v={p.byAmpacity.ratedA} unit="A" src={AMP} unitFromSm />
                     </td>
-                    <td className={RTD}>
+                    <td className={PAIR_TD}>
                       {p.moreDropPct >= 0 ? '+' : '−'}
                       <Val v={Math.abs(p.moreDropPct)} unit="%" src={CALC} format={{ fixed: 1 }} unitFromSm />
                     </td>
-                    <td className={RTD}>
+                    <td className={PAIR_TD}>
                       <Val v={shareOfCopper(p.byAmpacity, p.copper).weight} unit="%" src={CALC} format={{ fixed: 0 }} unitFromSm />
                     </td>
-                    <td className={RTD}>
+                    <td className={PAIR_TD}>
                       <span data-size={p.byResistance.size}>{p.byResistance.size}</span>
                     </td>
                   </tr>
