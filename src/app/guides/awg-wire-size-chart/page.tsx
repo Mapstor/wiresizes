@@ -766,6 +766,10 @@ export default function AwgWireSizeChartPage() {
                   wire resistance calculator
                 </Link>
                 ; for the drop on a circuit, the{' '}
+                <Link href="/guides/voltage-drop-chart" className={LINK}>
+                  voltage drop chart
+                </Link>
+                , the{' '}
                 <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                   voltage drop calculator
                 </Link>{' '}

@@ -378,7 +378,11 @@ export default function WireSizeFor125AmpPage() {
               <Size s={S.alCca} /> aluminum <DropText run={RUN.alSvc} />.
             </p>
             <p className={P} data-src={LOAD}>
-              For feeders, an informational note to 215.2(A) says conductors sized to keep the drop at the farthest outlet under{' '}
+              For feeders, an{' '}
+              <Link href="/guides/nec-voltage-drop" className={LINK}>
+                informational note to 215.2(A)
+              </Link>{' '}
+              says conductors sized to keep the drop at the farthest outlet under{' '}
               <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} />, with no more than <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={LOAD} /> on
               feeder and branch circuits together, will provide reasonable efficiency. It is advice, not a limit.
             </p>

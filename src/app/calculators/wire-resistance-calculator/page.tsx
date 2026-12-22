@@ -542,7 +542,11 @@ export default function WireResistanceCalculatorPage() {
                 <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                   voltage drop calculator
                 </Link>{' '}
-                does that step for single-phase and three-phase circuits.
+                does that step for single-phase and three-phase circuits, and the{' '}
+                <Link href="/guides/voltage-drop-chart" className={LINK}>
+                  voltage drop chart
+                </Link>{' '}
+                shows it for every common size and current.
               </p>
             </div>
           </section>

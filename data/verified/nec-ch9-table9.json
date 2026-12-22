@@ -1,0 +1,47 @@
+{
+ "id": "nec-ch9-table9",
+ "title": "NEC Chapter 9 Table 9: alternating-current resistance and reactance for 600-volt cables, 3-phase, 60 Hz, 75 °C (167 °F), three single conductors in conduit, ohms to neutral per 1000 ft",
+ "edition": "2017 (read), 2007 California Electrical Code (every cell cross-checked)",
+ "status": "verified",
+ "retrieved": "2026-10-19",
+ "source": {
+  "publisher": "NFPA",
+  "document": "NFPA 70, National Electrical Code, 2017 edition, Chapter 9 Table 9 (scan p. 691), as posted by Public.Resource.Org for the Internet Archive's government-law collection",
+  "url": "https://archive.org/details/gov.law.nfpa.nec.2017/gov.law.nfpa.nec.2017/page/70-690/mode/1up",
+  "attribution": "Source: NFPA 70 (NEC) 2017, Chapter 9 Tables 8 and 9 — retrieved Oct 2026",
+  "evidence": "research/sources/round9/WSZ-050-nec-ch9-t8-t9.md"
+ },
+ "units": {
+  "xl_pvc_al": "reactance XL in PVC or aluminum conduit",
+  "xl_steel": "reactance XL in steel conduit",
+  "r_<cu|al>_<pvc|al|steel>": "AC resistance of uncoated copper or aluminum in PVC, aluminum or steel conduit"
+ },
+ "notes": {
+  "1": "UL Type RHH wires with Class B stranding in cradled configuration; copper 100 % IACS, aluminum 61 % IACS, aluminum conduit 45 % IACS; capacitive reactance ignored; the values are for 75 °C",
+  "2": "Effective Z is R cos θ + X sin θ; multiplying the current by it \"gives a good approximation for line-to-neutral voltage drop\"; the printed effective Z is for a 0.85 power factor only"
+ },
+ "engine_rule": "R is the larger of Table 9's AC resistance and Table 8's stranded DC resistance: Table 9 rounds small sizes to two figures, and AC resistance cannot be below DC resistance. Effective Z is computed from R and XL at the reader's power factor, never read from the 0.85 column.",
+ "rows": [
+  {"size": "14", "xl_pvc_al": 0.058, "xl_steel": 0.073, "r_cu_pvc": 3.1, "r_cu_al": 3.1, "r_cu_steel": 3.1, "r_al_pvc": null, "r_al_al": null, "r_al_steel": null},
+  {"size": "12", "xl_pvc_al": 0.054, "xl_steel": 0.068, "r_cu_pvc": 2.0, "r_cu_al": 2.0, "r_cu_steel": 2.0, "r_al_pvc": 3.2, "r_al_al": 3.2, "r_al_steel": 3.2},
+  {"size": "10", "xl_pvc_al": 0.05, "xl_steel": 0.063, "r_cu_pvc": 1.2, "r_cu_al": 1.2, "r_cu_steel": 1.2, "r_al_pvc": 2.0, "r_al_al": 2.0, "r_al_steel": 2.0},
+  {"size": "8", "xl_pvc_al": 0.052, "xl_steel": 0.065, "r_cu_pvc": 0.78, "r_cu_al": 0.78, "r_cu_steel": 0.78, "r_al_pvc": 1.3, "r_al_al": 1.3, "r_al_steel": 1.3},
+  {"size": "6", "xl_pvc_al": 0.051, "xl_steel": 0.064, "r_cu_pvc": 0.49, "r_cu_al": 0.49, "r_cu_steel": 0.49, "r_al_pvc": 0.81, "r_al_al": 0.81, "r_al_steel": 0.81},
+  {"size": "4", "xl_pvc_al": 0.048, "xl_steel": 0.06, "r_cu_pvc": 0.31, "r_cu_al": 0.31, "r_cu_steel": 0.31, "r_al_pvc": 0.51, "r_al_al": 0.51, "r_al_steel": 0.51},
+  {"size": "3", "xl_pvc_al": 0.047, "xl_steel": 0.059, "r_cu_pvc": 0.25, "r_cu_al": 0.25, "r_cu_steel": 0.25, "r_al_pvc": 0.4, "r_al_al": 0.41, "r_al_steel": 0.4},
+  {"size": "2", "xl_pvc_al": 0.045, "xl_steel": 0.057, "r_cu_pvc": 0.19, "r_cu_al": 0.2, "r_cu_steel": 0.2, "r_al_pvc": 0.32, "r_al_al": 0.32, "r_al_steel": 0.32},
+  {"size": "1", "xl_pvc_al": 0.046, "xl_steel": 0.057, "r_cu_pvc": 0.15, "r_cu_al": 0.16, "r_cu_steel": 0.16, "r_al_pvc": 0.25, "r_al_al": 0.26, "r_al_steel": 0.25},
+  {"size": "1/0", "xl_pvc_al": 0.044, "xl_steel": 0.055, "r_cu_pvc": 0.12, "r_cu_al": 0.13, "r_cu_steel": 0.12, "r_al_pvc": 0.2, "r_al_al": 0.21, "r_al_steel": 0.2},
+  {"size": "2/0", "xl_pvc_al": 0.043, "xl_steel": 0.054, "r_cu_pvc": 0.1, "r_cu_al": 0.1, "r_cu_steel": 0.1, "r_al_pvc": 0.16, "r_al_al": 0.16, "r_al_steel": 0.16},
+  {"size": "3/0", "xl_pvc_al": 0.042, "xl_steel": 0.052, "r_cu_pvc": 0.077, "r_cu_al": 0.082, "r_cu_steel": 0.079, "r_al_pvc": 0.13, "r_al_al": 0.13, "r_al_steel": 0.13},
+  {"size": "4/0", "xl_pvc_al": 0.041, "xl_steel": 0.051, "r_cu_pvc": 0.062, "r_cu_al": 0.067, "r_cu_steel": 0.063, "r_al_pvc": 0.1, "r_al_al": 0.11, "r_al_steel": 0.1},
+  {"size": "250", "xl_pvc_al": 0.041, "xl_steel": 0.052, "r_cu_pvc": 0.052, "r_cu_al": 0.057, "r_cu_steel": 0.054, "r_al_pvc": 0.085, "r_al_al": 0.09, "r_al_steel": 0.086},
+  {"size": "300", "xl_pvc_al": 0.041, "xl_steel": 0.051, "r_cu_pvc": 0.044, "r_cu_al": 0.049, "r_cu_steel": 0.045, "r_al_pvc": 0.071, "r_al_al": 0.076, "r_al_steel": 0.072},
+  {"size": "350", "xl_pvc_al": 0.04, "xl_steel": 0.05, "r_cu_pvc": 0.038, "r_cu_al": 0.043, "r_cu_steel": 0.039, "r_al_pvc": 0.061, "r_al_al": 0.066, "r_al_steel": 0.063},
+  {"size": "400", "xl_pvc_al": 0.04, "xl_steel": 0.049, "r_cu_pvc": 0.033, "r_cu_al": 0.038, "r_cu_steel": 0.035, "r_al_pvc": 0.054, "r_al_al": 0.059, "r_al_steel": 0.055},
+  {"size": "500", "xl_pvc_al": 0.039, "xl_steel": 0.048, "r_cu_pvc": 0.027, "r_cu_al": 0.032, "r_cu_steel": 0.029, "r_al_pvc": 0.043, "r_al_al": 0.048, "r_al_steel": 0.045},
+  {"size": "600", "xl_pvc_al": 0.039, "xl_steel": 0.048, "r_cu_pvc": 0.023, "r_cu_al": 0.028, "r_cu_steel": 0.025, "r_al_pvc": 0.036, "r_al_al": 0.041, "r_al_steel": 0.038},
+  {"size": "750", "xl_pvc_al": 0.038, "xl_steel": 0.048, "r_cu_pvc": 0.019, "r_cu_al": 0.024, "r_cu_steel": 0.021, "r_al_pvc": 0.029, "r_al_al": 0.034, "r_al_steel": 0.031},
+  {"size": "1000", "xl_pvc_al": 0.037, "xl_steel": 0.046, "r_cu_pvc": 0.015, "r_cu_al": 0.019, "r_cu_steel": 0.018, "r_al_pvc": 0.023, "r_al_al": 0.027, "r_al_steel": 0.025}
+ ]
+}

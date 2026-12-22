@@ -17,7 +17,8 @@ import { DC_TEMPERATURE_OPTIONS } from '@/lib/calculations/dc-sizing';
 import { formatValue } from '@/lib/calculations/format';
 import { GROUND_WIRE_RATINGS } from '@/lib/calculations/grounding';
 import { ALUMINUM_ALPHA, COPPER_ALPHA, REFERENCE_TEMP_C } from '@/lib/calculations/resistance';
-import { RESISTANCE_TEMP_C, VD_TOOL_DEFAULT_TEMP_C, VD_TOOL_SINGLE_QUICK_VOLTS } from '@/lib/calculations/voltage-drop';
+import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
+import { ENGINE_ID as NEC_DROP_ID, NEC_QUICK_VOLTS, NEC_SIG, necImpedance } from '@/lib/calculations/nec-voltage-drop';
 import { SINGLE_PHASE_VOLTS, THREE_PHASE_VOLTS } from '@/lib/calculations/inputs';
 import { TP_WYE_SYSTEMS, isTpError, threePhase } from '@/lib/calculations/power';
 import { DOE_MOTOR, DOE_PF } from '@/lib/verified/power-examples';
@@ -27,6 +28,10 @@ import { CITED_PAGE_NAMES, METHODOLOGY_EXTRA_SECTIONS, METHODOLOGY_ROUTE, METHOD
 import type { MethodologySection } from '@/lib/methodology';
 import { AWG_CONSTANTS, AWG_DEFINITION, awgRow, kcmilRow } from '@/lib/verified/awg';
 import { NEXT_SIZE_UP_MAX_A, ROWS_240_4_D } from '@/lib/verified/nec-240-4-d';
+import { MOTOR_UNDERVOLTAGE, MOTOR_VOLTAGE_DOMAIN } from '@/lib/verified/motor-voltage';
+import { TABLE_8_ALPHA, TABLE_8_ROWS, TABLE_8_TEMP_C, table8R } from '@/lib/verified/nec-ch9-table8';
+import { TABLE_9_ROWS, table9R } from '@/lib/verified/nec-ch9-table9';
+import { NOTES, rulePct, voltageDropRule } from '@/lib/verified/nec-voltage-drop-rules';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
 import { ocpdRatings } from '@/lib/verified/nec-240-6-a';
 import { TABLE_250_122_ROWS } from '@/lib/verified/nec-250-122';
@@ -258,7 +263,8 @@ function SectionLink({ domain, children }: { domain: string; children: ReactNode
 }
 
 assertNominal(THREE_PHASE_VOLTS, 'three-phase voltages (inputs.ts)');
-assertNominal(VD_TOOL_SINGLE_QUICK_VOLTS, 'voltage drop calculator quick voltages');
+assertNominal(NEC_QUICK_VOLTS.single, 'voltage drop calculator quick voltages');
+assertNominal(NEC_QUICK_VOLTS.three, 'voltage drop calculator three-phase voltages');
 
 const TOC = [
   METHODOLOGY_EXTRA_SECTIONS.method,
@@ -275,7 +281,7 @@ const TOC = [
   METHODOLOGY_EXTRA_SECTIONS.hotTubMethod,
   METHODOLOGY_EXTRA_SECTIONS.acMethod,
   METHODOLOGY_EXTRA_SECTIONS.welderMethod,
-  ...METHODOLOGY_SECTIONS.map(({ id, title }) => ({ id, title })),
+  ...METHODOLOGY_SECTIONS.map(({ id, title, domain }) => ({ id, title, domain })),
   METHODOLOGY_EXTRA_SECTIONS.notCovered,
   METHODOLOGY_EXTRA_SECTIONS.errors,
 ];
@@ -328,7 +334,8 @@ export default function MethodologyPage() {
           <p className="text-[15px] font-bold">On this page</p>
           <ul className="mt-2 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
             {TOC.map((item) => (
-              <li key={item.id}>
+              // a title can name a numbered document ("Chapter 9", "Title 24"): its section's source covers it
+              <li key={item.id} data-src={'domain' in item ? item.domain : undefined}>
                 <a href={`#${item.id}`} className={LINK}>
                   {item.title}
                 </a>
@@ -998,16 +1005,14 @@ export default function MethodologyPage() {
             <Val v={REFERENCE_TEMP_C} unit="°C" src="calc:resistance" />))
           </Formula>
           <p>
-            The{' '}
-            <Link href="/calculators/voltage-drop-calculator" className={LINK}>
-              voltage drop calculator
+            The voltage-drop step of the{' '}
+            <Link href="/calculators/wire-size-calculator" className={LINK}>
+              wire size calculator
             </Link>{' '}
-            uses the conductor temperature you enter, starting at{' '}
-            <Val v={VD_TOOL_DEFAULT_TEMP_C} unit="°C" src="calc:voltage-drop" />; the voltage-drop step of the wire size
-            calculator uses <Val v={RESISTANCE_TEMP_C} unit="°C" src="calc:voltage-drop" />. With I the current, R the
-            resistance per 1000 ft of one conductor, n the number of conductors in parallel, L the one-way length in feet,
-            V the supply voltage (line to line on three-phase), and k = 2 on a DC or single-phase circuit or √3 on a
-            three-phase circuit:
+            and of the circuit calculators and guides uses this resistance at{' '}
+            <Val v={RESISTANCE_TEMP_C} unit="°C" src="calc:voltage-drop" />. With I the current, R the resistance per 1000 ft of one
+            conductor, n the number of conductors in parallel, L the one-way length in feet, V the supply voltage (line to line on
+            three-phase), and k = 2 on a DC or single-phase circuit or √3 on a three-phase circuit:
           </p>
           <Formulas
             src="calc:voltage-drop"
@@ -1017,11 +1022,17 @@ export default function MethodologyPage() {
             ]}
           />
           <p>
-            Asked for the smallest size, the voltage drop calculator tries each Table 310.16 size from the smallest it
-            offers until the drop is at most your target. A load entered in watts becomes a current through the formulas
-            in <SectionLink domain="eia-power-glossary">Real, reactive and apparent power</SectionLink>,{' '}
-            <SectionLink domain="doe-motor-load-efficiency">Three-phase power</SectionLink> and{' '}
-            <SectionLink domain="nist-sp330-si-units">Watts, volts and ohms</SectionLink>.
+            It counts resistance only, for solid wire. The{' '}
+            <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+              voltage drop calculator
+            </Link>{' '}
+            and the{' '}
+            <Link href="/guides/voltage-drop-chart" className={LINK}>
+              voltage drop chart
+            </Link>{' '}
+            work from the{' '}
+            <SectionLink domain="nec-ch9-t8-t9">NEC&apos;s own tables</SectionLink> instead, which are for stranded wire and add reactance on AC.
+            Their drop comes out a few percent higher on small wire and more on large feeders.
           </p>
           <p>The power lost in the conductors, in watts:</p>
           <Formulas
@@ -1075,6 +1086,76 @@ export default function MethodologyPage() {
           </Limits>
         </SourceSection>
 
+        <SourceSection domain="nec-ch9-t8-t9">
+          <p>
+            NEC Chapter 9 Table 8 lists the DC resistance of copper and aluminum conductors at{' '}
+            <Val v={TABLE_8_TEMP_C} unit="°C" src="nec-ch9-t8-t9" />, stranded from <Size s={TABLE_8_ROWS[0].size} /> to{' '}
+            <Size s={TABLE_8_ROWS[TABLE_8_ROWS.length - 1].size} /> and solid up to <Size s="8" />. Table 9 lists the AC resistance and the
+            reactance of three single conductors in PVC, aluminum and steel conduit, from <Size s={TABLE_9_ROWS[0].size} /> to{' '}
+            <Size s={TABLE_9_ROWS[TABLE_9_ROWS.length - 1].size} />. The{' '}
+            <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+              voltage drop calculator
+            </Link>
+            , the{' '}
+            <Link href="/guides/voltage-drop-chart" className={LINK}>
+              voltage drop chart
+            </Link>{' '}
+            and the guide to{' '}
+            <Link href="/guides/nec-voltage-drop" className={LINK}>
+              NEC voltage drop
+            </Link>{' '}
+            use them.
+          </p>
+          <SourceFacts s={section('nec-ch9-t8-t9')} />
+          <p>
+            With I the current, L the one-way length in feet, n the number of conductors in parallel, Z the impedance of one conductor in
+            ohms per 1000 ft, and k = 2 on a DC or single-phase circuit or √3 on a balanced three-phase circuit:
+          </p>
+          <Formulas
+            src={`calc:${NEC_DROP_ID}`}
+            rows={[
+              ['Voltage drop', 'VD = k × I × Z × L ÷ (1000 × n)'],
+              ['DC', 'Z = R of Table 8'],
+              ['AC, known power factor', 'Z = R × PF + X × sin(arccos PF)'],
+              ['AC, any power factor', 'Z = √(R² + X²)'],
+              [
+                'Another temperature T',
+                <>
+                  R × (1 + α × (T − {formatValue(TABLE_8_TEMP_C)})), α {formatValue(TABLE_8_ALPHA.Cu)} copper,{' '}
+                  {formatValue(TABLE_8_ALPHA.Al, { fixed: 4 })} aluminum
+                </>,
+              ],
+            ]}
+          />
+          <p>
+            The formula with the power factor is the one in the notes to Table 9. When the power factor is unknown the pages take the largest value
+            it can reach. Table 9 rounds small sizes to two figures, so R on AC is the larger of its value and Table 8&apos;s: for <Size s="14" />{' '}
+            copper, <Val v={table8R('14', 'Cu') as number} unit="Ω" src="nec-ch9-t8-t9" /> instead of{' '}
+            <Val v={table9R('14', 'Cu', 'pvc') as number} unit="Ω" src="nec-ch9-t8-t9" />. Results show three significant figures, and a drop is
+            compared with a target as it is shown.
+          </p>
+          <p>
+            Reactance hardly changes with size while resistance falls, so it matters on large wire: <Size s="4/0" /> copper in PVC conduit has{' '}
+            <Val v={necImpedance({ circuit: 'single', size: '4/0', material: 'Cu' })?.r as number} unit="Ω" src="nec-ch9-t8-t9" /> of resistance per 1000 ft
+            and up to <Val v={necImpedance({ circuit: 'single', size: '4/0', material: 'Cu' })?.z as number} unit="Ω" src={`calc:${NEC_DROP_ID}`} format={{ sig: NEC_SIG }} /> of
+            impedance.
+          </p>
+          <p>
+            Checks: the copper column of Table 8, its wire areas and its temperature coefficients are the same in the 2023 edition, which NFPA
+            reprints in{' '}
+            <a href="https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P06_PISubmittals.pdf#page=290" className={LINK}>
+              a public input for the next one
+            </a>
+            . All stranded values of the table were worked out again from the <SectionLink domain="conductor-resistance-20c">NIST constants</SectionLink>,
+            with the extra length of the strands added, and agree within the rounding of the table.
+          </p>
+          <Limits>
+            <li>Aluminum in Table 8, and Table 9 as a whole, were read in the 2017 edition only.</li>
+            <li>Table 9 is for 600-volt cables in conduit. Wires in a cable lie closer together and have less reactance.</li>
+            <li>Splices, terminals and the current a motor draws while starting are not in the tables.</li>
+          </Limits>
+        </SourceSection>
+
         <SourceSection domain="stranded-resistance-75c">
           <p>
             NIST&apos;s wire tables are for solid conductors. For stranded wire the wire resistance calculator reads Table 212.1 of Michigan State
@@ -1086,7 +1167,10 @@ export default function MethodologyPage() {
           <SourceFacts s={section('stranded-resistance-75c')} />
           <Limits>
             <li>The note names no coating and no stranding class. For tinned or finely stranded wire, use the maker&apos;s data sheet.</li>
-            <li>The other calculators use the solid values.</li>
+            <li>
+              The other calculators use the solid values, except voltage drop, which works from{' '}
+              <SectionLink domain="nec-ch9-t8-t9">the NEC&apos;s own tables</SectionLink>.
+            </li>
           </Limits>
         </SourceSection>
 
@@ -1328,9 +1412,73 @@ export default function MethodologyPage() {
             <Val v={CONTINUOUS_LOAD_PERCENT} unit="%" src="nec-continuous-load" /> of the load.
           </p>
           <Limits>
-            <li>The matching note for branch circuits has not been read in a 2023 text, so no page quotes it.</li>
             <li>The pages give the note&apos;s figures as advice about efficiency, never as limits.</li>
           </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-210-19-note">
+          <p>
+            The 2023 NEC&apos;s note for branch circuits stands under 210.19 itself: conductors sized to keep the drop at the farthest outlet to{' '}
+            <Val v={NOTES.onePct} unit="%" src="nec-210-19-note" />, with at most <Val v={NOTES.totalPct} unit="%" src="nec-210-19-note" /> on feeders
+            and branch circuits together, provide reasonable efficiency of operation. It was read in NFPA&apos;s Second Draft of that edition, Second
+            Revision 8042. The feeder note of 215.2(A) points to it, in the 2023 text NFPA&apos;s later public inputs reprint.
+          </p>
+          <SourceFacts s={section('nec-210-19-note')} />
+          <Limits>
+            <li>The pages give the note&apos;s figures as advice about efficiency, never as limits.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-2017-vd-rules">
+          <p>
+            The 2017 edition was read in full text for the rules that do bind: 647.4(D) for sensitive electronic equipment on a{' '}
+            <Val v={120} unit="V" src="nec-2017-vd-rules" /> system with <Val v={60} unit="V" src="nec-2017-vd-rules" /> to ground, 695.7 for fire
+            pumps, and 310.10(H)(1), which lets conductors run in parallel from <Size s={voltageDropRule('parallel-2017').min_size as string} /> up. It
+            also has 90.5(C), which says informational notes are not enforceable, and the older places of the voltage-drop notes, 210.19(A)(1) and
+            215.2(A)(1).
+          </p>
+          <SourceFacts s={section('nec-2017-vd-rules')} />
+          <Limits>
+            <li>The figures of 647.4(D) and 695.7 were not read in a later edition, so the pages name the 2017 one.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="chicago-electrical-code">
+          <p>
+            Chicago&apos;s own electrical code turns the notes into limits: at most <Val v={rulePct('chicago', 'branch_pct')} unit="%" src="chicago-electrical-code" />{' '}
+            on branch circuits, <Val v={rulePct('chicago', 'feeder_pct')} unit="%" src="chicago-electrical-code" /> on feeders and{' '}
+            <Val v={rulePct('chicago', 'total_pct')} unit="%" src="chicago-electrical-code" /> in total.
+          </p>
+          <SourceFacts s={section('chicago-electrical-code')} />
+        </SourceSection>
+
+        <SourceSection domain="doe-ashrae-901-2016">
+          <p>
+            The standard itself is sold, so the page cites the U.S. Department of Energy&apos;s determination for the 2016 edition, which describes the
+            change: <Val v={rulePct('ashrae-901-2016', 'total_pct')} unit="%" src="doe-ashrae-901-2016" /> on feeders and branch circuits together, in place
+            of separate limits.
+          </p>
+          <SourceFacts s={section('doe-ashrae-901-2016')} />
+          <Limits>
+            <li>Later editions of the standard were not read.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="ca-title24-2025">
+          <p>
+            Part 6 of Title 24, California&apos;s building energy standards, limits the drop on feeders and branch circuits together to{' '}
+            <Val v={rulePct('title24-2025', 'total_pct')} unit="%" src="ca-title24-2025" /> at the farthest load.
+          </p>
+          <SourceFacts s={section('ca-title24-2025')} />
+        </SourceSection>
+
+        <SourceSection domain="abyc-e11">
+          <p>
+            The American Boat &amp; Yacht Council&apos;s standard E-11 is sold; its own article on voltage drop states the two categories the pages
+            quote, <Val v={rulePct('abyc-critical', 'total_pct')} unit="%" src="abyc-e11" /> for critical circuits and{' '}
+            <Val v={rulePct('abyc-other', 'total_pct')} unit="%" src="abyc-e11" /> for the others.
+          </p>
+          <SourceFacts s={section('abyc-e11')} />
         </SourceSection>
 
         <SourceSection domain="nec-250-grounding">
@@ -1916,6 +2064,25 @@ export default function MethodologyPage() {
           </Limits>
         </SourceSection>
 
+        <SourceSection domain="doe-electrical-science">
+          <p data-src="doe-electrical-science">
+            The Department of Energy&apos;s Fundamentals Handbook on electrical science gives the laws the pages rest on: voltage is current times
+            resistance, power is current times voltage, the current is the same at every point of a series circuit, and the voltage drops around a
+            circuit add up to the voltage applied.
+          </p>
+          <SourceFacts s={section('doe-electrical-science')} />
+        </SourceSection>
+
+        <SourceSection domain="doe-motor-voltage">
+          <p data-src={MOTOR_VOLTAGE_DOMAIN}>
+            The department&apos;s tip sheet on off-design voltages tabulates what a general-purpose motor does at{' '}
+            <Val v={MOTOR_UNDERVOLTAGE.atPct} unit="%" src={MOTOR_VOLTAGE_DOMAIN} /> of its nameplate voltage: {MOTOR_UNDERVOLTAGE.currentFrom} to{' '}
+            <Val v={MOTOR_UNDERVOLTAGE.currentTo} unit="%" src={MOTOR_VOLTAGE_DOMAIN} /> more full-load current and{' '}
+            <Val v={MOTOR_UNDERVOLTAGE.torqueLoss} unit="%" src={MOTOR_VOLTAGE_DOMAIN} /> less torque.
+          </p>
+          <SourceFacts s={section('doe-motor-voltage')} />
+        </SourceSection>
+
         <SourceSection domain="nist-sp330-si-units">
           <p>
             NIST Special Publication 330, the U.S. edition of the International System of Units, defines the volt as a watt
@@ -1965,7 +2132,7 @@ export default function MethodologyPage() {
             <Link href="/calculators/voltage-drop-calculator" className={LINK}>
               voltage drop calculator
             </Link>{' '}
-            offers {THREE_PHASE_VOLTS.join(', ')} V line to line on three-phase, and {VD_TOOL_SINGLE_QUICK_VOLTS.join(', ')} V as
+            offers {NEC_QUICK_VOLTS.three.join(', ')} V line to line as quick choices on three-phase, and {NEC_QUICK_VOLTS.single.join(', ')} V as
             quick choices on single-phase: each is a voltage one of these systems names, line to line or line to neutral.
             The{' '}
             <Link href="/calculators/three-phase-calculator" className={LINK}>

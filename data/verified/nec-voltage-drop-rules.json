@@ -1,0 +1,25 @@
+{
+ "id": "nec-voltage-drop-rules",
+ "title": "Voltage-drop provisions: the NEC's informational notes and mandatory limits, and the codes and standards that set their own",
+ "status": "verified, each row for the edition it names",
+ "retrieved": "2026-12-22",
+ "evidence": "research/sources/round9/WSZ-050-voltage-drop-rules.md",
+ "rules": [
+  {"id": "note-branch-2023", "ref": "210.19", "part": "Informational Note", "edition": "2023 NEC", "domain": "nec-210-19-note", "applies_to": "Branch circuits", "branch_pct": 3, "total_pct": 5, "binding": false, "status": "verified-sd2023"},
+  {"id": "note-feeder-2023", "ref": "215.2(A)", "part": "Informational Note No. 2", "edition": "2023 NEC", "domain": "nec-continuous-load", "applies_to": "Feeders", "feeder_pct": 3, "total_pct": 5, "binding": false, "status": "verified"},
+  {"id": "note-branch-2017", "ref": "210.19(A)(1)", "part": "Informational Note No. 4", "edition": "2017 NEC", "domain": "nec-2017-vd-rules", "applies_to": "Branch circuits", "branch_pct": 3, "total_pct": 5, "binding": false, "status": "verified"},
+  {"id": "note-feeder-2017", "ref": "215.2(A)(1)", "part": "Informational Note No. 2", "edition": "2017 NEC", "domain": "nec-2017-vd-rules", "applies_to": "Feeders", "feeder_pct": 3, "total_pct": 5, "binding": false, "status": "verified"},
+  {"id": "note-ampacity-2017", "ref": "310.15(A)(1)", "part": "Informational Note No. 1", "edition": "2017 NEC", "domain": "nec-2017-vd-rules", "applies_to": "The ampacity tables", "statement": "ampacities do not take voltage drop into consideration", "binding": false, "status": "verified"},
+  {"id": "notes-status-2017", "ref": "90.5(C)", "part": "", "edition": "2017 NEC", "domain": "nec-2017-vd-rules", "applies_to": "Informational notes", "statement": "informational only and are not enforceable as requirements of this Code", "binding": true, "status": "verified"},
+  {"id": "parallel-2017", "ref": "310.10(H)(1)", "part": "", "edition": "2017 NEC", "domain": "nec-2017-vd-rules", "applies_to": "Conductors run in parallel", "min_size": "1/0", "statement": "sizes 1/0 AWG and larger, apart from exceptions such as control wiring", "binding": true, "status": "verified"},
+  {"id": "sensitive-fixed-2017", "ref": "647.4(D)(1)", "part": "", "edition": "2017 NEC", "domain": "nec-2017-vd-rules", "applies_to": "Fixed sensitive electronic equipment on a separately derived 120 V line-to-line, 60 V to ground system (647.1)", "branch_pct": 1.5, "total_pct": 2.5, "binding": true, "status": "verified"},
+  {"id": "sensitive-cord-2017", "ref": "647.4(D)(2)", "part": "", "edition": "2017 NEC", "domain": "nec-2017-vd-rules", "applies_to": "Cord-connected sensitive electronic equipment on the same system", "branch_pct": 1, "total_pct": 2, "receptacle_load_pct": 50, "binding": true, "status": "verified"},
+  {"id": "fire-pump-start-2017", "ref": "695.7(A)", "part": "", "edition": "2017 NEC", "domain": "nec-2017-vd-rules", "applies_to": "Fire pumps, while the motor starts, at the controller's line terminals", "total_pct": 15, "binding": true, "status": "verified"},
+  {"id": "fire-pump-run-2017", "ref": "695.7(B)", "part": "", "edition": "2017 NEC", "domain": "nec-2017-vd-rules", "applies_to": "Fire pumps, running, at the controller's load terminals", "total_pct": 5, "at_flc_pct": 115, "binding": true, "status": "verified"},
+  {"id": "chicago", "ref": "14E-2-210 and 14E-2-215", "part": "", "edition": "Municipal Code of Chicago", "domain": "chicago-electrical-code", "applies_to": "Branch circuits and feeders in Chicago", "branch_pct": 3, "feeder_pct": 3, "total_pct": 5, "binding": true, "status": "verified"},
+  {"id": "ashrae-901-2016", "ref": "90.1-2016", "part": "", "edition": "ANSI/ASHRAE/IES Standard 90.1-2016", "domain": "doe-ashrae-901-2016", "applies_to": "Feeders and branch circuits together, where the standard is adopted", "total_pct": 5, "before": {"feeder_pct": 2, "branch_pct": 3}, "binding": true, "status": "verified"},
+  {"id": "title24-2025", "ref": "130.5(c)", "part": "", "edition": "California Title 24, Part 6 (2025)", "domain": "ca-title24-2025", "applies_to": "Feeders and branch circuits together, to the farthest load, in California", "total_pct": 5, "binding": true, "status": "verified"},
+  {"id": "abyc-critical", "ref": "E-11", "part": "", "edition": "ABYC E-11", "domain": "abyc-e11", "applies_to": "Boats: panelboard main feeders, bilge blowers, electronics and navigation lights", "total_pct": 3, "binding": true, "status": "verified"},
+  {"id": "abyc-other", "ref": "E-11", "part": "", "edition": "ABYC E-11", "domain": "abyc-e11", "applies_to": "Boats: other lighting and non-critical circuits", "total_pct": 10, "binding": true, "status": "verified"}
+ ]
+}

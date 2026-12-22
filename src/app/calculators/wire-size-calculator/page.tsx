@@ -311,7 +311,11 @@ export default function WireSizeCalculatorPage() {
               from <Size s={R20.Cu.egc} /> to <Size s={LONG_RUN.egc as SizeKey} />.
             </p>
             <p className={P} data-src={CONT}>
-              The target is yours. An informational note in the 2023 NEC (215.2(A)) ties a feeder drop of up to{' '}
+              The target is yours. An{' '}
+              <Link href="/guides/nec-voltage-drop" className={LINK}>
+                informational note in the 2023 NEC
+              </Link>{' '}
+              (215.2(A)) ties a feeder drop of up to{' '}
               <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={CONT} />, and <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={CONT} /> for feeder and
               branch circuit together, to reasonable efficiency: advice, not a rule. The{' '}
               <Link href="/calculators/voltage-drop-calculator" className={LINK}>

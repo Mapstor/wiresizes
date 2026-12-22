@@ -431,7 +431,11 @@ export default function GarageSubpanelCalculatorPage() {
             </p>
             <DropTable />
             <p className={P} data-src={LOAD}>
-              An informational note to 215.2(A) ties a feeder drop of up to <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} />, and{' '}
+              An{' '}
+              <Link href="/guides/nec-voltage-drop" className={LINK}>
+                informational note to 215.2(A)
+              </Link>{' '}
+              ties a feeder drop of up to <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} />, and{' '}
               <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={LOAD} /> for feeder and branch circuit together, to reasonable efficiency: advice,
               not a rule. The drop falls in proportion to the current, so a garage that draws less than the rating drops less. Past your target,
               the calculator moves the feeder up a size and the ground wire with it, as 250.122(B) requires. For one branch circuit on from the

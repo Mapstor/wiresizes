@@ -586,7 +586,11 @@ export default function WireSizeForEvChargerPage() {
             </Figure>
             <DropTable />
             <p className={P} data-src={LOAD}>
-              An informational note to 215.2(A) ties a feeder drop of up to <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} />, and{' '}
+              An{' '}
+              <Link href="/guides/nec-voltage-drop" className={LINK}>
+                informational note to 215.2(A)
+              </Link>{' '}
+              ties a feeder drop of up to <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} />, and{' '}
               <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={LOAD} /> for feeder and branch circuit together, to reasonable efficiency:
               advice, not a rule. For a longer run, go up a size: the{' '}
               <Link href="/calculators/wire-size-calculator" className={LINK}>

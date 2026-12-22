@@ -1,0 +1,395 @@
+{
+ "_tolerance": "relative 0.1% on volts/percent; exact on sizes",
+ "_reference": "scripts/ref_engine.py in chat; formulas in research/claims-ledger.md 'Engine spec'",
+ "vd": [
+  {
+   "input": {
+    "id": "dc-12v-10awg",
+    "system": "dc",
+    "volts": 12,
+    "amps": 10,
+    "length_ft": 20,
+    "mat": "cu",
+    "size": "10"
+   },
+   "expect": {
+    "vd_volts": 0.496,
+    "vd_pct": 4.1333,
+    "v_load": 11.504,
+    "ze_ohm_per_kft": 1.24,
+    "r_ohm_per_kft": 1.24,
+    "xl_ohm_per_kft": 0.0,
+    "loss_w": 4.96,
+    "method": "table8-dc"
+   }
+  },
+  {
+   "input": {
+    "id": "dc-48v-6awg",
+    "system": "dc",
+    "volts": 48,
+    "amps": 20,
+    "length_ft": 50,
+    "mat": "cu",
+    "size": "6"
+   },
+   "expect": {
+    "vd_volts": 0.982,
+    "vd_pct": 2.0458,
+    "v_load": 47.018,
+    "ze_ohm_per_kft": 0.491,
+    "r_ohm_per_kft": 0.491,
+    "xl_ohm_per_kft": 0.0,
+    "loss_w": 19.64,
+    "method": "table8-dc"
+   }
+  },
+  {
+   "input": {
+    "id": "dc-12v-18awg-solid",
+    "system": "dc",
+    "volts": 12,
+    "amps": 2,
+    "length_ft": 15,
+    "mat": "cu",
+    "size": "18",
+    "solid": true
+   },
+   "expect": {
+    "vd_volts": 0.4662,
+    "vd_pct": 3.885,
+    "v_load": 11.534,
+    "ze_ohm_per_kft": 7.77,
+    "r_ohm_per_kft": 7.77,
+    "xl_ohm_per_kft": 0.0,
+    "loss_w": 0.93,
+    "method": "table8-dc"
+   }
+  },
+  {
+   "input": {
+    "id": "dc-temp-30C",
+    "system": "dc",
+    "volts": 12,
+    "amps": 30,
+    "length_ft": 10,
+    "mat": "cu",
+    "size": "6",
+    "t": 30
+   },
+   "expect": {
+    "vd_volts": 0.2518,
+    "vd_pct": 2.0982,
+    "v_load": 11.748,
+    "ze_ohm_per_kft": 0.419633,
+    "r_ohm_per_kft": 0.419633,
+    "xl_ohm_per_kft": 0.0,
+    "loss_w": 7.55,
+    "method": "table8-dc"
+   }
+  },
+  {
+   "input": {
+    "id": "1ph-120v-12awg-pf1",
+    "system": "1ph",
+    "volts": 120,
+    "amps": 20,
+    "length_ft": 75,
+    "mat": "cu",
+    "size": "12",
+    "raceway": "pvc",
+    "pf": 1.0
+   },
+   "expect": {
+    "vd_volts": 6.0,
+    "vd_pct": 5.0,
+    "v_load": 114.0,
+    "ze_ohm_per_kft": 2.0,
+    "r_ohm_per_kft": 2.0,
+    "xl_ohm_per_kft": 0.054,
+    "loss_w": 120.0,
+    "method": "table9-ze"
+   }
+  },
+  {
+   "input": {
+    "id": "1ph-240v-8awg-pf09-southwire-test",
+    "system": "1ph",
+    "volts": 240,
+    "amps": 40,
+    "length_ft": 100,
+    "mat": "cu",
+    "size": "8",
+    "raceway": "pvc",
+    "pf": 0.9
+   },
+   "expect": {
+    "vd_volts": 5.7973,
+    "vd_pct": 2.4156,
+    "v_load": 234.203,
+    "ze_ohm_per_kft": 0.724666,
+    "r_ohm_per_kft": 0.78,
+    "xl_ohm_per_kft": 0.052,
+    "loss_w": 249.6,
+    "method": "table9-ze"
+   }
+  },
+  {
+   "input": {
+    "id": "1ph-240v-2-0al-pf09",
+    "system": "1ph",
+    "volts": 240,
+    "amps": 100,
+    "length_ft": 150,
+    "mat": "al",
+    "size": "2/0",
+    "raceway": "pvc",
+    "pf": 0.9
+   },
+   "expect": {
+    "vd_volts": 4.8823,
+    "vd_pct": 2.0343,
+    "v_load": 235.118,
+    "ze_ohm_per_kft": 0.162743,
+    "r_ohm_per_kft": 0.16,
+    "xl_ohm_per_kft": 0.043,
+    "loss_w": 480.0,
+    "method": "table9-ze"
+   }
+  },
+  {
+   "input": {
+    "id": "3ph-480v-25hp-8awg-steel",
+    "system": "3ph",
+    "volts": 480,
+    "amps": 34,
+    "length_ft": 150,
+    "mat": "cu",
+    "size": "8",
+    "raceway": "steel",
+    "pf": 0.85
+   },
+   "expect": {
+    "vd_volts": 6.159,
+    "vd_pct": 1.2831,
+    "v_load": 473.841,
+    "ze_ohm_per_kft": 0.697241,
+    "r_ohm_per_kft": 0.78,
+    "xl_ohm_per_kft": 0.065,
+    "loss_w": 405.76,
+    "method": "table9-ze"
+   }
+  },
+  {
+   "input": {
+    "id": "3ph-480v-4-0-steel",
+    "system": "3ph",
+    "volts": 480,
+    "amps": 200,
+    "length_ft": 400,
+    "mat": "cu",
+    "size": "4/0",
+    "raceway": "steel",
+    "pf": 0.85
+   },
+   "expect": {
+    "vd_volts": 11.1428,
+    "vd_pct": 2.3214,
+    "v_load": 468.857,
+    "ze_ohm_per_kft": 0.080416,
+    "r_ohm_per_kft": 0.063,
+    "xl_ohm_per_kft": 0.051,
+    "loss_w": 3024.0,
+    "method": "table9-ze"
+   }
+  },
+  {
+   "input": {
+    "id": "3ph-480v-2x350-pvc",
+    "system": "3ph",
+    "volts": 480,
+    "amps": 600,
+    "length_ft": 300,
+    "mat": "cu",
+    "size": "350",
+    "raceway": "pvc",
+    "pf": 0.9,
+    "sets": 2
+   },
+   "expect": {
+    "vd_volts": 8.0492,
+    "vd_pct": 1.6769,
+    "v_load": 471.951,
+    "ze_ohm_per_kft": 0.051636,
+    "r_ohm_per_kft": 0.038,
+    "xl_ohm_per_kft": 0.04,
+    "loss_w": 6156.0,
+    "method": "table9-ze"
+   }
+  },
+  {
+   "input": {
+    "id": "3ph-208v-1-0-al-conduit",
+    "system": "3ph",
+    "volts": 208,
+    "amps": 100,
+    "length_ft": 200,
+    "mat": "cu",
+    "size": "1/0",
+    "raceway": "al",
+    "pf": 0.85
+   },
+   "expect": {
+    "vd_volts": 4.6308,
+    "vd_pct": 2.2263,
+    "v_load": 203.369,
+    "ze_ohm_per_kft": 0.133678,
+    "r_ohm_per_kft": 0.13,
+    "xl_ohm_per_kft": 0.044,
+    "loss_w": 780.0,
+    "method": "table9-ze"
+   }
+  },
+  {
+   "input": {
+    "id": "3ph-loss-1-0",
+    "system": "3ph",
+    "volts": 480,
+    "amps": 100,
+    "length_ft": 200,
+    "mat": "cu",
+    "size": "1/0",
+    "raceway": "pvc",
+    "pf": 1.0
+   },
+   "expect": {
+    "vd_volts": 4.2262,
+    "vd_pct": 0.8805,
+    "v_load": 475.774,
+    "ze_ohm_per_kft": 0.122,
+    "r_ohm_per_kft": 0.122,
+    "xl_ohm_per_kft": 0.044,
+    "loss_w": 732.0,
+    "method": "table9-ze"
+   }
+  }
+ ],
+ "min_size": [
+  {
+   "input": {
+    "system": "1ph",
+    "volts": 240,
+    "amps": 50,
+    "length_ft": 200,
+    "mat": "cu",
+    "target_pct": 3.0,
+    "raceway": "pvc",
+    "pf": 1.0,
+    "ampacity_col": 75
+   },
+   "expect": {
+    "size": "4",
+    "vd_pct": 2.5833
+   }
+  }
+ ],
+ "max_length": [
+  {
+   "input": {
+    "system": "1ph",
+    "volts": 120,
+    "amps": 20,
+    "mat": "cu",
+    "size": "12",
+    "target_pct": 3.0,
+    "raceway": "pvc",
+    "pf": 1.0
+   },
+   "expect": {
+    "length_ft": 45.0
+   }
+  }
+ ],
+ "ampacity_flags": [
+  {
+   "input": {
+    "mat": "cu",
+    "size": "12",
+    "amps": 25,
+    "col": 75
+   },
+   "expect": {
+    "table": 25,
+    "ocpd_limit": 20,
+    "ok": false,
+    "reason": "240.4(D) limits 12 AWG copper to 20 A overcurrent protection"
+   }
+  },
+  {
+   "input": {
+    "mat": "al",
+    "size": "14"
+   },
+   "expect": {
+    "error": "14 AWG aluminum not permitted (12 AWG minimum)"
+   }
+  }
+ ],
+ "vd_worst_case_pf": [
+  {
+   "input": {
+    "system": "1ph",
+    "volts": 240,
+    "amps": 40,
+    "length_ft": 100,
+    "mat": "cu",
+    "size": "8",
+    "raceway": "pvc",
+    "pf": "worst"
+   },
+   "expect": {
+    "vd_volts": 6.2539,
+    "vd_pct": 2.6058,
+    "ze_ohm_per_kft": 0.781731,
+    "pf_at_max": 0.9978
+   }
+  },
+  {
+   "input": {
+    "system": "3ph",
+    "volts": 480,
+    "amps": 200,
+    "length_ft": 400,
+    "mat": "cu",
+    "size": "4/0",
+    "raceway": "steel",
+    "pf": "worst"
+   },
+   "expect": {
+    "vd_volts": 11.2314,
+    "vd_pct": 2.3399,
+    "ze_ohm_per_kft": 0.081056,
+    "pf_at_max": 0.7772
+   }
+  },
+  {
+   "input": {
+    "system": "3ph",
+    "volts": 208,
+    "amps": 300,
+    "length_ft": 150,
+    "mat": "al",
+    "size": "500",
+    "raceway": "al",
+    "pf": "worst"
+   },
+   "expect": {
+    "vd_volts": 4.8205,
+    "vd_pct": 2.3175,
+    "ze_ohm_per_kft": 0.061847,
+    "pf_at_max": 0.7761
+   }
+  }
+ ],
+ "_pf_worst_rule": "pf=\"worst\" (default when the user does not know the power factor): Ze = sqrt(R_ac^2 + X^2), the maximum of R cos(theta) + X sin(theta) over lagging angles; reached at PF = R/|Z|."
+}

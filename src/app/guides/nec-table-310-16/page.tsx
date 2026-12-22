@@ -411,7 +411,11 @@ export default function NecTable31016Page() {
           copper only in the 90 °C column, and starts aluminum at <Size s="12" />.
         </p>
         <p className={P} data-src={AMP}>
-          The table sizes a conductor for its current, whatever its length. On a long run, check the drop with the{' '}
+          The table sizes a conductor for its current, whatever its length. On a long run, look up the drop in the{' '}
+          <Link href="/guides/voltage-drop-chart" className={LINK}>
+            voltage drop chart
+          </Link>{' '}
+          or work it out with the{' '}
           <Link href="/calculators/voltage-drop-calculator" className={LINK}>
             voltage drop calculator
           </Link>{' '}

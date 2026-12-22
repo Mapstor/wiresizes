@@ -329,7 +329,11 @@ export default function WireSizeFor708090AmpPage() {
               How far each rating goes at <Val v={AMP_VOLTS} unit="V" src={VD} />
             </h2>
             <p className={P} data-src={LOAD}>
-              An informational note to 215.2(A) says feeders sized to keep the drop under <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} />,
+              An{' '}
+              <Link href="/guides/nec-voltage-drop" className={LINK}>
+                informational note to 215.2(A)
+              </Link>{' '}
+              says feeders sized to keep the drop under <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} />,
               with no more than <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={LOAD} /> on feeder and branch circuits together, will provide
               reasonable efficiency. It is advice, not a limit.{' '}
               <span data-src={VD}>

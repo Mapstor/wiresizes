@@ -28,6 +28,7 @@ export function RunBars({
   unit,
   label,
   target,
+  face = 'font-mono',
 }: {
   rows: RunBarRow[];
   chosen: SizeKey;
@@ -38,6 +39,8 @@ export function RunBars({
   label: string;
   /** A mark at this value on every track. */
   target?: number;
+  /** The figures' typeface; 'font-figures' is the look's Azeret Mono with plain zeros. */
+  face?: 'font-mono' | 'font-figures';
 }) {
   const max = Math.max(...rows.map((r) => r.value), target ?? 0);
   const metal = material === 'Cu' ? RUN_COPPER : RUN_ALUMINUM;
@@ -65,7 +68,7 @@ export function RunBars({
                 <span className="absolute -top-1 h-[22px] w-[2px] bg-ink" style={{ left: `calc(${targetPct.toFixed(2)}% - 1px)` }} />
               )}
             </span>
-            <span className={clsx('text-right font-mono text-[15px] tabular-nums text-ink', isChosen && 'font-bold')}>
+            <span className={clsx('text-right text-[15px] tabular-nums text-ink', face, isChosen && 'font-bold')}>
               <Val v={row.value} unit={unit} src={src} format={row.format} />
             </span>
           </li>
