@@ -254,6 +254,13 @@ export default function HorsepowerToAmpsPage() {
             </p>
             <FlcTable phase="3" id="table-430-250" caption="NEC 2023 Table 430.250, induction motors, full-load current in amperes" maxWidth="max-w-[42rem]" />
             <SourceLine domains={[FLC]} />
+            <p className={P}>
+              On a long run the voltage drop can ask for larger wire than the current does:{' '}
+              <Link href="/guides/three-phase-voltage-drop#distance" className={LINK}>
+                how far motor wire can run
+              </Link>
+              .
+            </p>
           </section>
 
           <section aria-labelledby="dc" className="space-y-5">

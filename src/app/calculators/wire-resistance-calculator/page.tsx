@@ -486,7 +486,11 @@ export default function WireResistanceCalculatorPage() {
               <Link href="/guides/nec-table-310-16" className={LINK}>
                 Table 310.16 page
               </Link>{' '}
-              lists both metals.
+              lists both metals, and{' '}
+              <Link href="/guides/copper-vs-aluminum-wire" className={LINK}>
+                copper vs aluminum wire
+              </Link>{' '}
+              pairs the sizes both ways.
             </p>
           </section>
 

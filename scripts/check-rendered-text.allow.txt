@@ -82,3 +82,7 @@ public/llms.txt | 6-30R | NEMA 6-30 receptacle configuration name, not a number 
 /guides/nec-voltage-drop | 14E-2-215 | a section number of the Municipal Code of Chicago (WSZ-050)
 /methodology | 14E-2-210 | a section number of the Municipal Code of Chicago (WSZ-050)
 /methodology | 14E-2-215 | a section number of the Municipal Code of Chicago (WSZ-050)
+
+# a decade, as the Consumer Product Safety Commission writes it (WSZ-052)
+/guides/copper-vs-aluminum-wire | mid-1970s | "between 1965 and the mid 1970s", CPSC Publication 516, page 3: a decade, not a number and a unit
+/methodology | mid-1970s | the same period in the section on that publication

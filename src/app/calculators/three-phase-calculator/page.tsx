@@ -515,7 +515,11 @@ export default function ThreePhaseCalculatorPage() {
               <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                 voltage drop calculator
               </Link>{' '}
-              checks a three-phase run. For a motor rated in horsepower, the{' '}
+              checks a three-phase run (
+              <Link href="/guides/three-phase-voltage-drop" className={LINK}>
+                how three-phase voltage drop works
+              </Link>
+              ). For a motor rated in horsepower, the{' '}
               <Link href="/calculators/horsepower-to-amps-calculator" className={LINK}>
                 horsepower to amps calculator
               </Link>{' '}

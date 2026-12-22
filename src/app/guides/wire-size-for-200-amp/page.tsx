@@ -598,7 +598,12 @@ export default function WireSizeFor200AmpPage() {
                   The two have nearly the same resistance, so over <Val v={D100.cu.lengthFt} unit="ft" src={VD} /> they drop{' '}
                   <Val v={D100.cu.result.vdPct} unit="%" src={VD} format={{ fixed: 2 }} /> and{' '}
                   <Val v={D100.al.result.vdPct} unit="%" src={VD} format={{ fixed: 2 }} />.
-                </span>
+                </span>{' '}
+                What the metal weighs and is worth is in{' '}
+                <Link href="/guides/copper-vs-aluminum-wire" className={LINK}>
+                  copper vs aluminum wire
+                </Link>
+                .
               </p>
             </div>
             <div className="space-y-1.5">

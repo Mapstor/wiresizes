@@ -45,6 +45,12 @@ typography:
     fontWeight: 800
     lineHeight: 1.04
     letterSpacing: "-0.035em"
+  headline-phone:
+    fontFamily: "Archivo, Arial, sans-serif"
+    fontSize: "34px"
+    fontWeight: 800
+    lineHeight: 1.04
+    letterSpacing: "-0.035em"
   title:
     fontFamily: "Archivo, Arial, sans-serif"
     fontSize: "22px"
@@ -155,6 +161,7 @@ One metal on paper: ink for words and rules, white for the ground, and a cut-cop
 - **Oxide Rim** (copper-rim): the thin outline of each conductor, so discs that touch stay distinct.
 - **Glint** (copper-glint): the inner ring just inside the rim of larger discs.
 - **Copper Shadow Ink** (copper-label): gauge labels printed on the copper face; about 7:1 against the face's middle tone.
+- **Cut Aluminum** (#f2f6fa through #bccbd9 to #7f98b0, rim #36536f): the face of a drawn aluminum conductor, a silver with the hue of Aluminum Blue, lit like the copper. Only beside a copper conductor at the same scale (the copper and aluminum guide).
 - **Copper Line** (copper-line): the underline of every link, 2 px thick. Never used for text.
 - **Deep Copper** (copper-deep): link text on hover.
 
@@ -282,6 +289,12 @@ A calculator is a form on the page, not a card: a 2 px ink rule above it, no fra
 - **Result on a wide screen** (voltage drop calculator): the answer, its sentence and the run drawing in the left half, the table and the result chart in the right; under them the working on the left and the wire, the assumptions and the buttons on the right (`RESULT_STEPS`), so no half of the page stands empty. The answer may carry two companions beside it (the voltage left at the load, the size to use) in Azeret Mono at 22 to 26 px, a hairline between them, never in boxes.
 - **Run drawing:** the supply voltage as a level ink line, the voltage on the wire falling to the load in the metal's color, the notes' percents (or the reader's target) as dashed lines, and the distance where the drop crosses each. The line draws once in 0.9 s, then its labels appear (none under reduced motion).
 - **Result chart:** one bar per nearby size on a shared scale, each value in its own right-aligned column; the chosen size in its metal's color (The Material Color Rule), the others in Strong Rule. The bars grow once, in 0.7 s, when the result appears (none under reduced motion).
+
+### Metal Swap (copper and aluminum guide)
+A slider over the copper sizes, 44 px high to the touch: a 2 px ink track, a 22 by 30 px ink handle with a 4 px white gap around it, the sizes under it in 13 px (eight of them on a phone, the chosen one in ink). It stands beside the page's opening paragraph from 1024 px, with the answer in a sentence under it. Below, three columns: the copper, the aluminum with its rating, the aluminum that loses no more voltage, each as a stranded cut end with every strand drawn, diameters and strand counts from NEC Chapter 9 Table 8, one scale for all three, a dashed ink ring for the copper's size on the aluminum. Their figures stand under them in Azeret Mono with 6 px bars in the metal's color, one scale per row. The row of conductors is only as high as the largest of the three. Conductors, row and bars change in 0.35 s on an exponential ease-out (none under reduced motion).
+
+### Formula Board (voltage drop formula)
+The formula as a line of terms at 38 to 70 px in Archivo 800, each with the reader's value in Azeret Mono and its meaning in Muted Gray under it, the operators in gray (#8a8178); the wire's own term wears its metal's color. The fields stand above it in one row from 1280 px and wrap below. Under 768 px the formula keeps one line at 21 to 34 px and its terms become a ruled list that ends in the answer. The terms rise in one after the other as the page opens, 80 ms apart (none under reduced motion). Root signs in a formula come from Archivo (`FormulaText`): the figures font draws them too small to tell √3 from v3.
 
 ### Gauge Entry
 One gauge per entry: a 96 px square column holding its conductor drawn at 200 px per inch, the gauge as a title, then a definition list (diameter, area, resistance, one row per ampacity column) in 15 px with tabular figures and Muted Gray terms, and a note when the code limits the size. A hairline above each entry.

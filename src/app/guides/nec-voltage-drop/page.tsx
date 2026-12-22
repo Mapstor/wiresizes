@@ -211,6 +211,10 @@ export default function NecVoltageDropPage() {
               To test a circuit against any of them, use the{' '}
               <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                 voltage drop calculator
+              </Link>{' '}
+              or work it out with the{' '}
+              <Link href="/guides/voltage-drop-formula" className={LINK}>
+                formula
               </Link>
               .
             </p>

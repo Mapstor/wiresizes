@@ -439,6 +439,21 @@ export default function VoltageDropCalculatorPage() {
                 R × L ÷ 1,000 on three-phase.
               </span>
             </p>
+            <p className={P} data-src={CALC}>
+              The guide to the{' '}
+              <Link href="/guides/voltage-drop-formula" className={LINK}>
+                voltage drop formula
+              </Link>{' '}
+              works it by hand, step by step, and solves it for the wire size and the length. Where √3 comes from is in{' '}
+              <Link href="/guides/three-phase-voltage-drop" className={LINK}>
+                three-phase voltage drop
+              </Link>
+              , and what changes with aluminum in{' '}
+              <Link href="/guides/copper-vs-aluminum-wire" className={LINK}>
+                copper vs aluminum wire
+              </Link>
+              .
+            </p>
           </section>
 
           <section aria-labelledby="impedance" className="space-y-5">

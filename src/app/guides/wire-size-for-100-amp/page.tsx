@@ -608,7 +608,11 @@ export default function WireSizeFor100AmpPage() {
               <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                 voltage drop calculator
               </Link>{' '}
-              takes your length, load and size.
+              takes your length, load and size. The feeder in both metals, over one run, is in{' '}
+              <Link href="/guides/copper-vs-aluminum-wire#voltage-drop" className={LINK}>
+                copper vs aluminum wire
+              </Link>
+              .
             </p>
           </section>
 

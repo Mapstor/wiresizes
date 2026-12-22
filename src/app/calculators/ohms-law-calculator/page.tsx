@@ -248,7 +248,11 @@ export default function OhmsLawPage() {
                 <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                   voltage drop calculator
                 </Link>{' '}
-                applies V = I × R to a run.
+                applies V = I × R to a run. The{' '}
+                <Link href="/guides/voltage-drop-formula" className={LINK}>
+                  voltage drop formula
+                </Link>{' '}
+                is that law with the wire&apos;s length and size in it.
               </p>
             </div>
           </section>

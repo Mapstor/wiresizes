@@ -60,6 +60,10 @@ describe('METHODOLOGY_SECTIONS', () => {
       '/guides/voltage-drop-chart',
       // the terminals of an SER feeder (WSZ-051)
       '/calculators/service-entrance-calculator',
+      // WSZ-052: the smallest sizes of the formula and three-phase guides, the breaker limits of the metals guide
+      '/guides/voltage-drop-formula',
+      '/guides/three-phase-voltage-drop',
+      '/guides/copper-vs-aluminum-wire',
     ]);
   });
 
@@ -87,6 +91,10 @@ describe('METHODOLOGY_SECTIONS', () => {
       // WSZ-050: the voltage drop chart and the NEC voltage drop guide quote the feeder note
       '/guides/voltage-drop-chart',
       '/guides/nec-voltage-drop',
+      // WSZ-052: the 3 % the worked examples aim for
+      '/guides/voltage-drop-formula',
+      '/guides/three-phase-voltage-drop',
+      '/guides/copper-vs-aluminum-wire',
     ]);
   });
 

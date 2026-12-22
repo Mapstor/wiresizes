@@ -5,11 +5,13 @@ import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { monthOf } from '@/components/content/AsOf';
 import { Byline } from '@/components/content/Byline';
+import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { BasicPageSchema } from '@/components/seo/BasicPageSchema';
 import { egcCapCases, RATING_MAX_A, RATING_MIN_A, terminationColumn } from '@/lib/calculations/conductor-sizing';
 import { BTU_PER_H_PER_TON, W_PER_BTU_PER_H, W_PER_ELECTRICAL_HP } from '@/lib/calculations/conversions';
+import { KG_PER_LB, MM2_PER_CMIL, M_PER_FT } from '@/lib/calculations/metal-match';
 import { voltageColumns } from '@/lib/calculations/motor-flc';
 import { flcTable } from '@/lib/verified/nec-430-440-2023';
 import { DISCONNECT_MIN_A, NM_CABLE } from '@/lib/verified/nec-separate-buildings';
@@ -28,7 +30,9 @@ import { CITED_PAGE_NAMES, METHODOLOGY_EXTRA_SECTIONS, METHODOLOGY_ROUTE, METHOD
 import type { MethodologySection } from '@/lib/methodology';
 import { AWG_CONSTANTS, AWG_DEFINITION, awgRow, kcmilRow } from '@/lib/verified/awg';
 import { NEXT_SIZE_UP_MAX_A, ROWS_240_4_D } from '@/lib/verified/nec-240-4-d';
+import { ALUMINUM_PRICE_DOMAIN, COPPER_PRICE_DOMAIN, PRICE_YEAR, metalCentsPerLb } from '@/lib/verified/metal-prices';
 import { MOTOR_UNDERVOLTAGE, MOTOR_VOLTAGE_DOMAIN } from '@/lib/verified/motor-voltage';
+import { ALLOY_2017, ALUMINUM_DOMAIN, DEVICES_2017, MOTOR_CONDUCTOR } from '@/lib/verified/nec-2017-rules';
 import { TABLE_8_ALPHA, TABLE_8_ROWS, TABLE_8_TEMP_C, table8R } from '@/lib/verified/nec-ch9-table8';
 import { TABLE_9_ROWS, table9R } from '@/lib/verified/nec-ch9-table9';
 import { NOTES, rulePct, voltageDropRule } from '@/lib/verified/nec-voltage-drop-rules';
@@ -988,7 +992,13 @@ export default function MethodologyPage() {
             <Val v={AWG_CONSTANTS.aluminum_ECH19_pct_IACS} unit="%" format={{ fixed: 1 }} src="conductor-resistance-20c" /> of
             the International Annealed Copper Standard (IACS), a resistivity of{' '}
             <Val v={AWG_CONSTANTS.aluminum_ECH19_resistivity_ohm_cmil_per_ft_20C} unit="Ω" src="conductor-resistance-20c" />
-            ·cmil/ft and a temperature coefficient of {formatValue(ALUMINUM_ALPHA)} per °C.
+            ·cmil/ft and a temperature coefficient of {formatValue(ALUMINUM_ALPHA)} per °C. The handbooks also give the
+            densities behind the weights of the{' '}
+            <Link href="/guides/copper-vs-aluminum-wire" className={LINK}>
+              copper and aluminum guide
+            </Link>
+            , <Num v={AWG_CONSTANTS.copper_density_g_cm3} src="conductor-resistance-20c" /> and{' '}
+            <Num v={AWG_CONSTANTS.aluminum_ECH19_density_g_cm3} src="conductor-resistance-20c" /> g/cm³.
           </p>
           <SourceFacts s={section('conductor-resistance-20c')} />
           <p>
@@ -1028,7 +1038,7 @@ export default function MethodologyPage() {
             </Link>{' '}
             and the{' '}
             <Link href="/guides/voltage-drop-chart" className={LINK}>
-              voltage drop chart
+              voltage drop guides
             </Link>{' '}
             work from the{' '}
             <SectionLink domain="nec-ch9-t8-t9">NEC&apos;s own tables</SectionLink> instead, which are for stranded wire and add reactance on AC.
@@ -1440,6 +1450,54 @@ export default function MethodologyPage() {
           <SourceFacts s={section('nec-2017-vd-rules')} />
           <Limits>
             <li>The figures of 647.4(D) and 695.7 were not read in a later edition, so the pages name the 2017 one.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-2017-aluminum">
+          <p data-src={ALUMINUM_DOMAIN}>
+            The same edition was read for what it asks of aluminum: an {ALLOY_2017.series} series alloy for solid conductors of{' '}
+            <Size s={ALLOY_2017.solid[0]} /> to <Size s={ALLOY_2017.solid[2]} /> and stranded building wire of <Size s={ALLOY_2017.strandedFrom} /> to{' '}
+            <Size s={ALLOY_2017.strandedTo} /> (310.106(B)), terminals identified for the conductor&apos;s material (110.14), and the mark{' '}
+            {DEVICES_2017.marking} on switches and receptacles of <Val v={DEVICES_2017.ratedToA} unit="A" src={ALUMINUM_DOMAIN} /> or less that are wired
+            straight to it (404.14(C) and 406.3(C)).
+          </p>
+          <SourceFacts s={section('nec-2017-aluminum')} />
+          <Limits>
+            <li>These sections were not read in a later edition, so the page names the 2017 one.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="cpsc-aluminum-wiring">
+          <p data-src="cpsc-aluminum-wiring">
+            The U.S. Consumer Product Safety Commission&apos;s Publication 516 covers the aluminum branch circuits put into homes from 1965 to the
+            mid-1970s: the survey of their connections, the signs of a failing one, and the three repairs the commission accepts as permanent.
+          </p>
+          <SourceFacts s={section('cpsc-aluminum-wiring')} />
+          <Limits>
+            <li>It does not cover the larger aluminum cable of services, dryers and ranges.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="usgs-copper-price">
+          <p data-src={COPPER_PRICE_DOMAIN}>
+            The U.S. Geological Survey&apos;s Mineral Commodity Summaries give the average price of copper for each year. The page uses U.S. producer cathode,{' '}
+            <Num v={metalCentsPerLb('Cu')} src={COPPER_PRICE_DOMAIN} /> cents a pound in {PRICE_YEAR}, a figure the survey marks as an estimate.
+          </p>
+          <SourceFacts s={section('usgs-copper-price')} />
+        </SourceSection>
+
+        <SourceSection domain="usgs-aluminum-price">
+          <p data-src={ALUMINUM_PRICE_DOMAIN}>
+            The aluminum sheet of the same summaries gives the spot price of ingot in the United States: <Num v={metalCentsPerLb('Al')} src={ALUMINUM_PRICE_DOMAIN} />{' '}
+            cents a pound in {PRICE_YEAR}, estimated as well.
+          </p>
+          <SourceFacts s={section('usgs-aluminum-price')} />
+          <p data-src="calc:metal-match">
+            The worth of the metal in a conductor is its bare weight times this price: the area from NEC Chapter 9 Table 8 over the length, at the density in the{' '}
+            <SectionLink domain="conductor-resistance-20c">NIST wire tables</SectionLink>.
+          </p>
+          <Limits>
+            <li>It is the price of the metal alone. Finished wire also carries the cost of making and insulating it.</li>
           </Limits>
         </SourceSection>
 
@@ -1970,6 +2028,22 @@ export default function MethodologyPage() {
           </Limits>
         </SourceSection>
 
+        <SourceSection domain="nec-2017-430-22">
+          <p data-src="nec-2017-430-22">
+            The 2017 edition asks that the conductors of a single motor in continuous duty carry at least{' '}
+            <Val v={MOTOR_CONDUCTOR.pct} unit="%" src={MOTOR_CONDUCTOR.domain} /> of the full-load current of the tables above. The{' '}
+            <Link href="/guides/three-phase-voltage-drop" className={LINK}>
+              three-phase voltage drop guide
+            </Link>{' '}
+            sizes its motor feeders that way.
+          </p>
+          <SourceFacts s={section('nec-2017-430-22')} />
+          <Limits>
+            <li>The section was not read in a later edition, so the page names the 2017 one.</li>
+            <li>Its rules for other duty cycles, multispeed and wye-start motors are not used.</li>
+          </Limits>
+        </SourceSection>
+
         <SourceSection domain="eia-power-glossary">
           <p>
             The U.S. Energy Information Administration&apos;s glossary defines the powers the calculators work with.
@@ -2193,6 +2267,9 @@ export default function MethodologyPage() {
               ['Btu per hour', <>1 Btu/h = <Val v={W_PER_BTU_PER_H} unit="W" src="nist-sp811-conversions" /></>],
               ['Ton of refrigeration', <>1 ton = <Val v={BTU_PER_H_PER_TON} unit="Btu/h" src="nist-sp811-conversions" /></>],
               ['Horsepower (electric)', <>1 hp = <Val v={W_PER_ELECTRICAL_HP} unit="W" src="nist-sp811-conversions" /></>],
+              ['Circular mil', <>1 cmil = <Val v={MM2_PER_CMIL} unit="mm²" src="nist-sp811-conversions" /></>],
+              ['Foot', <>1 ft = <Val v={M_PER_FT} unit="m" src="nist-sp811-conversions" /></>],
+              ['Pound', <>1 lb = <Num v={KG_PER_LB} src="nist-sp811-conversions" /> kg</>],
             ]}
           />
           <p>

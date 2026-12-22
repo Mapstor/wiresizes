@@ -235,6 +235,12 @@ export const ROUTES: readonly SiteRoute[] = [
     line: 'What the NEC says about voltage drop in 210.19 and 215.2(A), why those notes are advice, and the limits that do bind: fire pumps, sensitive equipment, cities and energy codes.',
   },
   {
+    path: '/guides/copper-vs-aluminum-wire',
+    group: 'tables',
+    name: 'Copper vs Aluminum Wire',
+    line: 'The aluminum size that stands in for each copper size, drawn to scale, with its rating, voltage drop, weight and metal price, and what the NEC asks of aluminum wire.',
+  },
+  {
     path: '/guides/nec-code-compliance',
     group: 'tables',
     name: 'NEC Edition by State',
@@ -305,6 +311,18 @@ export const ROUTES: readonly SiteRoute[] = [
     group: 'service-circuit',
     name: 'Wire Size for EV Charger',
     line: 'The breaker and copper wire for a home EV charger by its output, in NM cable or single conductors, plug-in or hardwired, with the makers’ own tables.',
+  },
+  {
+    path: '/guides/voltage-drop-formula',
+    group: 'basics',
+    name: 'Voltage Drop Formula',
+    line: 'The formula with your own numbers in it, the steps by hand, and how to solve it for the wire size or the length, on DC, single-phase and three-phase circuits.',
+  },
+  {
+    path: '/guides/three-phase-voltage-drop',
+    group: 'basics',
+    name: 'Three-Phase Voltage Drop',
+    line: 'The formula and where its square root comes from, a motor feeder and a second load worked through, and how far motor wire runs before the voltage drop decides its size.',
   },
   {
     path: '/guides/electrical-power-calculations',

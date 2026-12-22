@@ -777,6 +777,10 @@ export default function AwgWireSizeChartPage() {
                 <Link href="/calculators/low-voltage-calculator" className={LINK}>
                   low voltage calculator
                 </Link>
+                . The aluminum size that replaces each copper size is in{' '}
+                <Link href="/guides/copper-vs-aluminum-wire" className={LINK}>
+                  copper vs aluminum wire
+                </Link>
                 .
               </p>
               <Figure

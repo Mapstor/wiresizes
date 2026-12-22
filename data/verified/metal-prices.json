@@ -1,0 +1,19 @@
+{
+  "id": "metal-prices",
+  "title": "USGS Mineral Commodity Summaries 2026: average United States prices of copper and aluminum, cents per pound",
+  "status": "verified",
+  "retrieved": "2026-12-22",
+  "evidence": "research/sources/round9/WSZ-052-metal-prices.md",
+  "year": 2025,
+  "year_note": "2025e: the sheets mark the 2025 figures as estimates",
+  "copper": {
+    "domain": "usgs-copper-price",
+    "row": "U.S. producer, cathode (COMEX + premium)",
+    "cents_per_lb": { "2021": 432.3, "2022": 410.8, "2023": 395.3, "2024": 431.8, "2025": 490 }
+  },
+  "aluminum": {
+    "domain": "usgs-aluminum-price",
+    "row": "Price, ingot, average U.S. market (spot)",
+    "cents_per_lb": { "2021": 138.5, "2022": 152.6, "2023": 125.9, "2024": 129.5, "2025": 180 }
+  }
+}
