@@ -45,6 +45,12 @@ typography:
     fontWeight: 800
     lineHeight: 1.04
     letterSpacing: "-0.035em"
+  headline-phone:
+    fontFamily: "Archivo, Arial, sans-serif"
+    fontSize: "34px"
+    fontWeight: 800
+    lineHeight: 1.04
+    letterSpacing: "-0.035em"
   title:
     fontFamily: "Archivo, Arial, sans-serif"
     fontSize: "22px"
