@@ -63,6 +63,7 @@ import {
   terminalColumn,
 } from '@/lib/calculations/nec-voltage-drop';
 import type { NecAmpacity, NecCircuit, NecDrop, NecDropInput, NecSizeSearch, Terminals } from '@/lib/calculations/nec-voltage-drop';
+import { movedDropLink } from '@/lib/moved-links';
 import { formatSize, isKcmil } from '@/lib/verified/awg';
 import type { Material, SizeKey } from '@/lib/verified/awg';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
@@ -367,7 +368,7 @@ export function VoltageDropTool() {
     });
   }, [result]);
   const { markChanged, shareUrl } = useUrlState(query, (params) => {
-    const next = inputsFromQuery(params);
+    const next = inputsFromQuery(movedDropLink(params));
     setInputs(next);
     setResult(compute(next));
     if (moreChanged(next)) setMoreOpen(true);

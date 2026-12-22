@@ -30,6 +30,7 @@ import {
   voltsOk,
 } from '@/lib/calculations/resistor-circuits';
 import type { CircuitResult, DroppingResistor, LoadKind } from '@/lib/calculations/resistor-circuits';
+import { movedResistorLink } from '@/lib/moved-links';
 import { E_SERIES_DOMAIN } from '@/lib/verified/e-series';
 
 const CALC = `calc:${ENGINE_ID}`;
@@ -130,7 +131,7 @@ export function ResistorTool() {
       : buildQuery({ mode: i.mode, v: i.volts, r: i.resistors });
   }, [result]);
   const { markChanged, shareUrl } = useUrlState(query, (params) => {
-    const next = inputsFromQuery(params);
+    const next = inputsFromQuery(movedResistorLink(params));
     setInputs(next);
     setResult(compute(next));
   });

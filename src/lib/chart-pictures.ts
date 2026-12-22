@@ -1,7 +1,7 @@
 // The chart pictures (WSZ-054, D-58): each reference table of the site as one PNG a reader can save or print, and the
 // only picture files Google can show for a "… chart" search. A picture is described here from the same data modules and
 // engines as the page it stands on; scripts/render-chart-pictures.mjs draws it (1600 × 1200 px, public/charts/<id>.png)
-// and writes src/data/chart-pictures.json. tests/wsz052-chart-pictures.test.ts fails when a description no longer
+// and writes src/data/chart-pictures.json. tests/wsz054-chart-pictures.test.ts fails when a description no longer
 // matches its drawn file, and check-structure fails when a page and its picture disagree. Pure data, no JSX.
 import { AWG_TABLE, conductor, isKcmil, sizeKeyFromAwgName } from './verified/awg';
 import type { Material, SizeKey } from './verified/awg';
@@ -16,7 +16,8 @@ import { FILL_PERCENT } from './verified/nec-annex-c';
 import { VOLTAGE_DROP_NOTE } from './verified/nec-continuous-load-2023';
 import { attribution, attributionParts } from './verified/registry';
 import { lowVoltageSize } from './calculations/dc-sizing';
-import { formatFixed, formatSignificant, formatUpTo } from './calculations/format';
+import { formatFixed, formatSignificant, formatUpTo, formatValue } from './calculations/format';
+import { LIGHT_CHART_LIGHTS, LIGHT_MARGIN_PCT, lightChartSize } from './calculations/lighting-run';
 import { TP_SIG, ampsOf } from './calculations/power';
 import { resistanceAt, resistanceSig } from './calculations/resistance';
 import { serviceLookup } from './calculations/service-lookup';
@@ -25,11 +26,14 @@ import { GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125
 import { VOLUME_ROWS } from './box-fill-page';
 import { QUICK, QUICK_TRADES } from './conduit-fill-page';
 import { EV_ROWS, EV_VOLTS } from './ev-guide';
+import { CHART_FT as LIGHT_FEET, CHART_WATTS as LIGHT_WATTS, LOWEST_12 } from './landscape-lighting-page';
 import { SER_CABLES } from './ser-cable';
 import { SERVICE_CONDUIT_ROWS, commonTrade } from './service-conduit';
 import { GUIDE_200 } from './service-guides';
 import { GUIDE_100 } from './subpanel-guide';
 import type { LadderRow } from './subpanel-guide';
+import { REACH_TABLES, chartReach, sizeForRun, supplyOf } from './vd-chart-page';
+import type { ReachTable } from './vd-chart-page';
 import { RATING_ROWS } from './wire-size-page';
 
 /** A cell: text, a conductor size with the wire drawn beside it at the table's scale, a figure marked as the answer, null
@@ -663,6 +667,92 @@ const LV_CHART: ChartPicture = {
   name: '12 volt wire size chart',
 };
 
+// ── Voltage drop ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The page's two household tables: 120 V and 240 V, 14 AWG to 2/0. */
+const VD_TABLES = REACH_TABLES.filter((t) => t.supply.circuit === 'single');
+const VD_TARGET = VOLTAGE_DROP_NOTE.feederPct;
+const VD_LINE = { supply: supplyOf('s120'), amps: 20, feet: [25, 50, 100, 150, 200] };
+
+function vdSize(ft: number): SizeKey {
+  const run = sizeForRun(VD_LINE.supply, 'Cu', VD_LINE.amps, ft, VD_TARGET);
+  if (!run) throw new Error(`chart pictures: no size for ${VD_LINE.amps} A over ${ft} ft`);
+  return run.input.size;
+}
+
+const reachTable = (t: ReachTable): PictureTable => ({
+  title: `${t.supply.volts}${NBSP}V, ${t.supply.name}: feet to the load`,
+  columns: [{ label: 'AWG', w: 0.72 }, ...t.amps.map((a) => ({ label: `${a}${NBSP}A` }))],
+  rows: t.sizes.map((size) => [
+    bare(size),
+    ...t.amps.map((a) => {
+      const ft = chartReach(t.supply, 'Cu', size, a, VD_TARGET);
+      return ft === null ? null : formatValue(ft);
+    }),
+  ]),
+});
+
+const VD_CHART: ChartPicture = {
+  id: 'voltage-drop-chart',
+  route: '/guides/voltage-drop-chart',
+  title: ['Voltage', 'Drop', 'Chart'],
+  sub: `How far copper wire runs within a ${VD_TARGET} % voltage drop, by wire size and amps`,
+  art: {
+    kind: 'discs',
+    discs: VD_LINE.feet.map((ft) => ({ size: vdSize(ft), metal: 'cu' as const, label: `${ft}${NBSP}ft`, note: bare(vdSize(ft)) })),
+    caption: `The wire for ${VD_LINE.amps} A at ${VD_LINE.supply.volts} V grows with the distance: AWG, drawn to one scale`,
+  },
+  tables: VD_TABLES.map(reachTable),
+  notes: [
+    'One way, in PVC conduit, at any power factor; the wire back is counted. A dash: the size may not carry the current (Table 310.16 at 75 °C, and 240.4(D)).',
+  ],
+  domains: ['nec-ch9-t8-t9', 'nec-310-16', 'nec-240-4-d'],
+  alt: `Voltage drop chart: how many feet copper wire from 14 AWG to 2/0 runs within ${VD_TARGET} % at 15 to 100 A on 120 V and 240 V, beside the wires for 20 A at five distances drawn to scale`,
+  name: 'voltage drop chart',
+};
+
+// ── Landscape lighting ───────────────────────────────────────────────────────────────────────────────────────────
+
+const LIGHT_LINE = { watts: 100, feet: [25, 50, 75, 125] };
+
+function lightSize(ft: number): SizeKey {
+  const size = lightChartSize(12, LIGHT_LINE.watts, ft, LOWEST_12);
+  if (!size) throw new Error(`chart pictures: no size for ${LIGHT_LINE.watts} W over ${ft} ft`);
+  return size;
+}
+
+const LIGHT_CHART: ChartPicture = {
+  id: 'landscape-lighting-wire-size-chart',
+  route: '/calculators/landscape-lighting-voltage-drop-calculator',
+  title: ['Landscape', 'Lighting', 'Wire Size', 'Chart'],
+  sub: 'Copper wire for 12 V lights, by their total watts and the length of the cable',
+  art: {
+    kind: 'discs',
+    discs: LIGHT_LINE.feet.map((ft) => ({ size: lightSize(ft), metal: 'cu' as const, label: `${ft}${NBSP}ft`, note: bare(lightSize(ft)) })),
+    caption: `The wire for ${LIGHT_LINE.watts} W grows with the length: AWG, drawn to one scale`,
+  },
+  tables: [
+    {
+      columns: [{ label: 'All lights', w: 1.5 }, ...LIGHT_FEET.map((ft) => ({ label: `${ft} ft`, group: 'Cable to the last light' }))],
+      rows: LIGHT_WATTS.map((w) => [
+        `${w}${NBSP}W`,
+        ...LIGHT_FEET.map((ft) => {
+          const size = lightChartSize(12, w, ft, LOWEST_12);
+          return size ? wire(size) : null;
+        }),
+      ]),
+      pxPerIn: 200,
+    },
+  ],
+  notes: [
+    `Sizes in AWG for ${LIGHT_CHART_LIGHTS} evenly spaced lights, the last at ${LOWEST_12} V or more, ${LIGHT_MARGIN_PCT} % under 12 V; the wire back is counted, and each size carries the current.`,
+    'A dash: 8 AWG is not enough. Split the lights over two cables, or use 24 V.',
+  ],
+  domains: ['nec-ch9-t8-t9', 'nec-310-16', 'nec-240-4-d'],
+  alt: 'Landscape lighting wire size chart: the AWG copper wire for 25 to 300 W of 12 V lights on 25 to 250 ft of cable, beside the wires for 100 W at four lengths drawn to scale',
+  name: 'landscape lighting wire size chart',
+};
+
 // ── EV chargers ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 const TWO_COLUMNS = ['60 °C', '75 °C'];
@@ -975,6 +1065,8 @@ export const CHART_PICTURES: ChartPicture[] = [
   KVA_CHART,
   KW_CHART,
   LV_CHART,
+  VD_CHART,
+  LIGHT_CHART,
   EV_CHART,
   smallAmp(GUIDE_15),
   smallAmp(GUIDE_20),
