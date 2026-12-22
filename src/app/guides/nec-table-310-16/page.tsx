@@ -408,7 +408,11 @@ export default function NecTable31016Page() {
           The copper columns are for copper conductors. The other three are for aluminum and copper-clad aluminum, which carry less current at
           the same size: <Size s="4/0" /> is <Val v={amp('4/0', 'cu_75')} unit="A" src={AMP} /> in copper and{' '}
           <Val v={amp('4/0', 'al_75')} unit="A" src={AMP} /> in aluminum at 75 °C. The 2023 table lists <Size s="18" /> and <Size s="16" />{' '}
-          copper only in the 90 °C column, and starts aluminum at <Size s="12" />.
+          copper only in the 90 °C column, and starts aluminum at <Size s="12" />. The{' '}
+          <Link href="/guides/copper-vs-aluminum-wire" className={LINK}>
+            copper to aluminum size chart
+          </Link>{' '}
+          pairs the sizes with the same rating.
         </p>
         <p className={P} data-src={AMP}>
           The table sizes a conductor for its current, whatever its length. On a long run, look up the drop in the{' '}

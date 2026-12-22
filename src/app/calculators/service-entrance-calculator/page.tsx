@@ -383,7 +383,11 @@ export default function ServiceEntrancePage() {
               <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                 voltage drop calculator
               </Link>{' '}
-              finds the size that keeps a run under a target.
+              finds the size that keeps a run under a target. To choose between the metals, see{' '}
+              <Link href="/guides/copper-vs-aluminum-wire" className={LINK}>
+                copper vs aluminum wire
+              </Link>
+              .
             </p>
           </section>
 

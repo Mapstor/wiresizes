@@ -427,7 +427,11 @@ export default function LowVoltageCalculatorPage() {
                 <Link href="/guides/voltage-drop-chart" className={LINK}>
                   voltage drop chart
                 </Link>{' '}
-                lists how far each size runs on 12 V and 24 V.
+                lists how far each size runs on 12 V and 24 V, and the{' '}
+                <Link href="/guides/voltage-drop-formula#dc" className={LINK}>
+                  voltage drop formula
+                </Link>{' '}
+                guide works a 12 V run by hand.
               </p>
             </div>
             <div className="space-y-1.5">

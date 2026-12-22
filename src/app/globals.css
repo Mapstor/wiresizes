@@ -460,6 +460,9 @@
   .swap-scale {
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .swap-field {
+    transition: aspect-ratio 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
   .swap-bar {
     transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }

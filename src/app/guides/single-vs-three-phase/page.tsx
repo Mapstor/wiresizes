@@ -257,7 +257,11 @@ export default function SingleVsThreePhasePage() {
               <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                 voltage drop calculator
               </Link>{' '}
-              finds for either system.
+              finds for either system. The guide to{' '}
+              <Link href="/guides/three-phase-voltage-drop" className={LINK}>
+                three-phase voltage drop
+              </Link>{' '}
+              compares the two on one run.
             </p>
           </section>
 

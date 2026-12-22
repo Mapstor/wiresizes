@@ -430,7 +430,11 @@ export default function VoltageDropChartPage() {
               <Link href="/calculators/voltage-drop-calculator" className={LINK}>
                 voltage drop calculator
               </Link>{' '}
-              works from the same tables with your own figures.
+              works from the same tables with your own figures. To do it by hand, use the{' '}
+              <Link href="/guides/voltage-drop-formula" className={LINK}>
+                voltage drop formula
+              </Link>
+              .
             </p>
           </section>
 

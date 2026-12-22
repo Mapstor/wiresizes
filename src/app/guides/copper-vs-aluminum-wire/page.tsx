@@ -63,7 +63,7 @@ const ROUTE = '/guides/copper-vs-aluminum-wire';
 const URL = `https://wiresizes.com${ROUTE}`;
 const TITLE = 'Copper vs Aluminum Wire: Sizes, Voltage Drop and Weight';
 const DESCRIPTION =
-  'Aluminum wire two gauge numbers larger carries what copper carries, at half the weight and a few percent more voltage drop. The matching size for every copper gauge.';
+  'Aluminum wire two gauge numbers larger carries what copper does at half the weight, with a little more voltage drop. The matching size for every gauge.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -132,15 +132,18 @@ export default function CopperVsAluminumPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main="Copper vs Aluminum Wire" sub="Sizes, voltage drop and weight" joiner=": " />
-          <p className={clsx(LOOK_LEAD, 'mt-5')} data-src={CALC}>
-            <strong>To carry what copper carries, aluminum wire has to be about two gauge numbers larger</strong>, <Size s={SIX.byAmpacity.size} />{' '}
-            aluminum for <Size s={SIX.copper.size} /> copper. It then weighs half as much and loses a few percent more voltage. In the same size,
-            aluminum has <Num v={RATIO.min} src={CALC} format={{ fixed: 2 }} /> times copper&apos;s resistance.
-          </p>
         </header>
 
-        <section aria-label="Copper and aluminum side by side" className="mt-7 border-t-2 border-ink pt-6">
-          <MetalSwap />
+        <section aria-label="Copper and aluminum side by side" className="mt-6">
+          <MetalSwap
+            lead={
+              <p className={LOOK_LEAD} data-src={CALC}>
+                <strong>To carry what copper carries, aluminum wire has to be about two gauge numbers larger</strong>, <Size s={SIX.byAmpacity.size} />{' '}
+                aluminum for <Size s={SIX.copper.size} /> copper. It then weighs half as much and loses a few percent more voltage. In the same size,
+                aluminum has <Num v={RATIO.min} src={CALC} format={{ fixed: 2 }} /> times copper&apos;s resistance.
+              </p>
+            }
+          />
           <SourceLine domains={[TABLES, AMP, RES, COPPER_PRICE_DOMAIN, ALUMINUM_PRICE_DOMAIN]} />
         </section>
 
@@ -177,13 +180,13 @@ export default function CopperVsAluminumPage() {
                     Rated
                   </th>
                   <th scope="col" className={RTH}>
-                    Voltage drop
+                    Drop
                   </th>
                   <th scope="col" className={RTH}>
                     Weight
                   </th>
                   <th scope="col" className={RTH}>
-                    No more drop
+                    Same drop
                   </th>
                 </tr>
               </thead>
@@ -218,8 +221,8 @@ export default function CopperVsAluminumPage() {
             </DataTable>
             <p className="text-[15px] leading-[1.55] text-cut-caption" data-src={CALC}>
               Sizes are AWG up to <Num v={4} src={CALC} />
-              /0 and kcmil from <Num v={250} src={CALC} />. Ratings in amperes. Voltage drop and weight compare the aluminum with the copper it replaces, in
-              percent, on DC and for the bare metal.
+              /0 and kcmil from <Num v={250} src={CALC} />. Ratings in amperes. Drop and weight compare the aluminum with the copper it replaces, in percent, on
+              DC and for the bare metal. The last column is the first aluminum size that drops no more than the copper.
             </p>
             <SourceLine domains={[AMP, TABLES, RES]} />
             <p className={P} data-src={CALC}>

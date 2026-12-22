@@ -27,7 +27,7 @@ const START = MATCH_SIZES.indexOf('2/0');
 /** The sizes that keep their label under the slider on a phone. */
 const PHONE_TICKS = ['12', '8', '4', '1', '2/0', '4/0', '300', '500'];
 
-/** Every drawing shows the same 1.14 in square, so the three conductors share one scale; 1,000 drawing units to the inch. */
+/** Every drawing is 1.14 in wide, so the three conductors share one scale; 1,000 drawing units to the inch. */
 const FIELD_UNITS = 1140;
 
 /** Centers of a concentric conductor's strands, in strand diameters from the middle: one, then 6, 12, 18 … around it. */
@@ -49,41 +49,47 @@ const FACE = {
   Al: { stops: ['#f2f6fa', '#bccbd9', '#7f98b0'], rim: '#36536f' },
 } as const;
 
-/** A stranded conductor's cut end, its overall diameter to scale. On aluminum a dashed ring marks the copper's size. */
-function CutEnd({ id, conductor, material, copperIn }: { id: string; conductor: MatchedSize; material: Material; copperIn?: number }) {
+/**
+ * A stranded conductor's cut end, its overall diameter to scale. On aluminum a dashed ring marks the copper's size.
+ * tallestIn: the largest of the three diameters, so their row is no higher than they need.
+ */
+function CutEnd({ id, conductor, material, tallestIn, copperIn }: { id: string; conductor: MatchedSize; material: Material; tallestIn: number; copperIn?: number }) {
   const across = 2 * layers(conductor.strands) + 1;
   const r = 500 / across;
   const face = FACE[material];
-  const at = (inches: number) => ({ transform: `translate(${FIELD_UNITS / 2}px, ${FIELD_UNITS / 2}px) scale(${inches})` });
+  // the conductor stands at the left edge of its column, in line with its name and its bars
+  const at = (inches: number) => ({ transform: `translate(${conductor.diameterIn * 500 + 10}px, ${FIELD_UNITS / 2}px) scale(${inches})` });
   return (
-    <svg viewBox={`0 0 ${FIELD_UNITS} ${FIELD_UNITS}`} aria-hidden="true" className="block w-full max-w-[178px]" data-src={TABLE_8}>
-      <defs>
-        <linearGradient id={id} x1="0.1" y1="0" x2="0.9" y2="1">
-          {face.stops.map((color, i) => (
-            <stop key={color} offset={[0, 0.45, 1][i]} stopColor={color} />
+    <span className="swap-field relative block w-full max-w-[216px]" style={{ aspectRatio: `${FIELD_UNITS} / ${Math.round(tallestIn * 1000) + 40}` }}>
+      <svg viewBox={`0 0 ${FIELD_UNITS} ${FIELD_UNITS}`} aria-hidden="true" className="absolute left-0 top-1/2 block w-full -translate-y-1/2" data-src={TABLE_8}>
+        <defs>
+          <linearGradient id={id} x1="0.1" y1="0" x2="0.9" y2="1">
+            {face.stops.map((color, i) => (
+              <stop key={color} offset={[0, 0.45, 1][i]} stopColor={color} />
+            ))}
+          </linearGradient>
+        </defs>
+        <g className="swap-scale" style={at(conductor.diameterIn)}>
+          {strandCenters(conductor.strands).map((c, i) => (
+            <circle
+              key={i}
+              cx={(Number(c.x) * 2 * r).toFixed(1)}
+              cy={(Number(c.y) * 2 * r).toFixed(1)}
+              r={r.toFixed(1)}
+              fill={`url(#${id})`}
+              stroke={face.rim}
+              strokeWidth={0.7}
+              vectorEffect="non-scaling-stroke"
+            />
           ))}
-        </linearGradient>
-      </defs>
-      <g className="swap-scale" style={at(conductor.diameterIn)}>
-        {strandCenters(conductor.strands).map((c, i) => (
-          <circle
-            key={i}
-            cx={(Number(c.x) * 2 * r).toFixed(1)}
-            cy={(Number(c.y) * 2 * r).toFixed(1)}
-            r={r.toFixed(1)}
-            fill={`url(#${id})`}
-            stroke={face.rim}
-            strokeWidth={0.7}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-      </g>
-      {copperIn !== undefined && (
-        <g className="swap-scale" style={at(copperIn)}>
-          <circle r={500} fill="none" stroke="#111111" strokeWidth={1.5} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
         </g>
-      )}
-    </svg>
+        {copperIn !== undefined && (
+          <g className="swap-scale" style={at(copperIn)}>
+            <circle r={500} fill="none" stroke="#111111" strokeWidth={1.5} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+          </g>
+        )}
+      </svg>
+    </span>
   );
 }
 
@@ -95,7 +101,7 @@ interface Column {
 }
 
 /** One label column and the three conductors; below 768 px the label takes a line of its own above them. */
-const COLUMNS = 'grid grid-cols-3 gap-x-3 sm:gap-x-6 md:grid-cols-[11.5rem_repeat(3,minmax(0,1fr))] md:gap-x-8';
+const COLUMNS = 'grid grid-cols-3 gap-x-3 sm:gap-x-6 md:grid-cols-[13rem_repeat(3,minmax(0,1fr))] md:gap-x-8';
 
 function Row({ label, cells }: { label: ReactNode; cells: { key: string; figure: ReactNode; share: number; color: string }[] }) {
   return (
@@ -134,7 +140,8 @@ function answer(m: MetalMatch): ReactNode {
   );
 }
 
-export function MetalSwap() {
+/** lead: the page's opening paragraph, beside the slider on a wide screen and above it elsewhere. */
+export function MetalSwap({ lead }: { lead: ReactNode }) {
   const [index, setIndex] = useState(START);
   const match = metalMatch(MATCH_SIZES[index]);
   if (!match) return null;
@@ -154,47 +161,54 @@ export function MetalSwap() {
   // copper is the measure of its own shares, so its worth is 100 % and not the aluminum price's
   const worth = (c: Column) => (c.material === 'Cu' ? 100 : share(c).worth);
   const last = MATCH_SIZES.length - 1;
+  const tallestIn = Math.max(...columns.map((c) => c.conductor.diameterIn));
 
   return (
     <div>
-      <div className="max-w-[46rem]">
-        <label htmlFor="swap-size" className={FIELD_LABEL}>
-          Slide to your copper size
-        </label>
-        <input
-          id="swap-size"
-          type="range"
-          min={0}
-          max={last}
-          step={1}
-          value={index}
-          onChange={(e) => setIndex(Number(e.target.value))}
-          aria-valuetext={`${formatSize(copper.size)} copper`}
-          className="gauge-range mt-1 w-full"
-          data-src={TABLE_8}
-        />
-        <div aria-hidden="true" className="relative mx-[11px] h-5 text-[13px] text-cut-muted">
-          {MATCH_SIZES.map((size, i) => (
-            <span
-              key={size}
-              data-size={size}
-              className={clsx(
-                'absolute top-0 -translate-x-1/2 whitespace-nowrap',
-                !PHONE_TICKS.includes(size) && 'max-sm:hidden',
-                i === index && 'font-semibold text-ink',
-              )}
-              style={{ left: `${(i / last) * 100}%` }}
-            >
-              {size}
-            </span>
-          ))}
+      <div className="grid gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
+        {lead}
+        <div>
+          <label htmlFor="swap-size" className={FIELD_LABEL}>
+            Slide to your copper size
+          </label>
+          <input
+            id="swap-size"
+            type="range"
+            min={0}
+            max={last}
+            step={1}
+            value={index}
+            onChange={(e) => setIndex(Number(e.target.value))}
+            aria-valuetext={`${formatSize(copper.size)} copper`}
+            className="gauge-range mt-1 w-full"
+            data-src={TABLE_8}
+          />
+          <div aria-hidden="true" className="relative mx-[11px] h-5 text-[13px] text-cut-muted">
+            {MATCH_SIZES.map((size, i) => (
+              <span
+                key={size}
+                data-size={size}
+                className={clsx(
+                  'absolute top-0 -translate-x-1/2 whitespace-nowrap',
+                  !PHONE_TICKS.includes(size) && 'max-sm:hidden',
+                  i === index && 'font-semibold text-ink',
+                )}
+                style={{ left: `${(i / last) * 100}%` }}
+              >
+                {size}
+              </span>
+            ))}
+          </div>
+          <p role="status" className="mt-4 text-[17px] leading-[1.55] text-ink max-lg:min-h-[7.5rem] sm:max-lg:min-h-[4.5rem] lg:min-h-[5rem]" data-src={CALC}>
+            {answer(match)}
+          </p>
         </div>
       </div>
 
       <div
         role="table"
         aria-label="The copper conductor beside the aluminum that stands in for it"
-        className="mt-6 border-y-2 border-ink"
+        className="mt-6 border-y-2 border-ink lg:mt-8"
         data-src={CALC}
       >
         <div role="row" className={clsx(COLUMNS, 'pt-4')}>
@@ -207,10 +221,16 @@ export function MetalSwap() {
               <span className="mt-0.5 whitespace-nowrap font-display text-[19px] font-extrabold leading-none tracking-[-0.035em] text-ink sm:text-[24px] md:text-[32px]">
                 <Size s={c.conductor.size} />
               </span>
-              <span className="mt-2 block">
-                <CutEnd id={`swap-${c.key}`} conductor={c.conductor} material={c.material} copperIn={c.material === 'Al' ? copper.diameterIn : undefined} />
+              <span className="mt-3 block md:mt-4">
+                <CutEnd
+                  id={`swap-${c.key}`}
+                  conductor={c.conductor}
+                  material={c.material}
+                  tallestIn={tallestIn}
+                  copperIn={c.material === 'Al' ? copper.diameterIn : undefined}
+                />
               </span>
-              <span className="pb-3 text-[14px] text-cut-muted">
+              <span className="pb-3 pt-2 text-[14px] text-cut-muted">
                 <Val v={c.conductor.diameterIn} unit="in" src={TABLE_8} format={{ fixed: 3 }} /> <span className="max-md:hidden">across</span>
               </span>
             </div>
@@ -234,7 +254,7 @@ export function MetalSwap() {
           cells={cells(
             (c) => share(c).drop,
             (c) => (
-              <Val v={share(c).drop} unit="%" src={CALC} format={{ fixed: 0 }} />
+              <Val v={share(c).drop} unit="%" src={CALC} format={{ upTo: 1 }} />
             ),
           )}
         />
@@ -262,10 +282,6 @@ export function MetalSwap() {
           ))}
         />
       </div>
-
-      <p role="status" className="mt-5 max-w-[46rem] text-[17px] leading-[1.6] text-ink" data-src={CALC}>
-        {answer(match)}
-      </p>
     </div>
   );
 }

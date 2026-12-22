@@ -13,6 +13,7 @@ import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
 import { LookGuideBody } from '@/components/layout/LookGuideBody';
 import { ShortcutChart } from '@/components/look/FormulaCharts';
+import { FormulaText } from '@/components/look/FormulaText';
 import { OnThisPage } from '@/components/look/OnThisPage';
 import { PageTitle } from '@/components/look/PageTitle';
 import {
@@ -64,7 +65,7 @@ const ROUTE = '/guides/voltage-drop-formula';
 const URL = `https://wiresizes.com${ROUTE}`;
 const TITLE = 'Voltage Drop Formula: Single-Phase, Three-Phase and DC';
 const DESCRIPTION =
-  'VD = 2 × I × R × L ÷ 1,000, with √3 for three-phase. Put your own numbers in the formula, follow the steps by hand, and solve it for the wire size or the length.';
+  'VD = 2 × I × R × L ÷ 1,000, with √3 for three-phase. Put your own numbers in, follow the steps by hand, and solve it for the wire size or the length.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -98,10 +99,10 @@ const SIG = { sig: NEC_SIG };
 /** How much less resistance copper has at 20 °C than at the tables' 75 °C, percent. */
 const COOL_LESS = (1 - 1 / atTemperature(1, 'Cu', TABLE_8_TEMP_C)) * 100;
 
-const TOC: [string, string][] = [
-  ['formulas', 'The formulas'],
+const TOC: ([string, string] | [string, string, string])[] = [
+  ['letters', 'What the letters mean'],
   ['steps', 'How to calculate voltage drop'],
-  ['dc', 'A 12 V example'],
+  ['dc', 'A 12 V example', CALC],
   ['ac', 'AC circuits: resistance and reactance'],
   ['solve', 'Solving for the wire size or the length'],
   ['k', 'The circular mil formula'],
@@ -130,10 +131,26 @@ function Sum({ r }: { r: NecDrop }): ReactNode {
   );
 }
 
+/** The formula in its versions, one to a line. */
+function FormulaList({ rows }: { rows: { name: string; f: string }[] }) {
+  return (
+    <dl className="self-start border-t-2 border-ink" data-src={CALC}>
+      {rows.map((row) => (
+        <div key={row.name} className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-cut-rule py-2">
+          <dt className="text-[15px] font-semibold text-ink">{row.name}</dt>
+          <dd className="font-figures text-[14px] tracking-[-0.04em] text-ink sm:text-[16px] sm:tracking-normal">
+            <FormulaText t={row.f} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <li className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-b border-cut-rule py-4 last:border-b-0">
-      <span aria-hidden="true" className="font-display text-[30px] font-extrabold leading-none tracking-[-0.04em] text-cut-line" data-src={CALC}>
+      <span aria-hidden="true" className="font-display text-[30px] font-extrabold leading-none tracking-[-0.04em] text-ink" data-src={CALC}>
         {n}
       </span>
       <div className="space-y-1 text-[17px] leading-[1.6] text-ink">
@@ -152,13 +169,23 @@ export default function VoltageDropFormulaPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main="Voltage Drop Formula" sub="With your numbers in it" joiner=": " />
-          <p className={clsx(LOOK_LEAD, 'mt-5')} data-src={CALC}>
-            <strong>
-              The volts lost in a wire are <Num v={2} src={CALC} /> × current × resistance × length ÷ 1,000,
-            </strong>{' '}
-            with the resistance in ohms per 1,000 ft and the length one way. Three-phase circuits take √3 in place of{' '}
-            <Num v={2} src={CALC} />.
-          </p>
+          <div className="mt-6 grid gap-x-14 gap-y-5 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)]">
+            <p className={LOOK_LEAD} data-src={CALC}>
+              <strong>
+                The volts lost in a wire are <Num v={2} src={CALC} /> × current × resistance × length ÷ 1,000,
+              </strong>{' '}
+              with the resistance in ohms per 1,000 ft and the length one way. Three-phase circuits take √3 in place of{' '}
+              <Num v={2} src={CALC} />.
+            </p>
+            <FormulaList
+              rows={[
+                { name: 'DC', f: 'VD = 2 × I × R × L ÷ 1,000' },
+                { name: 'Single-phase', f: 'VD = 2 × I × Z × L ÷ 1,000' },
+                { name: 'Three-phase', f: 'VD = √3 × I × Z × L ÷ 1,000' },
+                { name: 'In percent', f: '100 × VD ÷ supply voltage' },
+              ]}
+            />
+          </div>
         </header>
 
         <section aria-label="The formula with your numbers" className="mt-7 border-t-2 border-ink pt-6">
@@ -169,33 +196,29 @@ export default function VoltageDropFormulaPage() {
         <LookGuideBody className="mt-12 border-t border-cut-rule pt-10">
           <OnThisPage items={TOC} />
 
-          <section aria-labelledby="formulas" className="space-y-4">
-            <h2 id="formulas" className={H2}>
-              The formulas
+          <section aria-labelledby="letters" className="space-y-4">
+            <h2 id="letters" className={H2}>
+              What the letters mean
             </h2>
-            <dl className="max-w-[40rem] border-t-2 border-ink" data-src={CALC}>
+            <dl className="max-w-[42rem] border-y-2 border-ink" data-src={CALC}>
               {[
-                { name: 'DC', f: 'VD = 2 × I × R × L ÷ 1,000' },
-                { name: 'Single-phase AC', f: 'VD = 2 × I × Z × L ÷ 1,000' },
-                { name: 'Three-phase AC', f: 'VD = √3 × I × Z × L ÷ 1,000' },
-                { name: 'Impedance on AC', f: 'Z = R × PF + X × sin(arccos PF)' },
-                { name: 'As a percent', f: 'VD % = 100 × VD ÷ supply voltage' },
+                { name: 'VD', f: <>The drop, in volts.</> },
+                { name: 'I', f: <>The current the load draws, in amperes.</> },
+                { name: 'R', f: <>The resistance of one wire on DC, in ohms per 1,000 ft (NEC Chapter 9 Table 8).</> },
+                { name: 'Z', f: <>Its impedance on AC, in ohms per 1,000 ft: R × PF + X × sin(arccos PF), with X the reactance and PF the load&apos;s power factor (Table 9).</> },
+                { name: 'L', f: <>The length one way, in feet.</> },
+                { name: '2 or √3', f: <>Two wires, out and back, or the three wires of a three-phase circuit.</> },
               ].map((row) => (
-                <div key={row.name} className="grid gap-x-6 gap-y-0.5 border-b border-cut-rule py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)]">
-                  <dt className="text-[15px] font-semibold text-ink">{row.name}</dt>
-                  <dd className="font-figures text-[15px] text-ink sm:text-[16px]">{row.f}</dd>
+                <div key={row.name} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 border-b border-cut-rule py-2.5 last:border-b-0">
+                  <dt className="font-display text-[18px] font-extrabold leading-snug text-ink">{row.name}</dt>
+                  <dd className="text-[16.5px] leading-[1.5] text-ink">{row.f}</dd>
                 </div>
               ))}
             </dl>
             <SourceLine domains={[TABLES]} />
-            <p className={P} data-src={CALC}>
-              VD is the drop in volts, I the current in amperes, L the one-way length in feet. R is the wire&apos;s DC resistance and Z its impedance
-              on AC, both in ohms per 1,000 ft of one conductor; X is the reactance and PF the load&apos;s power factor. The{' '}
-              <Num v={2} src={CALC} /> stands for the two wires of the circuit, out and back.
-            </p>
             <p className={P} data-src={PHYSICS}>
-              Behind all of them is Ohm&apos;s law, V = I × R. A wire is a resistance too, so the current through it uses up volts on the way, and
-              what is left reaches the load.
+              Behind it is Ohm&apos;s law, V = I × R. A wire is a resistance too, so the current through it uses up volts on the way, and what is
+              left reaches the load.
             </p>
           </section>
 
@@ -543,15 +566,15 @@ export default function VoltageDropFormulaPage() {
                 answer.
               </li>
               <li>
-                <strong>Using the breaker size as the current.</strong> The drop follows what the load draws. The breaker&apos;s rating gives the worst the
-                circuit could ever do.
+                <strong>Using the breaker size as the current.</strong> The drop follows what the load draws. The breaker&apos;s rating gives the largest
+                drop a steady load can cause.
               </li>
               <li data-src={RCALC}>
                 <strong>Taking resistance at room temperature.</strong> Copper at <Val v={REFERENCE_TEMP_C} unit="°C" src={RES} /> has{' '}
                 <Val v={COOL_LESS} unit="%" src={RCALC} format={{ fixed: 0 }} /> less resistance than at{' '}
                 <Val v={TABLE_8_TEMP_C} unit="°C" src={TABLES} />, the temperature of the NEC&apos;s tables, so the drop comes out low by the same share.
               </li>
-              <li>
+              <li data-src={TABLES}>
                 <strong>Mixing up the units.</strong> Table values are ohms per 1,000 ft. With ohms per foot leave out the ÷ 1,000; with ohms per kilometer
                 use the length in meters.
               </li>

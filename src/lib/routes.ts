@@ -322,7 +322,7 @@ export const ROUTES: readonly SiteRoute[] = [
     path: '/guides/three-phase-voltage-drop',
     group: 'basics',
     name: 'Three-Phase Voltage Drop',
-    line: 'The √3 formula and where √3 comes from, a motor feeder and a second load worked through, and how far motor wire runs before the voltage drop decides its size.',
+    line: 'The formula and where its square root comes from, a motor feeder and a second load worked through, and how far motor wire runs before the voltage drop decides its size.',
   },
   {
     path: '/guides/electrical-power-calculations',

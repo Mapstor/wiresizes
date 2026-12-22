@@ -121,7 +121,7 @@ export function FormulaBoard() {
       key: 'z',
       symbol: dc ? 'R' : 'Z',
       value: <Val v={run.z} unit="Ω" src={CALC} format={SIG} />,
-      meaning: <>one wire, per 1,000 ft</>,
+      meaning: 'per 1,000 ft of wire',
       color: material === 'Cu' ? RUN_COPPER : RUN_ALUMINUM,
     },
     { key: 'l', symbol: 'L', value: <Val v={feet} unit="ft" src="input" />, meaning: 'the run, one way' },
@@ -145,7 +145,7 @@ export function FormulaBoard() {
 
   return (
     <div>
-      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex flex-wrap gap-x-4 gap-y-5 xl:justify-between">
         <Segmented
           name="board-circuit"
           legend="Circuit"
@@ -157,7 +157,7 @@ export function FormulaBoard() {
           ]}
           onChange={setCircuit}
         />
-        <div className="grid grid-cols-3 gap-3 sm:col-span-1 lg:col-span-2 lg:max-w-[24rem]">
+        <div className="grid grid-cols-[6rem_5.25rem_5.25rem] gap-x-3">
           <Field id="board-volts" label="Volts">
             <SelectInput id="board-volts" value={String(volts)} onChange={(v) => setVolts(Number(v))}>
               {NEC_QUICK_VOLTS[circuit].map((v) => (
@@ -184,26 +184,28 @@ export function FormulaBoard() {
           ]}
           onChange={setMaterial}
         />
-        <Field id="board-size" label="Wire size">
-          <SelectInput id="board-size" value={size} onChange={setSize}>
-            {sizes.map((s) => (
-              <option key={s} value={s} data-size={s}>
-                {formatSize(s)}
-              </option>
-            ))}
-          </SelectInput>
-        </Field>
+        <div className="w-[9rem]">
+          <Field id="board-size" label="Wire size">
+            <SelectInput id="board-size" value={size} onChange={setSize}>
+              {sizes.map((s) => (
+                <option key={s} value={s} data-size={s}>
+                  {formatSize(s)}
+                </option>
+              ))}
+            </SelectInput>
+          </Field>
+        </div>
         {!dc && (
-          <div className="lg:col-span-2 lg:max-w-[24rem]">
+          <div className="w-[10.5rem]">
             <Field id="board-pf" label="Power factor">
               <SelectInput id="board-pf" value={pf} onChange={(v) => setPf(v as PfChoice)} words>
                 <option value="1" data-src={CALC}>
-                  1, a heater or another resistive load
+                  1, a heater
                 </option>
                 <option value="0.85" data-src={CALC}>
-                  0.85, a typical motor example
+                  0.85, a motor
                 </option>
-                <option value="worst">Not sure, the largest drop it can cause</option>
+                <option value="worst">Not known</option>
               </SelectInput>
             </Field>
           </div>
@@ -222,10 +224,10 @@ export function FormulaBoard() {
                 {t.symbol}
               </span>
               <span className="mt-4 h-7 whitespace-nowrap font-figures text-[17px] font-semibold leading-7 tracking-[-0.04em] text-ink lg:text-[20px]">{t.value}</span>
-              <span className="mt-1 max-w-[7.5rem] text-[14px] leading-snug text-cut-muted">{t.meaning}</span>
+              <span className="mt-1 max-w-[8.5rem] text-[14px] leading-snug text-cut-muted">{t.meaning}</span>
             </div>
             {i < operators.length && (
-              <span className="viz-term pt-[0.12em] font-display text-[clamp(26px,3.4vw,44px)] font-medium leading-none text-cut-line" style={{ animationDelay: `${i * 80 + 40}ms` }}>
+              <span className="viz-term pt-[0.12em] font-display text-[clamp(26px,3.4vw,44px)] font-medium leading-none text-[#8a8178]" style={{ animationDelay: `${i * 80 + 40}ms` }}>
                 {i === 0 ? equals : operators[i]}
               </span>
             )}
@@ -251,7 +253,7 @@ export function FormulaBoard() {
         </div>
       </div>
 
-      <div className="mt-6 max-w-[46rem] space-y-3 text-[16.5px] leading-[1.6] text-ink">
+      <div className="mt-6 grid gap-x-14 gap-y-3 text-[16.5px] leading-[1.6] text-ink lg:mt-8 lg:grid-cols-2">
         <p role="status" data-src={CALC}>
           {run.overSupply ? (
             <>The drop would be larger than the supply, so this wire cannot deliver that current. Choose a larger size or a shorter run.</>

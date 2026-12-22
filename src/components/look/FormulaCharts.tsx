@@ -24,10 +24,10 @@ const SIG = { sig: NEC_SIG };
 
 function ShortcutPlot({ narrow }: { narrow: boolean }) {
   const W = narrow ? 300 : 720;
-  const H = narrow ? 300 : 340;
+  const H = narrow ? 316 : 356;
   const left = narrow ? 34 : 46;
   const right = narrow ? 12 : 116;
-  const top = 18;
+  const top = 34;
   const bottom = 48;
   const pw = W - left - right;
   const ph = H - top - bottom;
@@ -63,6 +63,9 @@ function ShortcutPlot({ narrow }: { narrow: boolean }) {
           </text>
         </g>
       ))}
+      <text x={0} y={13} fontSize={13} fill={MUTED}>
+        Percent too low
+      </text>
       {ticks.map((s) => (
         <text key={s} x={x(SHORTCUT_SIZES.indexOf(s))} y={H - bottom + 19} textAnchor={s === '1000' && narrow ? 'end' : 'middle'} fontSize={13} fill={MUTED} data-size={s}>
           {s}
@@ -99,7 +102,7 @@ function ShortcutPlot({ narrow }: { narrow: boolean }) {
         </text>
         <text
           x={narrow ? x(last) : x(last) + 8}
-          y={y(shortcutLowPct(lastSize, 'pvc')) + (narrow ? 38 : 8)}
+          y={narrow ? y(shortcutLowPct(lastSize, 'pvc') / 2.2) : y(shortcutLowPct(lastSize, 'pvc')) + 8}
           textAnchor={narrow ? 'end' : 'start'}
           fontSize={13.5}
           fontWeight={700}
@@ -136,17 +139,17 @@ function head(x: number, y: number, dx: number, dy: number, size = 11): string {
 
 function PhaseDrops({ narrow }: { narrow: boolean }) {
   const W = narrow ? 300 : 720;
-  const H = narrow ? 420 : 268;
+  const H = narrow ? 346 : 196;
   const id = narrow ? 'phase-drops-narrow' : 'phase-drops-wide';
   // the circuit
   const panelX = 0;
   const motorX = narrow ? 228 : 262;
   const boxW = 72;
-  const lineY = [46, 92, 138];
+  const lineY = [30, 76, 122];
   // the two drops from one point, 120° apart, and the drop between their ends
   const r = narrow ? 118 : 128;
   const ox = narrow ? 118 : 508;
-  const oy = narrow ? 372 : 218;
+  const oy = narrow ? 312 : 158;
   const a = { x: ox + r, y: oy };
   const b = { x: ox + r * Math.cos((2 * Math.PI) / 3), y: oy - r * Math.sin((2 * Math.PI) / 3) };
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -171,8 +174,8 @@ function PhaseDrops({ narrow }: { narrow: boolean }) {
         { x: motorX, name: 'Motor' },
       ].map((box) => (
         <g key={box.name}>
-          <rect x={box.x + 1} y={24} width={boxW - 2} height={136} fill="#ffffff" stroke={INK} strokeWidth={2} />
-          <text x={box.x + boxW / 2} y={97} textAnchor="middle" fontSize={14} fontWeight={700} fill={INK}>
+          <rect x={box.x + 1} y={8} width={boxW - 2} height={136} fill="#ffffff" stroke={INK} strokeWidth={2} />
+          <text x={box.x + boxW / 2} y={81} textAnchor="middle" fontSize={14} fontWeight={700} fill={INK}>
             {box.name}
           </text>
         </g>
@@ -185,7 +188,7 @@ function PhaseDrops({ narrow }: { narrow: boolean }) {
           </text>
         </g>
       ))}
-      <text x={(panelX + boxW + motorX) / 2} y={184} textAnchor="middle" fontSize={13} fill={MUTED}>
+      <text x={(panelX + boxW + motorX) / 2} y={168} textAnchor="middle" fontSize={13} fill={MUTED}>
         lost along each line
       </text>
       {/* the two drops and the drop between their ends */}

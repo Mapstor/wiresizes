@@ -159,6 +159,7 @@ Article 695,article,2017,Fire pumps,nec-2017-vd-rules,verified,
 310.12(D),section,2023,"Dwelling services and feeders: the neutral may be smaller than the hots where it meets 220.61 and 230.42 (service) or 215.2 (feeder)",nec-310-12,verified,
 Article 338,article,2023,Service-entrance cable: Types SE and USE,nec-338-se-cable,verified,
 430.22,section,2017,"Conductors to a single motor in continuous duty: ampacity of at least 125 % of its full-load current",nec-2017-430-22,verified,"2017 edition: name the edition"
+310.106,section,2017,"Conductor construction: Table 310.106(A) minimum sizes, 310.106(B) material",nec-2017-aluminum,verified,"2017 edition: name the edition (310.3 since 2020)"
 310.106(B),section,2017,"Aluminum conductors: AA-8000 series alloy, solid 12 to 8 AWG and stranded 8 AWG to 1000 kcmil",nec-2017-aluminum,verified,"2017 edition: name the edition (310.3(B) since 2020, not read)"
 110.14,section,2017,"Terminals identified for the conductor material; no dissimilar metals in contact unless the device is identified for it",nec-2017-aluminum,verified,"2017 edition: name the edition; 110.14(C) has rows of its own"
 404.14(C),section,2017,"Switches rated 20 A or less connected directly to aluminum: marked CO/ALR",nec-2017-aluminum,verified,"2017 edition: name the edition"

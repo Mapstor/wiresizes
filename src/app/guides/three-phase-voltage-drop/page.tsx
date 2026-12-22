@@ -12,12 +12,12 @@ import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
 import { LookGuideBody } from '@/components/layout/LookGuideBody';
 import { PhaseDropsDiagram } from '@/components/look/FormulaCharts';
+import { FormulaText } from '@/components/look/FormulaText';
 import { OnThisPage } from '@/components/look/OnThisPage';
 import { PageTitle } from '@/components/look/PageTitle';
 import {
   LOOK_BYLINE,
   LOOK_BYLINE_LINK,
-  LOOK_FORMULA,
   LOOK_H2 as H2,
   LOOK_H3 as H3,
   LOOK_LEAD,
@@ -59,7 +59,7 @@ const ROUTE = '/guides/three-phase-voltage-drop';
 const URL = `https://wiresizes.com${ROUTE}`;
 const TITLE = 'Three-Phase Voltage Drop: Formula and Worked Examples';
 const DESCRIPTION =
-  'Three-phase voltage drop is √3 × I × Z × L ÷ 1,000. Why √3, a 480 V motor feeder and a 208 V load worked through, and how far motor wire runs before the drop decides.';
+  'Three-phase voltage drop is √3 × I × Z × L ÷ 1,000. Why √3, two circuits worked through, and how far motor wire runs before the drop decides its size.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -94,11 +94,11 @@ const EIA = 'eia-power-glossary';
 const DOE = 'doe-motor-load-efficiency';
 const SIG = { sig: NEC_SIG };
 
-const TOC: [string, string][] = [
+const TOC: ([string, string] | [string, string, string])[] = [
   ['formula', 'The formula'],
-  ['root3', 'Why √3'],
-  ['motor', 'A 480 V motor feeder'],
-  ['load', 'A 208 V load, power factor unknown'],
+  ['root3', 'Why √3', CALC],
+  ['motor', 'A 480 V motor feeder', VOLTS],
+  ['load', 'A 208 V load, power factor unknown', VOLTS],
   ['distance', 'How far motor wire can run'],
   ['compare', 'Three-phase against single-phase'],
   ['voltage', 'Which voltage to divide by'],
@@ -137,14 +137,14 @@ export default function ThreePhaseVoltageDropPage() {
         <ArticleSchema article={articleData} />
 
         <header className="pt-10 sm:pt-12">
-          <PageTitle main="Three-Phase Voltage Drop" sub="The √3 formula, worked for motors and feeders" joiner=": " />
+          <PageTitle main="Three-Phase Voltage Drop" sub="The √3 formula, worked for motors and feeders" joiner=": " src={CALC} />
         </header>
 
         <div className="mt-7 grid gap-10 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-12">
           <div className="space-y-5">
             <p className={LOOK_LEAD} data-src={CALC}>
-              <strong>Between two lines, a three-phase circuit loses √3 × current × impedance × length ÷ 1,000 volts</strong>, with the impedance in
-              ohms per 1,000 ft of one wire and the length one way.
+              <strong>Between two lines, a three-phase circuit loses √3 × current × impedance × length ÷ 1,000.</strong> That gives volts, with the
+              impedance in ohms per 1,000 ft of one wire and the length one way.
             </p>
             <p className={P} data-src={CALC}>
               A <Num v={Number(FEEDER_HP)} src={FLC} /> hp motor on <Val v={FEEDER.input.volts} unit="V" src={VOLTS} />,{' '}
@@ -190,7 +190,9 @@ export default function ThreePhaseVoltageDropPage() {
               ].map((row) => (
                 <div key={row.name} className="grid gap-x-6 gap-y-0.5 border-b border-cut-rule py-2.5 sm:grid-cols-[13rem_minmax(0,1fr)]">
                   <dt className="text-[15px] font-semibold text-ink">{row.name}</dt>
-                  <dd className="font-figures text-[15px] text-ink sm:text-[16px]">{row.f}</dd>
+                  <dd className="font-figures text-[15px] text-ink sm:text-[16px]">
+                    <FormulaText t={row.f} />
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -210,7 +212,7 @@ export default function ThreePhaseVoltageDropPage() {
           </section>
 
           <section aria-labelledby="root3" className="space-y-4">
-            <h2 id="root3" className={H2}>
+            <h2 id="root3" className={H2} data-src={CALC}>
               Why √3
             </h2>
             <p className={P} data-src={MIT}>
@@ -222,7 +224,7 @@ export default function ThreePhaseVoltageDropPage() {
               motor feeder that turns <Val v={FEEDER_LINE_V} unit="V" src={CALC} format={SIG} /> per line into <V r={FEEDER} /> between lines.
             </p>
             <p className={P} data-src={CALC}>
-              A single-phase circuit has two wires that carry the same current out and back, so their drops simply add up and the factor is{' '}
+              A single-phase circuit has two wires that carry the same current out and back, so their drops add up and the factor is{' '}
               <Num v={2} src={CALC} />.
             </p>
           </section>
@@ -492,7 +494,9 @@ export default function ThreePhaseVoltageDropPage() {
             </h2>
             <div className="space-y-1.5">
               <h3 className={H3}>Do you double the length on three-phase?</h3>
-              <p className={P}>No. L is the distance one way. The √3 already turns the drop along one wire into the drop between two lines.</p>
+              <p className={P} data-src={CALC}>
+                No. L is the distance one way. The √3 already turns the drop along one wire into the drop between two lines.
+              </p>
             </div>
             <div className="space-y-1.5">
               <h3 className={H3}>Can I use the circular mil formula?</h3>
@@ -507,9 +511,9 @@ export default function ThreePhaseVoltageDropPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3}>What if the three phases don&apos;t carry the same current?</h3>
-              <p className={P}>
-                Then √3 no longer holds and the neutral carries current as well. For an estimate, work with the highest line current, which gives the
-                largest drop.
+              <p className={P} data-src={CALC}>
+                √3 holds for equal currents only. With unequal ones, take the highest line current and <Num v={2} src={CALC} /> in place of √3: that is the
+                most two lines can lose.
               </p>
             </div>
             <div className="space-y-1.5">

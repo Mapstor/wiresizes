@@ -85,7 +85,11 @@ function Plot({ narrow }: { narrow: boolean }) {
                 stroke={yr === PRICE_YEAR ? s.color : '#ffffff'}
                 strokeWidth={2}
               />
-              <text x={x(yr)} y={y(metalCentsPerLb(s.material, yr)) - 12} textAnchor="middle" fontSize={13} fontWeight={yr === PRICE_YEAR ? 700 : 500} fill={INK} style={HALO}>
+              <text
+                x={x(yr) - (yr === PRICE_YEARS[0] ? 4 : 0)}
+                y={y(metalCentsPerLb(s.material, yr)) - 12}
+                textAnchor={yr === PRICE_YEARS[0] ? 'start' : 'middle'}
+                fontSize={13} fontWeight={yr === PRICE_YEAR ? 700 : 500} fill={INK} style={HALO}>
                 <Num v={metalCentsPerLb(s.material, yr)} src={s.domain} format={{ fixed: 0 }} svg />
               </text>
             </g>

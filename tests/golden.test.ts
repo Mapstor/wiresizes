@@ -36,6 +36,7 @@ import * as boxFillEngine from '../src/lib/calculations/box-fill';
 import * as rvHookup from '../src/lib/calculations/rv-hookup';
 import * as wellPumpEngine from '../src/lib/calculations/well-pump';
 import * as necVoltageDrop from '../src/lib/calculations/nec-voltage-drop';
+import * as metalMatch from '../src/lib/calculations/metal-match';
 import * as hotTubEngine from '../src/lib/calculations/hot-tub';
 import * as acCircuitEngine from '../src/lib/calculations/ac-circuit';
 import * as welderEngine from '../src/lib/calculations/welder';
@@ -676,6 +677,7 @@ describe('engines', () => {
     'service-lookup': serviceLookup,
     'voltage-drop': voltageDrop,
     'nec-voltage-drop': necVoltageDrop,
+    'metal-match': metalMatch,
   };
   // helpers, and the old import path of the guides (until WSZ-005)
   const NOT_ENGINES = ['fields', 'format', 'inputs', 'sizes'];
