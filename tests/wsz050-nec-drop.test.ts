@@ -14,6 +14,7 @@ import {
   necMaxLength,
   necMinSize,
   necNeighbours,
+  shownRun,
 } from '../src/lib/calculations/nec-voltage-drop';
 import type { NecCircuit, NecPf } from '../src/lib/calculations/nec-voltage-drop';
 import { TABLE_8_ROWS, TABLE_8_SOLID } from '../src/lib/verified/nec-ch9-table8';
@@ -170,4 +171,14 @@ test('at its 60 °C ampacity copper gains no distance above 3/0 AWG', () => {
     ) as number;
   assert.ok(run('2/0') < 0.95 * run('3/0'), `${run('2/0')} and ${run('3/0')} ft`);
   for (const size of ['4/0', '250', '300', '350', '400', '500']) assert.ok(run(size) <= 1.03 * run('3/0'), `${size}: ${run(size)} ft`);
+});
+
+// the answer's text and its drawing give one distance, rounded down in the reader's unit
+test('a longest run is written in whole feet or in meters to a tenth', () => {
+  const lamp = { circuit: 'dc', size: '14', material: 'Cu', solid: true, volts: 12, amps: 5 } as const; // 11.73 ft, 3.57 m
+  assert.equal(shownRun(lamp, 3, 'ft'), 11);
+  assert.equal(shownRun(lamp, 3, 'm'), 3.5);
+  const branch = { circuit: 'single', size: '12', material: 'Cu', raceway: 'pvc', pf: 'worst', volts: 120, amps: 20 } as const;
+  assert.equal(shownRun(branch, 3, 'ft'), 45);
+  assert.equal(shownRun(branch, 3, 'm'), 13.7); // 44.98 ft; 13.8 m would show 3.02 %
 });

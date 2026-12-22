@@ -177,6 +177,17 @@ export function necLongestRun(input: Omit<NecDropInput, 'lengthFt'>, targetPct: 
   return ft;
 }
 
+/** The longest run within a mark in the reader's unit: whole feet, or meters to a tenth, rounded down like the feet. */
+export function shownRun(input: Omit<NecDropInput, 'lengthFt'>, targetPct: number, unit: 'ft' | 'm'): number | null {
+  if (unit === 'ft') return necLongestRun(input, targetPct);
+  const max = necMaxLength(input, targetPct);
+  if (max === null) return null;
+  const feet = (tenths: number) => tenths / 10 / 0.3048;
+  let tenths = Math.floor(max * 0.3048 * 10);
+  while (asShown(necDrop({ ...input, lengthFt: feet(tenths + 1) })?.vdPct ?? Infinity) <= targetPct) tenths += 1;
+  return tenths / 10;
+}
+
 /** Significant figures of the table a resistance came from: Table 8 prints three, Table 9 two. */
 export function tableSig(rTable: 8 | 9): number {
   return rTable === 8 ? NEC_SIG : 2;

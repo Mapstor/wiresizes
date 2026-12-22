@@ -6,7 +6,7 @@
 import { clsx } from 'clsx';
 import { Val } from '@/components/content/Val';
 import { RUN_ALUMINUM, RUN_COPPER } from '@/components/look/RunBars';
-import { ENGINE_ID, NEC_SIG } from '@/lib/calculations/nec-voltage-drop';
+import { ENGINE_ID, NEC_SIG, shownRun } from '@/lib/calculations/nec-voltage-drop';
 import type { NecDrop } from '@/lib/calculations/nec-voltage-drop';
 import { decimalsAtSig, formatValue } from '@/lib/calculations/format';
 
@@ -95,6 +95,8 @@ function Plot({ run, length, lengthUnit, target, narrow }: ProfileProps & { narr
         {crossing.map((p) => {
           const share = p / run.vdPct;
           const late = share > 0.5;
+          // the distance the text under the answer gives: the longest run within the mark
+          const reach = shownRun(run.input, p, lengthUnit) as number;
           return (
             <g key={p}>
               <circle cx={x(share)} cy={y(p)} r={4.5} fill="#ffffff" stroke={INK} strokeWidth={2} />
@@ -106,8 +108,13 @@ function Plot({ run, length, lengthUnit, target, narrow }: ProfileProps & { narr
                 fill={INK}
                 style={HALO}
               >
-                <Val v={p} unit="%" src={target === undefined ? CALC : 'input'} svg /> at{' '}
-                <Val v={length * share} unit={lengthUnit} src={CALC} format={{ upTo: length < 20 ? 1 : 0 }} svg />
+                <Val v={p} unit="%" src={target === undefined ? CALC : 'input'} svg />
+                {reach > 0 && (
+                  <>
+                    {' '}
+                    at <Val v={reach} unit={lengthUnit} src={CALC} svg />
+                  </>
+                )}
               </text>
             </g>
           );

@@ -56,9 +56,9 @@ import {
   necDrop,
   necDropSizes,
   necFactor,
-  necLongestRun,
   necMinSize,
   necNeighbours,
+  shownRun,
   tableSig,
   terminalColumn,
 } from '@/lib/calculations/nec-voltage-drop';
@@ -212,8 +212,8 @@ interface Shared {
 interface CheckComputed extends Shared {
   mode: 'check';
   run: NecDrop;
-  /** One-way feet at which this size reaches the notes' 3 % and 5 %. */
-  reach: { pct: number; ft: number }[];
+  /** The one-way length at which this size reaches the notes' 3 % and 5 %, in the reader's unit. */
+  reach: { pct: number; length: number }[];
   /** The smallest size within 3 % that carries the load. */
   better: NecSizeSearch | null;
 }
@@ -246,7 +246,7 @@ function compute(inputs: Inputs): Computed | null {
   if (inputs.mode === 'check') {
     const run = necDrop({ ...base, size: inputs.size, solid: base.solid && listedSolid(inputs.size) });
     if (!run) return null;
-    const reach = [NOTE_FEEDER_PCT, NOTE_TOTAL_PCT].map((pct) => ({ pct, ft: necLongestRun(run.input, pct) as number }));
+    const reach = [NOTE_FEEDER_PCT, NOTE_TOTAL_PCT].map((pct) => ({ pct, length: shownRun(run.input, pct, inputs.lengthUnit) as number }));
     return {
       mode: 'check',
       inputs,
@@ -311,13 +311,10 @@ function LengthText({ inputs }: { inputs: Inputs }) {
   return <Val v={fieldNumber(inputs.length)} unit={inputs.lengthUnit} src="input" />;
 }
 
-/** The longest run in whole feet, in the reader's unit (meters rounded down to a tenth). */
-function Reach({ ft, inputs }: { ft: number; inputs: Inputs }) {
-  if (inputs.lengthUnit === 'ft') {
-    // under a foot at this current: said in words rather than as 0 ft
-    return ft >= 1 ? <Val v={ft} unit="ft" src={CALC} /> : <>less than a foot</>;
-  }
-  return <Val v={Math.floor(ft * M_PER_FT * 10) / 10} unit="m" src={CALC} />;
+/** The longest run in the reader's unit; one too short for a figure is said in words rather than as 0. */
+function Reach({ length, inputs }: { length: number; inputs: Inputs }) {
+  if (length > 0) return <Val v={length} unit={inputs.lengthUnit} src={CALC} />;
+  return <>{inputs.lengthUnit === 'ft' ? 'less than a foot' : 'less than a tenth of a meter'}</>;
 }
 
 /** The temperature as entered, and in °C when the reader entered °F. */
@@ -1218,7 +1215,7 @@ function CheckResult({
                     : [
                         {
                           key: 'reach',
-                          value: <Reach ft={reach[0].ft} inputs={inputs} />,
+                          value: <Reach length={reach[0].length} inputs={inputs} />,
                           label: (
                             <>
                               longest run for <Val v={NOTE_FEEDER_PCT} unit="%" src={NOTE} />
@@ -1234,8 +1231,8 @@ function CheckResult({
                   <Val v={run.vdVolts} unit="V" src={CALC} format={SIG} />
                 </strong>{' '}
                 of the <Val v={run.input.volts} unit="V" src="input" /> supply. This size reaches <Val v={reach[0].pct} unit="%" src={NOTE} /> at{' '}
-                <Reach ft={reach[0].ft} inputs={inputs} /> and <Val v={reach[1].pct} unit="%" src={NOTE} /> at{' '}
-                <Reach ft={reach[1].ft} inputs={inputs} /> one way.{' '}
+                <Reach length={reach[0].length} inputs={inputs} /> and <Val v={reach[1].pct} unit="%" src={NOTE} /> at{' '}
+                <Reach length={reach[1].length} inputs={inputs} /> one way.{' '}
                 <Verdict within={within} carries={ampacity.ok} best={best?.input.size ?? null} same={same} />
               </p>
               <figure className="mt-6">
