@@ -1,0 +1,70 @@
+{
+ "id": "nec-ch9-table8",
+ "title": "NEC Chapter 9 Table 8, Conductor Properties: direct-current resistance at 75 °C (167 °F), Ω per 1000 ft, with area, stranding and overall diameter",
+ "edition": "2017 (read), 2014 (cross-checked)",
+ "status": "verified",
+ "retrieved": "2026-10-19",
+ "source": {
+  "publisher": "NFPA",
+  "document": "NFPA 70, National Electrical Code, 2017 edition, Chapter 9 Table 8 (printed p. 70-689), as posted by Public.Resource.Org for the Internet Archive's government-law collection",
+  "url": "https://archive.org/details/gov.law.nfpa.nec.2017",
+  "attribution": "Source: NFPA 70 (NEC) 2017, Chapter 9 Tables 8 and 9 — retrieved Oct 2026",
+  "evidence": "research/sources/round9/WSZ-049-nec-ch9-t8-t9.md"
+ },
+ "units": {
+  "cu": "uncoated copper, Ω per 1000 ft at 75 °C DC",
+  "al": "aluminum, Ω per 1000 ft at 75 °C DC",
+  "cmil": "circular mils",
+  "mm2": "mm²",
+  "od_in": "overall diameter, in"
+ },
+ "temperature_note": {
+  "formula": "R2 = R1 × [1 + α (T2 − 75)]",
+  "alpha_cu_75c": 0.00323,
+  "alpha_al_75c": 0.0033
+ },
+ "min_aluminum_size": {
+  "size": "12",
+  "reason": "Table 8 lists 18 to 14 AWG aluminum; Table 310.16 starts aluminum at 12 AWG, so no page offers a smaller aluminum size"
+ },
+ "stranded": [
+  {"size": "18", "cmil": 1620, "mm2": 0.823, "strands": 7, "od_in": 0.046, "cu": 7.95, "al": 13.1},
+  {"size": "16", "cmil": 2580, "mm2": 1.31, "strands": 7, "od_in": 0.058, "cu": 4.99, "al": 8.21},
+  {"size": "14", "cmil": 4110, "mm2": 2.08, "strands": 7, "od_in": 0.073, "cu": 3.14, "al": 5.17},
+  {"size": "12", "cmil": 6530, "mm2": 3.31, "strands": 7, "od_in": 0.092, "cu": 1.98, "al": 3.25},
+  {"size": "10", "cmil": 10380, "mm2": 5.261, "strands": 7, "od_in": 0.116, "cu": 1.24, "al": 2.04},
+  {"size": "8", "cmil": 16510, "mm2": 8.367, "strands": 7, "od_in": 0.146, "cu": 0.778, "al": 1.28},
+  {"size": "6", "cmil": 26240, "mm2": 13.3, "strands": 7, "od_in": 0.184, "cu": 0.491, "al": 0.808},
+  {"size": "4", "cmil": 41740, "mm2": 21.15, "strands": 7, "od_in": 0.232, "cu": 0.308, "al": 0.508},
+  {"size": "3", "cmil": 52620, "mm2": 26.67, "strands": 7, "od_in": 0.26, "cu": 0.245, "al": 0.403},
+  {"size": "2", "cmil": 66360, "mm2": 33.62, "strands": 7, "od_in": 0.292, "cu": 0.194, "al": 0.319},
+  {"size": "1", "cmil": 83690, "mm2": 42.41, "strands": 19, "od_in": 0.332, "cu": 0.154, "al": 0.253},
+  {"size": "1/0", "cmil": 105600, "mm2": 53.49, "strands": 19, "od_in": 0.372, "cu": 0.122, "al": 0.201},
+  {"size": "2/0", "cmil": 133100, "mm2": 67.43, "strands": 19, "od_in": 0.418, "cu": 0.0967, "al": 0.159},
+  {"size": "3/0", "cmil": 167800, "mm2": 85.01, "strands": 19, "od_in": 0.47, "cu": 0.0766, "al": 0.126},
+  {"size": "4/0", "cmil": 211600, "mm2": 107.2, "strands": 19, "od_in": 0.528, "cu": 0.0608, "al": 0.1},
+  {"size": "250", "cmil": 250000, "mm2": 127, "strands": 37, "od_in": 0.575, "cu": 0.0515, "al": 0.0847},
+  {"size": "300", "cmil": 300000, "mm2": 152, "strands": 37, "od_in": 0.63, "cu": 0.0429, "al": 0.0707},
+  {"size": "350", "cmil": 350000, "mm2": 177, "strands": 37, "od_in": 0.681, "cu": 0.0367, "al": 0.0605},
+  {"size": "400", "cmil": 400000, "mm2": 203, "strands": 37, "od_in": 0.728, "cu": 0.0321, "al": 0.0529},
+  {"size": "500", "cmil": 500000, "mm2": 253, "strands": 37, "od_in": 0.813, "cu": 0.0258, "al": 0.0424},
+  {"size": "600", "cmil": 600000, "mm2": 304, "strands": 61, "od_in": 0.893, "cu": 0.0214, "al": 0.0353},
+  {"size": "700", "cmil": 700000, "mm2": 355, "strands": 61, "od_in": 0.964, "cu": 0.0184, "al": 0.0303},
+  {"size": "750", "cmil": 750000, "mm2": 380, "strands": 61, "od_in": 0.998, "cu": 0.0171, "al": 0.0282},
+  {"size": "800", "cmil": 800000, "mm2": 405, "strands": 61, "od_in": 1.03, "cu": 0.0161, "al": 0.0265},
+  {"size": "900", "cmil": 900000, "mm2": 456, "strands": 61, "od_in": 1.094, "cu": 0.0143, "al": 0.0235},
+  {"size": "1000", "cmil": 1000000, "mm2": 507, "strands": 61, "od_in": 1.152, "cu": 0.0129, "al": 0.0212},
+  {"size": "1250", "cmil": 1250000, "mm2": 633, "strands": 91, "od_in": 1.289, "cu": 0.0103, "al": 0.0169},
+  {"size": "1500", "cmil": 1500000, "mm2": 760, "strands": 91, "od_in": 1.412, "cu": 0.00858, "al": 0.0141},
+  {"size": "1750", "cmil": 1750000, "mm2": 887, "strands": 127, "od_in": 1.526, "cu": 0.00735, "al": 0.0121},
+  {"size": "2000", "cmil": 2000000, "mm2": 1013, "strands": 127, "od_in": 1.632, "cu": 0.00643, "al": 0.0106}
+ ],
+ "solid": [
+  {"size": "18", "od_in": 0.04, "cu": 7.77, "al": 12.8},
+  {"size": "16", "od_in": 0.051, "cu": 4.89, "al": 8.05},
+  {"size": "14", "od_in": 0.064, "cu": 3.07, "al": 5.06},
+  {"size": "12", "od_in": 0.081, "cu": 1.93, "al": 3.18},
+  {"size": "10", "od_in": 0.102, "cu": 1.21, "al": 2.0},
+  {"size": "8", "od_in": 0.128, "cu": 0.764, "al": 1.26}
+ ]
+}

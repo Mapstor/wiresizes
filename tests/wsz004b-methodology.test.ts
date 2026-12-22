@@ -53,6 +53,9 @@ describe('METHODOLOGY_SECTIONS', () => {
       '/guides/wire-size-for-60-amp',
       '/guides/wire-size-for-70-80-90-amp',
       '/guides/wire-size-for-125-amp',
+      // WSZ-049: the ampacity check of the voltage drop calculator and the first row of the chart's size table
+      '/calculators/voltage-drop-calculator',
+      '/guides/voltage-drop-chart',
     ]);
   });
 
@@ -75,6 +78,9 @@ describe('METHODOLOGY_SECTIONS', () => {
       '/guides/wire-size-for-60-amp',
       '/guides/wire-size-for-70-80-90-amp',
       '/guides/wire-size-for-125-amp',
+      // WSZ-049: the voltage drop chart and the NEC voltage drop guide quote the feeder note
+      '/guides/voltage-drop-chart',
+      '/guides/nec-voltage-drop',
     ]);
   });
 

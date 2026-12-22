@@ -25,6 +25,8 @@ const LOOK_GUIDES = new Set([
   '/guides/awg-wire-size-chart',
   '/guides/nec-table-310-16',
   '/guides/nec-code-compliance',
+  '/guides/voltage-drop-chart',
+  '/guides/nec-voltage-drop',
   '/guides/single-vs-three-phase',
   '/guides/power-factor-explained',
   '/guides/electrical-power-calculations',

@@ -16,9 +16,11 @@ interface DataTableProps {
   children: ReactNode;
   className?: string;
   variant?: 'boxed' | 'ruled';
+  /** False leaves the reading aids out, for a table that shades its own cells (the voltage drop chart, WSZ-049). */
+  aid?: boolean;
 }
 
-export function DataTable({ id, caption, src, children, className, variant = 'boxed' }: DataTableProps) {
+export function DataTable({ id, caption, src, children, className, variant = 'boxed', aid = true }: DataTableProps) {
   const ruled = variant === 'ruled';
   // The caption sits above the scroller, so it wraps to the screen instead of scrolling (and clipping) with a wide table.
   // The scroller is relative, so a cell's sr-only text is placed inside it and never widens the page (DEVLOG §4).
@@ -39,7 +41,7 @@ export function DataTable({ id, caption, src, children, className, variant = 'bo
         <table
           id={id}
           data-src={src}
-          data-aid=""
+          data-aid={aid ? '' : undefined}
           aria-labelledby={`${id}-caption`}
           className={clsx(
             'w-full border-collapse text-left',

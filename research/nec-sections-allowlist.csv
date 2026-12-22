@@ -129,3 +129,19 @@ Article 440,article,2023,Air-conditioning and refrigerating equipment,nec-440-hv
 630.13,section,2023,Disconnecting means for each arc welder,nec-630-welders,verified,"2023-cycle Second Revision 7589, verified-sd2023 (WSZ-037)"
 630.8,section,2023,GFCI for 125 V 15 and 20 A receptacles for hand tools or portable lighting in welding work areas,nec-630-welders,verified,"Public inputs 2238, 243 and 577 print the 2023 text (WSZ-037)"
 Article 630,article,2023,Electric welders,nec-630-welders,verified,"Location only; 630.8, 630.12 and 630.13 as NFPA records print them (WSZ-037)"
+210.19,section,2023,"Conductors of branch circuits; its Informational Note: 3 % voltage drop at the farthest outlet, 5 % with the feeders, for reasonable efficiency",nec-210-19-note,verified,The note is advice about efficiency: never call it a limit or a requirement
+210.19(A)(1),section,2017,Informational Note No. 4: the same voltage-drop figures for branch circuits,nec-2017-vd-rules,verified,Name the 2017 edition
+215.2(A)(1),section,2017,Informational Note No. 2: the voltage-drop figures for feeders,nec-2017-vd-rules,verified,Name the 2017 edition
+215.2(A)(2),section,2023,Informational Note No. 2 as SR-8042 cites it,nec-210-19-note,verified,
+90.5(C),section,2017,Informational notes are not enforceable as requirements of the Code,nec-2017-vd-rules,verified,Name the 2017 edition where the wording is quoted
+310.15(A)(1),section,2017,Informational Note No. 1: ampacities do not take voltage drop into consideration,nec-2017-vd-rules,verified,Name the 2017 edition
+310.10(H)(1),section,2017,"Conductors in parallel: 1/0 AWG and larger, with exceptions",nec-2017-vd-rules,verified,Name the 2017 edition
+647.1,section,2017,"Scope of Article 647: 120 V line to line, 60 V to ground systems for sensitive electronic equipment",nec-2017-vd-rules,verified,Name the 2017 edition
+647.4(D),section,2017,Voltage-drop limits on Article 647 systems,nec-2017-vd-rules,verified,Name the 2017 edition; a requirement
+647.4(D)(1),section,2017,"Fixed equipment: 1.5 % branch circuit, 2.5 % combined",nec-2017-vd-rules,verified,Name the 2017 edition; a requirement
+647.4(D)(2),section,2017,"Cord-connected equipment: 1 % branch circuit, 2.0 % combined, load at 50 % of the branch-circuit rating",nec-2017-vd-rules,verified,Name the 2017 edition; a requirement
+695.7,section,2017,"Fire pumps, voltage drop",nec-2017-vd-rules,verified,Name the 2017 edition; a requirement
+695.7(A),section,2017,Fire pump starting: 15 % at the controller line terminals,nec-2017-vd-rules,verified,Name the 2017 edition; a requirement
+695.7(B),section,2017,Fire pump running: 5 % at the controller load terminals at 115 % of full-load current,nec-2017-vd-rules,verified,Name the 2017 edition; a requirement
+Article 647,article,2017,Sensitive electronic equipment,nec-2017-vd-rules,verified,
+Article 695,article,2017,Fire pumps,nec-2017-vd-rules,verified,

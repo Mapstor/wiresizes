@@ -19,7 +19,8 @@ import { ADJUSTMENT_ROWS } from '@/lib/verified/nec-310-15-C-1';
 import { VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 import { TABLE_310_16_ROWS, table31016 } from '@/lib/verified/nec-310-16';
 import { decimalsAtSig, formatValue } from '@/lib/calculations/format';
-import { RESISTANCE_TEMP_C, dropRun, lengthForDrop } from '@/lib/calculations/voltage-drop';
+import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
+import { ENGINE_ID as NEC_DROP, NEC_SIG, necDrop, necLongestRun } from '@/lib/calculations/nec-voltage-drop';
 import { lowVoltageSize, lvLengthForDrop } from '@/lib/calculations/dc-sizing';
 import { SQRT3, TP_WYE_SYSTEMS } from '@/lib/calculations/power';
 import type { TpResult } from '@/lib/calculations/power';
@@ -777,18 +778,19 @@ export function EditionTileMap() {
 }
 
 
-// ── How far each size runs before a 3 % drop (voltage drop calculator, WSZ-006b) ───────────────────────────────────
+// ── How far each size runs before a 3 % drop (voltage drop calculator, WSZ-006b; on NEC Tables 8 and 9 since WSZ-049) ──
 
-const VD = 'calc:voltage-drop';
-/** The scenario of the chart and of the distance table beside it: copper at 75 °C carrying its 60 °C ampacity. */
+const VD = `calc:${NEC_DROP}`;
+/** The scenario of the chart and of the distance table beside it: copper in PVC conduit carrying its 60 °C ampacity, any power factor. */
 export const DROP_CHART = { targetPct: VOLTAGE_DROP_NOTE.feederPct, volts: 120, tempC: 75, column: 'cu_60' as const };
 const DROP_CHART_SIZES = ['14', '12', '10', '8', '6', '4', '3', '2', '1', '1/0', '2/0', '3/0', '4/0'];
 
-/** The one-way length in whole feet, rounded down, at which `size` copper carrying its 60 °C ampacity drops the target. */
+/** The one-way length in whole feet within which `size` copper carrying its 60 °C ampacity stays at the target or below. */
 export function dropDistanceFt(size: string, volts: number, circuit: 'single' | 'three'): { amps: number; ft: number } {
   const amps = table31016(size, DROP_CHART.column) as number;
-  const ft = lengthForDrop({ size, material: 'Cu', amps, volts, circuit, tempC: DROP_CHART.tempC, sets: 1 }, DROP_CHART.targetPct) as number;
-  return { amps, ft: Math.floor(ft) };
+  const ft = necLongestRun({ size, material: 'Cu', amps, volts, circuit, raceway: 'pvc', pf: 'worst' }, DROP_CHART.targetPct);
+  if (ft === null) throw new Error(`dropDistanceFt: no Table 9 row for ${size}`);
+  return { amps, ft };
 }
 
 const DROP_ROWS = DROP_CHART_SIZES.map((size) => ({ size, ...dropDistanceFt(size, DROP_CHART.volts, 'single') }));
@@ -803,9 +805,9 @@ function DropDistancePlot({ narrow }: { narrow: boolean }) {
   const bottom = 42;
   const H = top + DROP_ROWS.length * rowH + bottom;
   const pw = W - left - right;
-  const max = 175;
+  const max = 140;
   const x = (v: number) => left + (v / max) * pw;
-  const ticks = narrow ? [0, 50, 100, 150] : [0, 25, 50, 75, 100, 125, 150, 175];
+  const ticks = narrow ? [0, 40, 80, 120] : [0, 20, 40, 60, 80, 100, 120, 140];
   const id = narrow ? 'drop-distance-narrow' : 'drop-distance-wide';
   const first = DROP_ROWS[0];
   const last = DROP_ROWS[DROP_ROWS.length - 1];
@@ -820,7 +822,7 @@ function DropDistancePlot({ narrow }: { narrow: boolean }) {
       data-src={VD}
     >
       <title id={`${id}-title`}>
-        {`One-way length at which the voltage drop reaches ${DROP_CHART.targetPct} % on a ${DROP_CHART.volts} V single-phase circuit, for copper from 14 AWG to 4/0 carrying its ampacity in the 60 °C column of NEC Table 310.16, conductor at ${DROP_CHART.tempC} °C: from ${first.ft} ft for 14 AWG to ${last.ft} ft for 4/0`}
+        {`Longest one-way run within a ${DROP_CHART.targetPct} % voltage drop on a ${DROP_CHART.volts} V single-phase circuit, for copper from 14 AWG to 4/0 in PVC conduit carrying its ampacity in the 60 °C column of NEC Table 310.16: from ${first.ft} ft for 14 AWG to ${last.ft} ft for 4/0`}
       </title>
       {ticks.map((t) => (
         <g key={t}>
@@ -864,8 +866,8 @@ function DropDistancePlot({ narrow }: { narrow: boolean }) {
 }
 
 /**
- * How far each copper size can run on a 120 V circuit before the drop reaches 3 %, carrying the current Table 310.16's
- * 60 °C column allows it, conductor at 75 °C. The page's distance table has the same values and the 240 V and
+ * How far each copper size can run on a 120 V circuit within a 3 % drop, carrying the current Table 310.16's 60 °C column
+ * allows it, in PVC conduit at any power factor. The page's distance table has the same values and the 240 V and
  * three-phase columns.
  */
 export function DropDistanceChart() {
@@ -879,8 +881,8 @@ export function DropDistanceChart() {
 
 // ── Where the drop happens: out and back (voltage drop calculator's worked example) ──────────────────────────────
 
-/** The worked example the diagram draws: golden case "3/0 AWG Cu, 200 A, 100 ft one way, 240 V, single-phase, 75 °C". */
-export const SPLIT_EXAMPLE = dropRun({ size: '3/0', material: 'Cu', amps: 200, lengthFt: 100, volts: 240, circuit: 'single', tempC: 75, sets: 1 });
+/** The worked example the diagram draws: 12 AWG copper in PVC conduit, 20 A over 75 ft on 120 V, a resistive load. */
+export const SPLIT_EXAMPLE = necDrop({ size: '12', material: 'Cu', amps: 20, lengthFt: 75, volts: 120, circuit: 'single', raceway: 'pvc', pf: 1 });
 
 function SplitPlot({ narrow }: { narrow: boolean }) {
   const run = SPLIT_EXAMPLE;
@@ -897,8 +899,9 @@ function SplitPlot({ narrow }: { narrow: boolean }) {
   const x2 = W - loadW;
   const mid = (x1 + x2) / 2;
   const half = run.vdVolts / 2;
-  const sig = { sig: run.sig };
-  const load = { fixed: decimalsAtSig(run.vdVolts, run.sig) };
+  const { volts, amps, lengthFt } = run.input;
+  const sig = { sig: NEC_SIG };
+  const load = { fixed: decimalsAtSig(run.vdVolts, NEC_SIG) };
   const id = narrow ? 'drop-split-narrow' : 'drop-split-wide';
   const arrow = (x: number, y: number, dir: 1 | -1) => `M${x - 6 * dir},${y - 5}L${x},${y}L${x - 6 * dir},${y + 5}`;
   return (
@@ -912,7 +915,7 @@ function SplitPlot({ narrow }: { narrow: boolean }) {
       data-src={VD}
     >
       <title id={`${id}-title`}>
-        {`A ${run.volts} V supply feeding a load ${run.lengthFt} ft away through two 3/0 AWG copper conductors at ${run.amps} A: each conductor drops half of the total, and the load gets the supply voltage less the total drop`}
+        {`A ${volts} V supply feeding a load ${lengthFt} ft away through two 12 AWG copper wires at ${amps} A: each wire drops half of the total, and the load gets the supply voltage less the total drop`}
       </title>
       {/* supply and load: square boxes in ink, the conductors as two ink lines with the current's direction */}
       <rect x={1} y={boxTop} width={boxW - 2} height={boxH} fill="#ffffff" stroke={INK} strokeWidth={2} />
@@ -920,7 +923,7 @@ function SplitPlot({ narrow }: { narrow: boolean }) {
         Supply
       </text>
       <text x={boxW / 2} y={boxTop + boxH / 2 + 15} textAnchor="middle" fontSize={14} fontWeight={700} fill={INK}>
-        <Val v={run.volts} unit="V" src={VD} svg />
+        <Val v={volts} unit="V" src={VD} svg />
       </text>
       <rect x={x2 + 1} y={boxTop} width={loadW - 2} height={boxH} fill="#ffffff" stroke={INK} strokeWidth={2} />
       <text x={x2 + loadW / 2} y={boxTop + boxH / 2 - 4} textAnchor="middle" fontSize={13} fill={MUTED}>
@@ -940,7 +943,7 @@ function SplitPlot({ narrow }: { narrow: boolean }) {
         Back: drops <Val v={half} unit="V" src={VD} format={sig} svg />
       </text>
       <text x={mid} y={(yOut + yBack) / 2 + 4.5} textAnchor="middle" fontSize={13} fill={MUTED}>
-        <Val v={run.lengthFt} unit="ft" src={VD} svg /> one way
+        <Val v={lengthFt} unit="ft" src={VD} svg /> one way
       </text>
       <text x={0} y={narrow ? 18 : 18} fontSize={13} fill={INK}>
         Total drop <Val v={run.vdVolts} unit="V" src={VD} format={sig} svg />, <Val v={run.vdPct} unit="%" src={VD} format={sig} svg />

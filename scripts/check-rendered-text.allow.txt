@@ -78,3 +78,7 @@ public/llms.txt | 5-15R | NEMA 5-15 receptacle configuration name, not a number 
 public/llms.txt | 5-20R | NEMA 5-20 receptacle configuration name, not a number and a unit (WSZ-042)
 public/llms.txt | 6-20R | NEMA 6-20 receptacle configuration name, not a number and a unit (WSZ-042)
 public/llms.txt | 6-30R | NEMA 6-30 receptacle configuration name, not a number and a unit (WSZ-042)
+/guides/nec-voltage-drop | 14E-2-210 | a section number of the Municipal Code of Chicago (WSZ-049)
+/guides/nec-voltage-drop | 14E-2-215 | a section number of the Municipal Code of Chicago (WSZ-049)
+/methodology | 14E-2-210 | a section number of the Municipal Code of Chicago (WSZ-049)
+/methodology | 14E-2-215 | a section number of the Municipal Code of Chicago (WSZ-049)

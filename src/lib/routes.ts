@@ -63,7 +63,7 @@ export const ROUTES: readonly SiteRoute[] = [
     path: '/calculators/voltage-drop-calculator',
     group: 'wire-sizing',
     name: 'Voltage Drop Calculator',
-    line: 'Voltage drop in volts and percent for a DC, single-phase or three-phase run, or the smallest wire size that keeps it within your target.',
+    line: 'Voltage drop in volts and percent for a DC, single-phase or three-phase run, from the NEC resistance and reactance tables, or the smallest wire size that keeps it within your target.',
     guidesNav: true,
   },
   {
@@ -221,6 +221,18 @@ export const ROUTES: readonly SiteRoute[] = [
     group: 'tables',
     name: 'NEC Table 310.16',
     line: 'Every row of the 2023 ampacity table for copper and aluminum, with the corrections for temperature and conductor count and a worked example.',
+  },
+  {
+    path: '/guides/voltage-drop-chart',
+    group: 'tables',
+    name: 'Voltage Drop Chart',
+    line: 'Voltage drop by wire size and current for any length, at household, three-phase and battery voltages, with the longest run of each size and the copper size each distance needs.',
+  },
+  {
+    path: '/guides/nec-voltage-drop',
+    group: 'tables',
+    name: 'NEC Voltage Drop',
+    line: 'What the NEC says about voltage drop in 210.19 and 215.2(A), why those notes are advice, and the limits that do bind: fire pumps, sensitive equipment, cities and energy codes.',
   },
   {
     path: '/guides/nec-code-compliance',

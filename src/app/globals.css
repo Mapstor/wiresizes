@@ -406,6 +406,16 @@
     transform-origin: 0 50%;
     animation: viz-grow-x 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
+
+  /* The voltage drop calculator's run (WSZ-049): the line draws from the supply to the load, then its labels appear. */
+  .viz-draw-once {
+    stroke-dasharray: 1;
+    animation: viz-draw 0.9s cubic-bezier(0.33, 1, 0.68, 1) both;
+  }
+
+  .viz-fade-once {
+    animation: viz-fade 0.35s linear 0.75s both;
+  }
 }
 
 /* Each motion starts as the mark comes in at the bottom of the screen and is finished in the bottom fifth to third of

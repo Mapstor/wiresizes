@@ -4,19 +4,25 @@
 // spiral leads to the chart's rows, the homepage spiral stays a drawing.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const repoRoot = join(import.meta.dirname, '..');
 const read = (rel: string) => readFileSync(join(repoRoot, rel), 'utf8');
 
 describe('reference tables opt in to the reading aids', () => {
-  it('DataTable puts data-aid on its table', () => {
+  // since WSZ-049 a table can leave the aids out; only the voltage drop chart does, which shades its own cells
+  it('DataTable puts data-aid on its table unless aid is false, and only the voltage drop chart says so', () => {
     const src = read('src/components/content/DataTable.tsx');
+    assert.match(src, /\baid = true\b/);
     const open = src.indexOf('<table\n');
     assert.ok(open > 0, 'the JSX table element');
     const table = src.slice(open, src.indexOf('className=', open));
-    assert.match(table, /data-aid=""/);
+    assert.match(table, /data-aid=\{aid \? '' : undefined\}/);
+    const off = readdirSync(join(repoRoot, 'src'), { recursive: true })
+      .map(String)
+      .filter((f) => f.endsWith('.tsx') && read(`src/${f}`).includes('aid={false}'));
+    assert.deepEqual(off, ['components/calculators/VoltageDropChart.tsx']);
   });
 
   it('the styles tint under a mouse only, mark rows everywhere and stay opaque', () => {

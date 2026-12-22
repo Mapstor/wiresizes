@@ -50,6 +50,8 @@ const footerLinks = {
     { name: 'EV Charger Wire Guide', href: '/guides/wire-size-for-ev-charger' },
     { name: 'AWG Wire Size Chart', href: '/guides/awg-wire-size-chart' },
     { name: 'NEC Table 310.16', href: '/guides/nec-table-310-16' },
+    { name: 'Voltage Drop Chart', href: '/guides/voltage-drop-chart' },
+    { name: 'NEC Voltage Drop', href: '/guides/nec-voltage-drop' },
     { name: 'View All Guides', href: '/guides', isViewAll: true },
   ],
   resources: [
