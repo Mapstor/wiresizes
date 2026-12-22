@@ -57,6 +57,8 @@ const GUIDE_EV = '/guides/wire-size-for-ev-charger';
 const GARAGE = '/calculators/garage-subpanel-calculator';
 const BOX_FILL = '/calculators/box-fill-calculator';
 const CONDUIT_FILL = '/calculators/conduit-fill-calculator';
+const CONDUIT_CHART = '/guides/conduit-fill-chart';
+const BURIAL = '/guides/conduit-burial-depth';
 const RV_HOOKUP = '/calculators/rv-hookup-calculator';
 const WELL_PUMP = '/calculators/well-pump-calculator';
 const HOT_TUB = '/calculators/hot-tub-calculator';
@@ -93,7 +95,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'ac-dc-impedance',
     domain: 'nec-ch9-t8-t9',
     title: 'Resistance, reactance and voltage drop from NEC Chapter 9',
-    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_FILL, GUIDE_100, GUIDE_125],
   },
   {
     id: 'stranded-resistance',
@@ -105,19 +107,25 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'ampacity',
     domain: 'nec-310-16',
     title: 'Ampacity',
-    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE],
+    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_CHART, CONDUIT_FILL],
   },
   {
     id: 'corrections',
     domain: 'nec-310-15-corrections',
     title: 'Ambient temperature and bundling',
-    citedOn: [WIRE_SIZE, AMPACITY, TABLE_310_16],
+    citedOn: [WIRE_SIZE, AMPACITY, TABLE_310_16, CONDUIT_CHART],
+  },
+  {
+    id: 'older-table-numbers',
+    domain: 'nec-2017-310-15-b-16',
+    title: 'Table 310.16 under its 2017 number',
+    citedOn: [TABLE_310_16],
   },
   {
     id: 'counting',
     domain: 'nec-310-15-counting',
     title: 'Which conductors count',
-    citedOn: [AMPACITY, TABLE_310_16],
+    citedOn: [AMPACITY, TABLE_310_16, CONDUIT_CHART],
   },
   {
     id: 'terminals',
@@ -129,7 +137,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'small-conductors',
     domain: 'nec-240-4-d',
     title: 'Small-conductor limits',
-    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, AWG_CHART, TABLE_310_16, HOME, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, VOLTAGE_DROP, DROP_CHART, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE],
+    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, AWG_CHART, TABLE_310_16, HOME, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, VOLTAGE_DROP, DROP_CHART, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_CHART],
   },
   {
     id: 'breaker-ratings',
@@ -213,7 +221,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'grounding',
     domain: 'nec-250-grounding',
     title: 'Ground wires and grounding electrode conductors',
-    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, RANGE, DRYER, GROUND_WIRE, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125],
+    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, RANGE, DRYER, GROUND_WIRE, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, CONDUIT_FILL],
   },
   {
     id: 'service-conductors',
@@ -237,7 +245,25 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'burial-depth',
     domain: 'nec-300-5-burial',
     title: 'Underground cover',
-    citedOn: [GARAGE],
+    citedOn: [GARAGE, BURIAL],
+  },
+  {
+    id: 'beside-a-pool',
+    domain: 'nec-680-11-underground',
+    title: 'Buried wiring beside a pool',
+    citedOn: [BURIAL],
+  },
+  {
+    id: 'leaving-the-ground',
+    domain: 'mn-underground-checklist',
+    title: 'Wires that leave the ground: Minnesota’s checklist',
+    citedOn: [BURIAL],
+  },
+  {
+    id: 'before-you-dig',
+    domain: 'phmsa-811',
+    title: 'Calling 811 before you dig',
+    citedOn: [BURIAL],
   },
   {
     id: 'box-fill',
@@ -249,7 +275,31 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'conduit-fill',
     domain: 'nec-ch9-fill',
     title: 'Conduit fill',
-    citedOn: [CONDUIT_FILL, SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GUIDE_50],
+    citedOn: [CONDUIT_FILL, CONDUIT_CHART, SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GUIDE_50],
+  },
+  {
+    id: 'conduit-areas',
+    domain: 'nec-ch9-table4',
+    title: 'The area inside a conduit',
+    citedOn: [CONDUIT_FILL, CONDUIT_CHART, GUIDE_100, GUIDE_125],
+  },
+  {
+    id: 'steel-conduit',
+    domain: 'mfr-steel-conduit',
+    title: 'Steel conduit in inches (Wheatland Tube)',
+    citedOn: [CONDUIT_CHART, BURIAL],
+  },
+  {
+    id: 'pvc-conduit',
+    domain: 'mfr-pvc-conduit',
+    title: 'PVC conduit in inches (JM Eagle)',
+    citedOn: [CONDUIT_CHART, BURIAL],
+  },
+  {
+    id: 'nm-cable',
+    domain: 'mfr-southwire-nm',
+    title: 'NM-B cable in inches (Southwire)',
+    citedOn: [CONDUIT_FILL],
   },
   {
     id: 'pge-service-conduit',
@@ -496,7 +546,8 @@ export const METHODOLOGY_EXTRA_SECTIONS = {
   hpMethod: { id: 'hp-method', title: 'How the horsepower to amps calculator reads the tables' },
   garageMethod: { id: 'garage-method', title: 'How the garage subpanel calculator sizes a feeder' },
   boxFillMethod: { id: 'box-fill-method', title: 'How the box fill calculator adds the fill' },
-  conduitFillMethod: { id: 'conduit-fill-method', title: 'How the conduit fill calculator reads Annex C' },
+  conduitFillMethod: { id: 'conduit-fill-method', title: 'How the conduit fill calculator picks a conduit' },
+  fillAreasMethod: { id: 'fill-areas-method', title: 'How the wire areas come out of Annex C' },
   rvMethod: { id: 'rv-method', title: 'How the RV hookup calculator sizes an outlet and a park' },
   wellPumpMethod: { id: 'well-pump-method', title: 'How the well pump calculator reads Franklin’s tables' },
   hotTubMethod: { id: 'hot-tub-method', title: 'How the hot tub calculator sizes a hot tub circuit' },

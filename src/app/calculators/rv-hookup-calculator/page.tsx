@@ -316,6 +316,13 @@ export default function RvHookupCalculatorPage() {
               the wire up a size and the ground wire with it (250.122(B)).
             </p>
             <DropTable />
+            <p className={P}>
+              For a buried run to a pedestal, the{' '}
+              <Link href="/guides/conduit-burial-depth" className={LINK}>
+                conduit burial depth guide
+              </Link>{' '}
+              gives the cover under a lawn and under a driveway.
+            </p>
           </section>
 
           <section aria-labelledby="receptacles" className="space-y-5">

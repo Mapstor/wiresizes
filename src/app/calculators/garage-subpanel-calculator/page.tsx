@@ -418,7 +418,11 @@ export default function GarageSubpanelCalculatorPage() {
             <CoverTable />
             <p className={P} data-src={BURY}>
               Under a one- or two-family dwelling&apos;s driveway, all three methods need <In {...DRIVEWAY} />. The table&apos;s other
-              columns, for residential branch circuits and low-voltage landscape circuits, do not apply to a feeder.
+              columns, for residential branch circuits and low-voltage landscape circuits, do not apply to a feeder. The{' '}
+              <Link href="/guides/conduit-burial-depth" className={LINK}>
+                conduit burial depth guide
+              </Link>{' '}
+              draws all the places and gives the trench for each conduit size.
             </p>
           </section>
 

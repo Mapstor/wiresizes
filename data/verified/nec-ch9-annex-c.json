@@ -263,7 +263,7 @@
   "Table C.7 (LFNC-C): the record labels the THHN rows 'THHW, THWN, THWN-2'; they are in the THHN position of every other table and are kept as THHN, THWN, THWN-2.",
   "Fixture wires (the FIXTURE WIRES part of each table) are not carried.",
   "The tables are informative: they apply Table 1 (40 percent for over two conductors), Table 4 and Table 5 (Table 5A for the (A) tables) with Note 7's 0.8 rounding.",
-  "Table 4 (other than IMC) and Table 5 are not verified here (nec-ch9-table4.json holds IMC only): conductors of different sizes are not calculated."
+  "Table 5 is not verified here. Conductors of different sizes are added up from areas these counts give (WSZ-056, src/lib/calculations/fill-areas.ts), against Table 4's 40 percent areas in nec-ch9-table4.json."
  ],
  "counts": {
  "C.1": {

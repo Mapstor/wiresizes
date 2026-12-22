@@ -1,15 +1,19 @@
 // The conduit for a service's own wires (WSZ-049): the smallest trade size whose NEC 2023 Annex C count reaches three
 // conductors of one size, the two hots and a neutral counted as large as they are (conduit fill engine). Copper as
-// THHN/THWN-2, aluminum as XHHW-2 with compact stranding (Tables C.x(A)) unless the caller asks for concentric. Annex C
-// has no mixed sizes, so a feeder's smaller ground wire is not added in; the pages say so. Throws, and fails the build,
-// where Annex C has no size that holds them.
+// THHN/THWN-2, aluminum as XHHW-2 with compact stranding (Tables C.x(A)) unless the caller asks for concentric. A subpanel
+// feeder's smaller ground wire is added up by the pull engine (WSZ-056). Throws, and fails the build, where no trade size
+// holds the wires.
 import { CONDUIT_FILL_CALC, conduitFill, isConduitFillError } from './calculations/conduit-fill';
+import { shownPercent } from './calculations/fill-areas';
+import { PULL_CALC, isPullError, pullSize } from './calculations/pull-size';
 import { SERVICE_RATINGS, serviceLookup } from './calculations/service-lookup';
 import type { ServiceLookupResult } from './calculations/service-lookup';
 import { CONDUIT_FILL_DOMAIN } from './verified/nec-annex-c';
 import type { TradeSize } from './verified/nec-annex-c';
 
-export { CONDUIT_FILL_CALC, CONDUIT_FILL_DOMAIN };
+export { CONDUIT_FILL_CALC, CONDUIT_FILL_DOMAIN, PULL_CALC };
+/** What a pull of two sizes rests on beside Annex C: the conduits' inside areas and the bare diameters under the insulation. */
+export const PULL_DOMAINS = ['nec-ch9-table4', 'nec-ch9-t8-t9'];
 
 export const SERVICE_RACEWAYS = [
   { id: 'emt', label: 'EMT' },
@@ -54,6 +58,29 @@ export function circuitConduit(size: string): { common: TradeSize; pvc80: TradeS
     }
   }
   return { common, pvc80: tradeFor('pvc-80', wire, 4) };
+}
+
+export interface FeederConduit {
+  /** The one trade size EMT, rigid metal conduit and Schedule 40 PVC all take. */
+  common: TradeSize;
+  pvc80: TradeSize;
+  /** How full the EMT is, and the share the NEC allows, in percent. */
+  emtPercent: number;
+  limit: number;
+}
+
+/** A subpanel feeder with its ground wire: three THWN-2 copper conductors of one size and one smaller, areas added up. */
+export function feederConduit(size: string, ground: string): FeederConduit {
+  const pull = (raceway: ServiceRaceway) => {
+    const r = pullSize({ raceway, wires: [{ n: 3, type: 'thhn', size }, { n: 1, type: 'thhn', size: ground }] });
+    if (isPullError(r) || !r.smallest || r.smallest.percent === null) throw new Error(`service conduit: no ${raceway} for three ${size} and a ${ground}`);
+    return { trade: r.smallest.trade, percent: r.smallest.percent, limit: r.limit };
+  };
+  const emt = pull('emt');
+  if ((['rmc', 'pvc-40'] as const).some((r) => pull(r).trade.trade !== emt.trade.trade)) {
+    throw new Error(`service conduit: three ${size} and a ${ground} need no single trade size in EMT, RMC and Schedule 40 PVC`);
+  }
+  return { common: emt.trade, pvc80: pull('pvc-80').trade, emtPercent: shownPercent(emt.percent), limit: emt.limit };
 }
 
 export interface ServiceConduitRow {

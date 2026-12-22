@@ -2,8 +2,8 @@
 // with its Notes (First Revision 7763's base text, 2026 First Draft) and Informative Annex C Tables C.1 to C.13(A): the
 // most conductors of one size in each trade size of 13 raceway types, as CMP-8's public input 1588 prints the 2023
 // annex (no revision marks on those tables). The file throws at import unless its status is VERIFIED-2023 (D-09).
-// Fixture wires are not carried; Table 4 (other than IMC) and Table 5 are not verified, so conductors of different
-// sizes are not calculated anywhere on the site.
+// Fixture wires are not carried. Table 5's areas stand in no record seen, so src/lib/calculations/fill-areas.ts works them
+// back from these counts; src/lib/calculations/pull-size.ts adds them up for wires of different sizes (WSZ-056).
 import data from '../../../data/verified/nec-ch9-annex-c.json';
 
 export const CONDUIT_FILL_DOMAIN = 'nec-ch9-fill';

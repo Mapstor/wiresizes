@@ -478,10 +478,14 @@ export default function AwgWireSizeChartPage() {
               </p>
               <p className={P}>
                 How many wires of a size fit in a pipe depends on their insulation too: the{' '}
+                <Link href="/guides/conduit-fill-chart" className={LINK}>
+                  conduit fill chart
+                </Link>{' '}
+                counts them, the{' '}
                 <Link href="/calculators/conduit-fill-calculator" className={LINK}>
                   conduit fill calculator
                 </Link>{' '}
-                counts them, and the{' '}
+                adds up a mix of sizes, and the{' '}
                 <Link href="/calculators/box-fill-calculator" className={LINK}>
                   box fill calculator
                 </Link>{' '}

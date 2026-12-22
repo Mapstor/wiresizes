@@ -39,7 +39,7 @@ import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
 import { shareImages } from '@/lib/page-picture';
 import { SER_DOMAIN, serForFeeder, serForService } from '@/lib/ser-cable';
-import { CONDUIT_FILL_DOMAIN, serviceConduit, tradeFor } from '@/lib/service-conduit';
+import { CONDUIT_FILL_DOMAIN, PULL_CALC, PULL_DOMAINS, feederConduit, serviceConduit } from '@/lib/service-conduit';
 import { utility, utilityRow } from '@/lib/verified/utility-service-conduit';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
 import { NEXT_SIZE_UP_MAX_A } from '@/lib/verified/nec-240-4-d';
@@ -66,22 +66,18 @@ function must<T>(v: T | null, what: string): T {
 const FB = must(F.cu.below, 'the copper 240.4(B) size');
 const FBA = must(F.al.below, 'the aluminum 240.4(B) size');
 const GEC = S.gecForCuService;
-// the conduit section (WSZ-049): Annex C's count for wires of one size, and PG&E's rule for the cable it pulls
+// the conduit section (WSZ-049): Annex C's count for wires of one size, a feeder with its smaller ground wire added up
+// (WSZ-056), and PG&E's rule for the cable it pulls
 const FILL = CONDUIT_FILL_DOMAIN;
 const CONDUIT = serviceConduit(G.ratingA);
-const FEEDER_WIRE = { material: 'cu', size: F.cu.size } as const;
-const FEEDER_4 = tradeFor('emt', FEEDER_WIRE, 4);
-const FEEDER_4_PVC = tradeFor('pvc-40', FEEDER_WIRE, 4);
+const PULL = feederConduit(F.cu.size, G.egc.cu);
 const PGE = utility('pge');
 const PGE_ROW = must(utilityRow(PGE, G.ratingA), "PG&E's conduit");
 if (
   (['rmc', 'pvc-40'] as const).some((r) => CONDUIT.cu[r].trade !== CONDUIT.cu.emt.trade) ||
   CONDUIT.cu['pvc-80'].trade !== CONDUIT.al.emt.trade ||
   (['rmc', 'pvc-40', 'pvc-80'] as const).some((r) => CONDUIT.al[r].trade !== CONDUIT.al.emt.trade) ||
-  tradeFor('rmc', FEEDER_WIRE, 4).trade !== FEEDER_4.trade ||
-  tradeFor('emt', FEEDER_WIRE).trade !== FEEDER_4.trade ||
-  tradeFor('pvc-80', FEEDER_WIRE, 4).trade !== FEEDER_4_PVC.trade ||
-  FEEDER_4.trade === FEEDER_4_PVC.trade
+  PULL.pvc80.trade === PULL.common.trade
 ) {
   throw new Error('125 A guide: the conduit sentences no longer fit the data');
 }
@@ -375,14 +371,13 @@ export default function WireSizeFor125AmpPage() {
                 { material: 'al', size: F.al.size },
               ]}
             />
-            <p className={P} data-src={FILL}>
-              A subpanel feeder adds a ground wire. In EMT or rigid metal conduit, <Trade t={FEEDER_4} /> holds four <Size s={F.cu.size} />{' '}
-              copper conductors, so it holds three with a smaller ground wire; four in PVC take <Trade t={FEEDER_4_PVC} />. The counts are those
-              of the NEC&apos;s Annex C, for wires of one size; the{' '}
+            <p className={P} data-src={PULL_CALC}>
+              A subpanel feeder adds a ground wire. Three <Size s={F.cu.size} /> copper THWN-2 conductors and a <Size s={G.egc.cu} /> ground fit{' '}
+              <Trade t={PULL.common} /> in EMT, rigid metal conduit or Schedule 40 PVC, and <Trade t={PULL.pvc80} /> in Schedule 80. The{' '}
               <Link href="/calculators/conduit-fill-calculator" className={LINK}>
                 conduit fill calculator
               </Link>{' '}
-              has the other raceways.{' '}
+              adds up any other set of wires.{' '}
               <span data-src={PGE.domain}>
                 Where the utility pulls its own cable underground, its rules decide: {PGE.utility}, for one, lists a {PGE_ROW.trade} in conduit
                 from <Val v={PGE_ROW.from_a} unit="A" src={PGE.domain} /> to <Val v={PGE_ROW.to_a} unit="A" src={PGE.domain} />.
@@ -405,7 +400,10 @@ export default function WireSizeFor125AmpPage() {
               <Link href="/calculators/garage-subpanel-calculator" className={LINK}>
                 garage subpanel calculator
               </Link>{' '}
-              sizes such a feeder and gives its burial depth.
+              sizes such a feeder and gives its{' '}
+              <Link href="/guides/conduit-burial-depth" className={LINK}>
+                burial depth
+              </Link>.
             </p>
           </section>
 
@@ -541,7 +539,7 @@ export default function WireSizeFor125AmpPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[SVC, AMP, TERM, OCPD, LOAD, SER, SE, GND, FILL, SEP, OUTB, RES, PGE.domain]}
+              domains={[SVC, AMP, TERM, OCPD, LOAD, SER, SE, GND, FILL, ...PULL_DOMAINS, SEP, OUTB, RES, PGE.domain]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}

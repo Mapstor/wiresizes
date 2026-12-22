@@ -19,12 +19,17 @@ import { lowVoltageSize } from './calculations/dc-sizing';
 import { formatFixed, formatSignificant, formatUpTo, formatValue } from './calculations/format';
 import { LIGHT_CHART_LIGHTS, LIGHT_MARGIN_PCT, lightChartSize } from './calculations/lighting-run';
 import { TP_SIG, ampsOf } from './calculations/power';
+import { insideDiameter } from './calculations/fill-areas';
+import { runCover } from './calculations/burial-depth';
+import type { RunPlace } from './calculations/burial-depth';
 import { resistanceAt, resistanceSig } from './calculations/resistance';
 import { serviceLookup } from './calculations/service-lookup';
 import { GUIDE_50 } from './amp-guide';
 import { GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, LIMIT_ROWS } from './amp-guides';
 import { VOLUME_ROWS } from './box-fill-page';
-import { QUICK, QUICK_TRADES } from './conduit-fill-page';
+import { COVER_TABLE, METHOD_NAMES, RUN_PLACES, coversOf } from './burial-page';
+import { PICTURE_TABLES, STATIC_TRADES } from './conduit-chart-page';
+import { MIX, SIZE_CHART, SIZE_COUNTS } from './conduit-fill-page';
 import { EV_ROWS, EV_VOLTS } from './ev-guide';
 import { CHART_FT as LIGHT_FEET, CHART_WATTS as LIGHT_WATTS, LOWEST_12 } from './landscape-lighting-page';
 import { SER_CABLES } from './ser-cable';
@@ -76,13 +81,24 @@ export type PictureArt =
   | { kind: 'discs'; discs: PictureDisc[]; caption: string }
   /** A raceway with `wires` equal circles that cover exactly `fillPercent` of it. */
   | { kind: 'raceway'; wires: number; fillPercent: number; caption: string }
+  /** A conduit cut across with a pull of wires at rest in it, diameters in inches, to scale. */
+  | { kind: 'pull'; inside: number; wires: PulledWires[]; caption: string }
   | { kind: 'bars'; title: string; rows: { label: string; value: number; text: string }[] }
   | { kind: 'table'; table: PictureTable }
   /** Resistance by gauge on a logarithmic scale. */
   | { kind: 'gauge-line'; points: { label: string; value: number }[]; caption: string }
   | { kind: 'formulas'; items: { name: string; top: string; bottom: string }[]; example: string }
   /** A cable's cross section: insulated conductors and a bare ground, the metal to scale. */
-  | { kind: 'cable'; insulated: SizeKey[]; bare: SizeKey; caption: string };
+  | { kind: 'cable'; insulated: SizeKey[]; bare: SizeKey; caption: string }
+  /** Things buried under one ground line, each at its depth, to scale. */
+  | { kind: 'depths'; items: { name: [string, string]; inches: number; pipe: 'cable' | 'plastic' | 'steel' }[]; caption: string };
+
+/** Wires of one kind in a cut conduit: how many, across the insulation and across the copper, in. */
+export interface PulledWires {
+  n: number;
+  od: number;
+  cu: number;
+}
 
 interface DrawnWire {
   size: SizeKey;
@@ -93,7 +109,13 @@ interface DrawnWire {
 /** A drawing without a word on it, for a page's sharing tags and structured data: Google asks for an image that stands
  *  for the page and carries no text. */
 export interface PictureDrawing {
-  art: { kind: 'spiral' } | { kind: 'wires'; wires: DrawnWire[] } | { kind: 'raceway'; wires: number; fillPercent: number };
+  art:
+    | { kind: 'spiral' }
+    | { kind: 'wires'; wires: DrawnWire[] }
+    | { kind: 'raceway'; wires: number; fillPercent: number }
+    | { kind: 'pull'; inside: number; wires: PulledWires[] }
+    /** The conduit through every place of the burial guide, cover in inches from the house outward. */
+    | { kind: 'run'; places: { place: RunPlace; inches: number }[] };
   alt: string;
 }
 
@@ -337,11 +359,11 @@ const GROUND_CHART: ChartPicture = {
 
 // ── Conduit fill ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-const RACEWAY_WIRES = QUICK[0].rows.find((r) => r.size === '12')?.counts[0] as number;
+const RACEWAY_WIRES = PICTURE_TABLES[0].rows.find((r) => r.size === '12')?.counts[0] as number;
 
 const CONDUIT_CHART: ChartPicture = {
   id: 'conduit-fill-chart',
-  route: '/calculators/conduit-fill-calculator',
+  route: '/guides/conduit-fill-chart',
   title: ['Conduit', 'Fill Chart'],
   sub: 'How many THHN wires fit in EMT and in PVC conduit, NEC 2023 Annex C',
   art: {
@@ -350,15 +372,97 @@ const CONDUIT_CHART: ChartPicture = {
     fillPercent: FILL_PERCENT.overTwo,
     caption: `More than two wires may fill ${FILL_PERCENT.overTwo} % of the conduit, as these do`,
   },
-  tables: QUICK.map((q) => ({
+  tables: PICTURE_TABLES.map((q) => ({
     title: q.raceway.id === 'emt' ? 'EMT' : 'PVC, Schedule 40',
-    columns: [{ label: 'AWG' }, ...QUICK_TRADES.map((t) => ({ label: t, group: 'Trade size' }))],
+    columns: [{ label: 'AWG' }, ...STATIC_TRADES.map((t) => ({ label: t, group: 'Trade size' }))],
     rows: q.rows.map((r) => [r.size, ...r.counts.map(String)]),
   })),
   notes: ['Counts are for wires all of one size, a ground wire of that size included.'],
   domains: ['nec-ch9-fill'],
   alt: 'Conduit fill chart: how many THHN wires from 14 AWG to 4/0 fit in EMT and in Schedule 40 PVC conduit from 1/2 to 2 inch, from NEC 2023 Annex C, beside a conduit filled to 40 %',
   name: 'conduit fill chart',
+};
+
+const PULL_AT = MIX.r.smallest;
+const PULL_INSIDE = insideDiameter('emt', MIX.trade);
+if (!PULL_AT || PULL_INSIDE === null) throw new Error('chart pictures: no conduit for the pull on the size chart');
+const PULLED: PulledWires[] = MIX.r.rooms.map((x) => ({ n: x.n, od: x.od, cu: x.metal ?? 0 }));
+
+const CONDUIT_SIZE_CHART: ChartPicture = {
+  id: 'conduit-size-chart',
+  route: '/calculators/conduit-fill-calculator',
+  title: ['Conduit', 'Size Chart'],
+  sub: `The smallest conduit for ${SIZE_COUNTS[0]} to ${SIZE_COUNTS[SIZE_COUNTS.length - 1]} THHN wires of one size, NEC 2023`,
+  art: {
+    kind: 'pull',
+    inside: PULL_INSIDE,
+    wires: PULLED,
+    caption: `Three ${MIX.wire.size}${NBSP}AWG wires and an ${MIX.ground.size}${NBSP}AWG ground in a trade size ${MIX.trade} EMT, to scale`,
+  },
+  tables: SIZE_CHART.map((c) => ({
+    title: c.raceway.id === 'emt' ? 'EMT' : 'PVC, Schedule 40',
+    columns: [{ label: 'AWG' }, ...SIZE_COUNTS.map((n) => ({ label: String(n), group: 'Number of wires' }))],
+    rows: c.rows.map((r) => [r.size, ...r.trades]),
+  })),
+  notes: ['A ground wire of the same size is one of the wires. With a smaller one the pull takes less room, and sometimes a smaller conduit.'],
+  domains: ['nec-ch9-fill'],
+  alt: 'Conduit size chart: the smallest trade size of EMT and of Schedule 40 PVC conduit for 2 to 8 THHN wires from 14 AWG to 4/0, from NEC 2023 Annex C, beside a conduit with three 3 AWG wires and a ground',
+  name: 'conduit size chart',
+};
+
+// ── Burial depth ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+const lawn = (method: 'direct' | 'nonmetallic' | 'rmc', circuit: 'any' | 'gfci' | 'low-voltage' = 'any') => runCover(method, circuit, 'general').cover.inches;
+/** Table 300.5(A)'s places on the picture; the page words them for a list, these for a narrow column. */
+const COVER_NAMES: Record<string, string> = {
+  general: 'Lawn or other open ground',
+  'trench-concrete': `Trench under 2${NBSP}in of concrete`,
+  building: 'Under a building, in conduit',
+  slab: `Under a 4${NBSP}in outdoor slab, no vehicles`,
+  street: 'Street, road, alley, driveway, parking lot',
+  'dwelling-driveway': 'Driveway of a one- or two-family home',
+  runway: 'Airport runway',
+};
+const UNDER_SLAB = COVER_TABLE.find((r) => r.where === 'slab')?.cells.find((c) => c.what === 'gfci')?.c.inRaceway?.inches;
+if (UNDER_SLAB === undefined) throw new Error('chart pictures: no conduit depth for a small circuit under a slab');
+
+const BURIAL_CHART: ChartPicture = {
+  id: 'burial-depth-chart',
+  route: '/guides/conduit-burial-depth',
+  title: ['Burial', 'Depth Chart'],
+  sub: 'How deep to bury conduit and cable, NEC 2023 Table 300.5(A)',
+  art: {
+    kind: 'depths',
+    items: [
+      { name: ['Cable', 'no conduit'], inches: lawn('direct'), pipe: 'cable' },
+      { name: ['PVC', 'or EMT'], inches: lawn('nonmetallic'), pipe: 'plastic' },
+      { name: ['GFCI', `20${NBSP}A, 120${NBSP}V`], inches: lawn('direct', 'gfci'), pipe: 'cable' },
+      { name: ['Rigid', 'or IMC'], inches: lawn('rmc'), pipe: 'steel' },
+      { name: ['Lights', `30${NBSP}V`], inches: lawn('direct', 'low-voltage'), pipe: 'cable' },
+    ],
+    caption: 'Least cover under a lawn, to scale',
+  },
+  tables: [
+    {
+      title: 'Minimum cover, inches',
+      columns: [
+        { label: 'Where it runs', words: true, w: 2.5, own: true },
+        { label: 'Cable, no\nconduit' },
+        { label: 'Rigid\nor IMC' },
+        { label: 'PVC\nor EMT' },
+        { label: `GFCI,\n20${NBSP}A, 120${NBSP}V`, w: 1.15 },
+        { label: `Lights,\n30${NBSP}V` },
+      ],
+      rows: COVER_TABLE.map((r) => [COVER_NAMES[r.where], ...r.cells.map(({ c }) => String(c.cover.inches))]),
+    },
+  ],
+  notes: [
+    'Cover runs from the top of the conduit or cable to the top of the finished surface. Where two columns fit a run, the lesser depth counts (Note 4).',
+    `The two columns at the right are for home circuits with GFCI protection and for landscape lighting and irrigation; in conduit both need ${UNDER_SLAB}${NBSP}in under a slab.`,
+  ],
+  domains: ['nec-300-5-burial'],
+  alt: 'Burial depth chart: minimum cover in inches for direct-buried cable, rigid metal conduit, PVC and EMT, GFCI home circuits and low-voltage lights under lawns, driveways, streets and slabs, from NEC 2023 Table 300.5(A)',
+  name: 'burial depth chart',
 };
 
 // ── Box fill ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1040,6 +1144,17 @@ export function pictureDrawing(p: ChartPicture): PictureDrawing | null {
       alt: `A conduit cut across, with ${COUNT_WORDS[art.wires]} insulated wires that fill ${art.fillPercent} % of it`,
     };
   }
+  if (art.kind === 'pull') {
+    const n = art.wires.reduce((sum, w) => sum + w.n, 0);
+    return { art: { kind: 'pull', inside: art.inside, wires: art.wires }, alt: `A steel conduit cut across with ${COUNT_WORDS[n]} insulated copper wires lying in it, one of them smaller, drawn to scale` };
+  }
+  if (art.kind === 'depths') {
+    const covers = coversOf('nonmetallic', 'any');
+    return {
+      art: { kind: 'run', places: RUN_PLACES.map((place) => ({ place, inches: covers[place] })) },
+      alt: `${METHOD_NAMES.nonmetallic.head} leaving a house and running at its minimum depth under a patio slab, a driveway, a lawn and a street, depths to scale`,
+    };
+  }
   const wires: DrawnWire[] | null = p.wires ?? (art.kind === 'discs' ? art.discs.map(({ size, metal }) => ({ size, metal })) : null);
   if (!wires) return null;
   const list = (items: string[]) => `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
@@ -1057,6 +1172,8 @@ export const CHART_PICTURES: ChartPicture[] = [
   BREAKER_CHART,
   GROUND_CHART,
   CONDUIT_CHART,
+  CONDUIT_SIZE_CHART,
+  BURIAL_CHART,
   BOX_CHART,
   MOTOR_CHART,
   SERVICE_CHART,

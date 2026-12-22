@@ -1,9 +1,8 @@
 // The conduit fill calculator (WSZ-039): NEC 2023 Informative Annex C, Tables C.1 to C.13(A), which apply Chapter 9
 // Table 1 (53 % of the cross section for one conductor, 31 % for two, 40 % for more), Table 4 and Table 5 (Table 5A for
 // compact stranding) with Note 7's rounding. Conductors all of one size and type: the most that fit in a trade size,
-// or the smallest trade size that holds a number of them. Every count is the annex's own; nothing is computed from
-// areas, because Table 4 (other than IMC) and Table 5 are not verified (conductors of different sizes are not
-// covered). Pure; no estimates.
+// or the smallest trade size that holds a number of them. Every count is the annex's own; nothing here is computed from
+// areas. A pull of different sizes is pull-size.ts's (WSZ-056). Pure; no estimates.
 import type { TextPart } from './format';
 import { formatValue, partsText } from './format';
 import { formatSize } from '../verified/awg';
@@ -149,7 +148,7 @@ export function conduitFill(input: ConduitFillInput): ConduitFillResult | { erro
     );
   }
   stepParts.push([
-    'Ground wires of the same size count among the conductors (Chapter 9, Note 3 to the tables). Conductors of different sizes need the areas of Tables 4 and 5, which this calculator does not apply.',
+    'A ground wire of the same size is one of the conductors (Chapter 9, Note 3 to the tables).',
   ]);
   return {
     raceway: r,

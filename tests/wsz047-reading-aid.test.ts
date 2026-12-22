@@ -11,8 +11,8 @@ const repoRoot = join(import.meta.dirname, '..');
 const read = (rel: string) => readFileSync(join(repoRoot, rel), 'utf8');
 
 describe('reference tables opt in to the reading aids', () => {
-  // since WSZ-050 a table can leave the aids out; only the voltage drop chart does, which shades its own cells
-  it('DataTable puts data-aid on its table unless aid is false, and only the voltage drop chart says so', () => {
+  // since WSZ-050 a table can leave the aids out; only the two charts whose cells are picked and shaded themselves do
+  it('DataTable puts data-aid on its table unless aid is false, and only the two picking charts say so', () => {
     const src = read('src/components/content/DataTable.tsx');
     assert.match(src, /\baid = true\b/);
     const open = src.indexOf('<table\n');
@@ -22,7 +22,7 @@ describe('reference tables opt in to the reading aids', () => {
     const off = readdirSync(join(repoRoot, 'src'), { recursive: true })
       .map(String)
       .filter((f) => f.endsWith('.tsx') && read(`src/${f}`).includes('aid={false}'));
-    assert.deepEqual(off, ['components/calculators/VoltageDropChart.tsx']);
+    assert.deepEqual(off, ['components/calculators/ConduitFillChart.tsx', 'components/calculators/VoltageDropChart.tsx']);
   });
 
   it('the styles tint under a mouse only, mark rows everywhere and stay opaque', () => {

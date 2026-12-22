@@ -26,6 +26,8 @@ const LOOK_GUIDES = new Set([
   '/guides/nec-table-310-16',
   '/guides/nec-code-compliance',
   '/guides/voltage-drop-chart',
+  '/guides/conduit-fill-chart',
+  '/guides/conduit-burial-depth',
   '/guides/nec-voltage-drop',
   '/guides/voltage-drop-formula',
   '/guides/three-phase-voltage-drop',

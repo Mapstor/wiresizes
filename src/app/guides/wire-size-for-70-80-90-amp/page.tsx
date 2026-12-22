@@ -323,7 +323,10 @@ export default function WireSizeFor708090AmpPage() {
               <Link href="/calculators/garage-subpanel-calculator" className={LINK}>
                 garage subpanel calculator
               </Link>{' '}
-              sizes these feeders and gives the burial depth.
+              sizes these feeders and gives their{' '}
+              <Link href="/guides/conduit-burial-depth" className={LINK}>
+                burial depth
+              </Link>.
             </p>
           </section>
 

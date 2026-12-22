@@ -250,7 +250,7 @@ export default function GroundWirePage() {
             >
               <EgcStepChart />
             </Figure>
-            <DataTable id="table-250-122-rows" variant="ruled" src={GND} caption="NEC Table 250.122, minimum size equipment grounding conductors">
+            <DataTable id="table-250-122-rows" variant="ruled" src={GND} caption="Equipment grounding conductor size chart, NEC Table 250.122: the smallest wire by breaker rating">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -326,7 +326,7 @@ export default function GroundWirePage() {
               2020 grounding fact sheet. A conductor that runs only to a rod, pipe, plate or concrete-encased electrode has rules of its own,
               which this page doesn&apos;t cover.
             </p>
-            <DataTable id="table-250-66-rows" variant="ruled" wrapLabels src={GND} caption="NEC Table 250.66, grounding electrode conductors (sizes in AWG or kcmil)">
+            <DataTable id="table-250-66-rows" variant="ruled" wrapLabels src={GND} caption="Grounding electrode conductor size chart, NEC Table 250.66 (sizes in AWG or kcmil)">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>

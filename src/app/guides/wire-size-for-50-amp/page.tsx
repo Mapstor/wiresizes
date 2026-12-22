@@ -51,7 +51,7 @@ import { NM_CABLE } from '@/lib/verified/nec-separate-buildings';
 // nec-feeders-outbuildings), the Table 250.122 ground wire (nec-250-grounding), the voltage drop at 75 °C
 // (conductor-resistance-20c; the 215.2(A) note, nec-continuous-load), 240.4(D) for 10 AWG (nec-240-4-d) and Table
 // 240.4(G)'s air-conditioning row (nec-440-hvac). Every value comes from src/lib/amp-guide.ts. Never 230.79, 250.140,
-// 551.81, 340.80 or a conduit size for the set (mixed sizes need Chapter 9 Table 5, not verified).
+// 551.81 or 340.80.
 const ROUTE = '/guides/wire-size-for-50-amp';
 const URL = `https://wiresizes.com${ROUTE}`;
 
@@ -481,7 +481,11 @@ export default function WireSizeFor50AmpPage() {
               <Link href="/calculators/garage-subpanel-calculator" className={LINK}>
                 garage subpanel calculator
               </Link>{' '}
-              sizes the feeder for other breakers and gives the burial depth.
+              sizes the feeder for other breakers and gives the{' '}
+              <Link href="/guides/conduit-burial-depth" className={LINK}>
+                burial depth
+              </Link>{' '}
+              of the run.
             </p>
           </section>
 

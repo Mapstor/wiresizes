@@ -69,7 +69,15 @@ Article 120,article,2026,Load calculations (2026 location),nec-2026-edition,veri
 430.250,table,2023,"Full-load current, three-phase AC motors",nec-430-flc,verified,Render as 'Table 430.250'; synchronous 460/575/2300 V cells for 50–200 hp never
 225.18,section,2023,Overhead clearances for outside branch circuits and feeders (10/12/15/18/24½ ft),nec-feeders-outbuildings,verified,2023 values (First Draft base text and the public input 140 reprint)
 225.31(B),section,2023,"Disconnect location for a building supplied by a feeder: readily accessible, nearest the point of entrance; 4 exceptions",nec-feeders-outbuildings,verified,"2023 sentences only, not the 2026 insertions"
-300.5(A),table,2023,Minimum cover requirements (Table 300.5(A)),nec-300-5-burial,verified,Render as 'Table 300.5(A)'; no EMT depth
+300.5(A),table,2023,Minimum cover requirements (Table 300.5(A)),nec-300-5-burial,verified,Render as 'Table 300.5(A)'; EMT stands in column 3 with Note 6 (358.10)
+300.5,section,2023,Underground installations; Table 300.5 is the number of the 2020 and earlier editions,nec-300-5-burial,verified,The table's 2023 number is 300.5(A)
+300.5(D)(3),section,2023,Warning ribbon over buried service conductors,nec-300-5-burial,verified,12 in above; for service conductors 18 in deep or more without concrete
+300.5(G),section,2023,Sealing underground raceways,nec-300-5-burial,verified,
+300.5(J),section,2023,Ground movement,nec-300-5-burial,verified,
+340.10,section,2023,Uses permitted for Type UF cable,nec-300-5-burial,verified,"Underground, direct burial included"
+358.10,section,2023,Uses permitted for EMT,nec-300-5-burial,verified,Only as the section Note 6 of Table 300.5(A) names; its own text is not read
+300.7,section,2026,"Underground installations, renumbered from 300.5",nec-300-5-burial,verified,Drafts of the 2026 edition; say so
+300.7(A),table,2026,"Minimum cover, renumbered from Table 300.5(A)",nec-300-5-burial,verified,Drafts of the 2026 edition; say so
 680.13,section,2023,"Maintenance disconnect: at least 5 ft, within sight, readily accessible",nec-680-pools-spas,verified,"Values only, plain words (2023 government summary)"
 680.43,section,2023,"Indoor spa and hot tub distances (receptacles, luminaires, switches, bonding)",nec-680-pools-spas,verified,"Values only, plain words (2023 government summary); not the exceptions"
 430.132,section,2023,No GFCI or SPGFCI between a power conversion (drive) output and the motor (new by TIA 23-20),nec-2023-rule-excerpts,verified,Cite as 2023 NEC as amended by TIA 23-20
@@ -168,3 +176,7 @@ Article 338,article,2023,Service-entrance cable: Types SE and USE,nec-338-se-cab
 411.4,section,2023,Low-voltage lighting: output circuits of the power supply rated for at most 25 A,nec-411,verified,
 411.8,section,2023,Low-voltage lighting: branch circuit of at most 20 A,nec-411,verified,
 Article 411,article,2023,Low-Voltage Lighting,nec-411,verified,Read whole as public inputs 2262 and 2263 reprint it: no voltage-drop limit in it
+310.15(B)(16),table,2017,"The ampacity table by its number in the 2017 NEC; Table 310.16 since 2020",nec-2017-310-15-b-16,verified,"2017 edition: name the edition"
+310.15(B)(2)(a),table,2017,"Ambient temperature correction factors (30 °C basis) by their number in the 2017 NEC",nec-2017-310-15-b-16,verified,"2017 edition: name the edition; Table 310.15(B)(1)(1) in 2023"
+310.15(B)(3)(a),table,2017,"Adjustment factors for more than three current-carrying conductors by their number in the 2017 NEC",nec-2017-310-15-b-16,verified,"2017 edition: name the edition; Table 310.15(C)(1) in 2023"
+680.11(A),section,2023,"Wiring methods suitable underground within 5 ft of the inside wall of a pool",nec-680-11-underground,verified,"2023-cycle Second Draft SR-8389 (verified-sd2023, D-09); the list only"

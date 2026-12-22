@@ -1,6 +1,6 @@
 {
  "id": "nec-680-2023",
- "title": "Spas and hot tubs, NEC Article 680 (2023): maintenance disconnect, indoor spa distances",
+ "title": "Spas, hot tubs and pools, NEC Article 680 (2023): maintenance disconnect, indoor spa distances, underground wiring near a pool",
  "status": "partial (per rule)",
  "retrieved": "2026-10-20",
  "source": {
@@ -207,12 +207,35 @@
    "permission_notice": "none (T4 trade press)",
    "retrieved": "2026-10-20",
    "notes": "Handoff to R4-7 (TIA sweep): read TIA_70_23_14.pdf to TIA_70_23_16.pdf for the issued text."
+  },
+  {
+   "ref": "680.11(A)",
+   "edition": "2023",
+   "status": "verified-sd2023 (2023-cycle Second Draft SR-8389, D-09)",
+   "domain": "nec-680-11-underground",
+   "retrieved": "2026-12-22",
+   "rule_summary": "Underground wiring within 1.5 m (5 ft) horizontally from the inside wall of a pool: seven wiring methods are suitable there. No cover depths in (A).",
+   "values": {
+    "within_ft": 5,
+    "within_m": 1.5,
+    "methods": [
+     "Rigid metal conduit",
+     "Intermediate metal conduit",
+     "Rigid polyvinyl chloride conduit",
+     "Reinforced thermosetting resin conduit",
+     "Jacketed Type MC cable listed for burial use",
+     "Liquidtight flexible nonmetallic conduit listed for direct burial use",
+     "Liquidtight flexible metal conduit listed for direct burial use"
+    ]
+   },
+   "source_url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2022_NEC_P17_SD_SRStatements.pdf#page=29"
   }
  ],
  "render": [
   "680.13 and 680.43 values only, in plain words; never verbatim.",
   "Never cite 680.42 as the wiring authority for 2023 (its 2023 text is unverified; trade press says 680.42(C) changed).",
-  "680.44: draft only; don't render."
+  "680.44: draft only; don't render.",
+  "680.11(A): the list of methods and the 5 ft only, in plain words; its cover depths were not read."
  ],
  "see_also": "nec-2023-rules-round2.json holds 680.5, 680.10, 680.12, 680.21(C), 680.26(B)(2) and the A2022 Second Draft items from round 3."
 }

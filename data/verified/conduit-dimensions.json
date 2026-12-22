@@ -1,0 +1,202 @@
+{
+ "id": "conduit-dimensions",
+ "title": "Outside and inside diameters of steel and PVC conduit, by trade size, from makers’ data sheets",
+ "status": "verified",
+ "retrieved": "2026-12-22",
+ "trade_sizes": [
+  "1/2",
+  "3/4",
+  "1",
+  "1-1/4",
+  "1-1/2",
+  "2",
+  "2-1/2",
+  "3",
+  "3-1/2",
+  "4",
+  "5",
+  "6"
+ ],
+ "raceways": {
+  "emt": {
+   "domain": "mfr-steel-conduit",
+   "standard": "UL 797, ANSI C80.3",
+   "od_in": [
+    0.706,
+    0.922,
+    1.163,
+    1.51,
+    1.74,
+    2.197,
+    2.875,
+    3.5,
+    4.0,
+    4.5,
+    null,
+    null
+   ],
+   "id_in": [
+    0.622,
+    0.824,
+    1.049,
+    1.38,
+    1.61,
+    2.067,
+    2.731,
+    3.356,
+    3.834,
+    4.334,
+    null,
+    null
+   ]
+  },
+  "rmc": {
+   "domain": "mfr-steel-conduit",
+   "standard": "UL 6, ANSI C80.1",
+   "od_in": [
+    0.84,
+    1.05,
+    1.315,
+    1.66,
+    1.9,
+    2.375,
+    2.875,
+    3.5,
+    4.0,
+    4.5,
+    5.563,
+    6.625
+   ],
+   "id_in": [
+    0.632,
+    0.836,
+    1.063,
+    1.394,
+    1.624,
+    2.083,
+    2.489,
+    3.09,
+    3.57,
+    4.05,
+    5.073,
+    6.093
+   ]
+  },
+  "imc": {
+   "domain": "mfr-steel-conduit",
+   "standard": "UL 1242, ANSI C80.6",
+   "od_in": [
+    0.815,
+    1.029,
+    1.29,
+    1.638,
+    1.883,
+    2.36,
+    2.857,
+    3.476,
+    3.971,
+    4.466,
+    null,
+    null
+   ],
+   "id_in": [
+    0.66,
+    0.864,
+    1.105,
+    1.448,
+    1.683,
+    2.15,
+    2.557,
+    3.176,
+    3.671,
+    4.166,
+    null,
+    null
+   ]
+  },
+  "pvc-40": {
+   "domain": "mfr-pvc-conduit",
+   "standard": "UL 651, NEMA TC-2",
+   "od_in": [
+    0.84,
+    1.05,
+    1.315,
+    1.66,
+    1.9,
+    2.375,
+    2.875,
+    3.5,
+    4.0,
+    4.5,
+    5.563,
+    6.625
+   ],
+   "id_in": [
+    0.622,
+    0.824,
+    1.049,
+    1.38,
+    1.61,
+    2.067,
+    2.469,
+    3.068,
+    3.548,
+    4.026,
+    5.047,
+    6.065
+   ]
+  },
+  "pvc-80": {
+   "domain": "mfr-pvc-conduit",
+   "standard": "UL 651, NEMA TC-2",
+   "od_in": [
+    0.84,
+    1.05,
+    1.315,
+    1.66,
+    1.9,
+    2.375,
+    2.875,
+    3.5,
+    4.0,
+    4.5,
+    5.563,
+    6.625
+   ],
+   "id_in": [
+    0.546,
+    0.742,
+    0.957,
+    1.278,
+    1.5,
+    1.939,
+    2.323,
+    2.9,
+    3.364,
+    3.826,
+    4.813,
+    5.761
+   ]
+  }
+ },
+ "sources": {
+  "mfr-steel-conduit": {
+   "publisher": "Wheatland Tube (Zekelman Industries)",
+   "document": "EMT & Conduit brochure, code WEL-041825",
+   "url": "https://www.wheatland.com/wp-content/uploads/2018/03/EMT-and-Conduit-Brochure.pdf",
+   "notes": "EMT and RMC inside diameters are nominal; IMC diameters are the average of the maximum and minimum dimensions given in UL 1242."
+  },
+  "mfr-pvc-conduit": {
+   "publisher": "JM Eagle",
+   "document": "Electrical Conduit, Schedule Series, one-sheet, printed June 2018, rev. 9",
+   "url": "https://jmeagle.com/sites/default/files/JM%20Eagle_Electrical%20Conduit_SchduleSeries_onesheet_rev9.pdf",
+   "notes": "Average outside diameter, nominal inside diameter; the second table is Schedule 80 (its minimum walls, 0.147 in at trade size 1/2, are UL 651 Schedule 80’s and match JM Eagle’s Electrical Conduit sheet, which heads the same rows)."
+  }
+ },
+ "checks": [
+  "EMT inside diameters equal NEC Table 4’s nominal internal diameters (FR-7626) at every trade size.",
+  "RMC and IMC inside diameters give NEC Table 4’s 40 % areas within 0.6 %.",
+  "PVC inside diameters are the makers’ nominal ones and are larger than the ones behind Table 4, which allows for the minimum wall."
+ ],
+ "evidence": "research/sources/round9/WSZ-056-conduit-and-burial.md"
+}
