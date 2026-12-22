@@ -3,6 +3,7 @@ import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Trade } from '@/components/content/ServiceConduit';
@@ -34,6 +35,7 @@ import { RV_OUTLETS } from '@/lib/calculations/rv-hookup';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import type { DropRun } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { CONDUIT_FILL_DOMAIN, circuitConduit } from '@/lib/service-conduit';
 import type { SizeKey } from '@/lib/verified/awg';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
@@ -77,9 +79,9 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: URL,
-    images: ['/opengraph-image'],
+    images: shareImages(ROUTE),
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/twitter-image'] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const AMP = 'nec-310-16';
@@ -354,6 +356,7 @@ export default function WireSizeFor50AmpPage() {
               </Link>{' '}
               opens on this breaker and applies the corrections.
             </p>
+            <ChartPicture id="50-amp-wire-size-chart" />
           </section>
 
           <section aria-labelledby="nm-cable" className="space-y-4">

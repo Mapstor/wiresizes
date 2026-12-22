@@ -7,6 +7,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { DatasetSchema } from '@/components/seo/DatasetSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
@@ -14,6 +15,7 @@ import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
 import { areaRatio, diameterRatio } from '@/lib/calculations/awg-geometry';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { AWG_CONSTANTS, AWG_DEFINITION, AWG_TABLE, KCMIL_TABLE, awgRow, sizeKeyFromAwgName } from '@/lib/verified/awg';
 import type { AwgRow, SizeKey } from '@/lib/verified/awg';
 import { max240_4D } from '@/lib/verified/nec-240-4-d';
@@ -62,9 +64,9 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: URL,
-    images: ['/opengraph-image'],
+    images: shareImages(ROUTE),
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/twitter-image'] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const GEO = 'awg-geometry';
@@ -463,6 +465,7 @@ export default function AwgWireSizeChartPage() {
                 </tbody>
               </DataTable>
               <SourceLine domains={[GEO, AMP]} />
+              <ChartPicture id="awg-wire-size-chart" />
               <p className={clsx(P, 'pt-2')} data-src={AMP}>
                 The ampacities are the three copper columns of the 2023 NEC&apos;s{' '}
                 <Link href="/guides/nec-table-310-16" className={LINK}>

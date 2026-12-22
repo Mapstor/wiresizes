@@ -5,6 +5,7 @@ import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
@@ -33,7 +34,9 @@ import { WIRE_SIZE_RATINGS, minimumConductor, ratingForContinuous } from '@/lib/
 import { SINGLE_PHASE_VOLTS, THREE_PHASE_VOLTS } from '@/lib/calculations/inputs';
 import { ENGINE_ID, SQRT3, TP_SIG, convertToAmps, isConvError } from '@/lib/calculations/power';
 import type { ConvInput, ConvResult } from '@/lib/calculations/power';
+import { KW_COLUMNS, KW_ROWS } from '@/lib/chart-pictures';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { CONTINUOUS_LOAD_PERCENT } from '@/lib/verified/nec-continuous-load-2023';
 import { assertNominal } from '@/lib/verified/us-nominal-voltages';
 
@@ -54,8 +57,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const EIA = 'eia-power-glossary';
@@ -93,15 +96,9 @@ const TABLE_ROWS = [
   ...THREE_PHASE_VOLTS.map((volts) => ({ phases: 3 as const, volts })),
 ];
 
-/** The chart: kilowatts from a small heater to a building's load, at power factor 1. */
-const CHART_KW = [1, 1.5, 2, 3, 4.5, 5, 6, 7.2, 7.5, 9.6, 10, 11.5, 12, 15, 18, 20, 22, 25, 30, 40, 50, 75, 100];
-const CHART_COLUMNS: { phases: 1 | 3; volts: number }[] = [
-  { phases: 1, volts: 120 },
-  { phases: 1, volts: 208 },
-  { phases: 1, volts: 240 },
-  { phases: 3, volts: 208 },
-  { phases: 3, volts: 480 },
-];
+/** The chart: kilowatts from a small heater to a building's load, at power factor 1; the rows and columns are the picture's too. */
+const CHART_KW = KW_ROWS;
+const CHART_COLUMNS = KW_COLUMNS;
 assertNominal(CHART_COLUMNS.map((c) => c.volts), 'kilowatts to amps chart voltages');
 const chartAmps = (kw: number, c: { phases: 1 | 3; volts: number }, pf = 1) => solved({ ...c, known: 'kw-pf', kw, pf }).amps;
 /** One decimal down the columns; the calculator gives four figures. */
@@ -219,6 +216,7 @@ export default function KilowattsToAmpsPage() {
                 ))}
               </tbody>
             </DataTable>
+            <ChartPicture id="kw-to-amps-chart" />
           </section>
 
           <section aria-labelledby="breaker-wire" className="space-y-5">

@@ -4,8 +4,8 @@ import { clsx } from 'clsx';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from './DataTable';
 import { Size } from './Size';
 import { Val } from './Val';
-import { CONDUIT_FILL_DOMAIN, SERVICE_CONDUIT_ROWS, SERVICE_RACEWAYS, tradeFor } from '@/lib/service-conduit';
-import type { ServiceConduitRow, ServiceWire } from '@/lib/service-conduit';
+import { CONDUIT_FILL_DOMAIN, SERVICE_CONDUIT_ROWS, SERVICE_RACEWAYS, commonTrade, tradeFor } from '@/lib/service-conduit';
+import type { ServiceWire } from '@/lib/service-conduit';
 import type { TradeSize } from '@/lib/verified/nec-annex-c';
 import { UTILITIES, utilityRow } from '@/lib/verified/utility-service-conduit';
 
@@ -64,10 +64,6 @@ export function WireConduitTable({ id, wires }: { id: string; wires: ServiceWire
   );
 }
 
-/** The largest of a rating's trade sizes in EMT, RMC and Schedule 40 PVC: it holds the three wires in all of them. */
-function commonTrade(m: ServiceConduitRow['cu']): TradeSize {
-  return [m.emt, m.rmc, m['pvc-40']].reduce((a, b) => (b.metric > a.metric ? b : a));
-}
 /** The ratings whose wires fit a smaller trade size in EMT than the column shows. */
 const SMALLER_IN_EMT = SERVICE_CONDUIT_ROWS.flatMap((r) =>
   (['cu', 'al'] as const).filter((m) => r[m].emt.trade !== commonTrade(r[m]).trade).map((m) => ({ r, m, emt: r[m].emt })),

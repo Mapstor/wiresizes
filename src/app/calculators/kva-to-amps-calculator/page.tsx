@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Num } from '@/components/content/Num';
 import { Sources } from '@/components/content/Sources';
@@ -30,7 +31,9 @@ import {
 import { SINGLE_PHASE_VOLTS, THREE_PHASE_VOLTS } from '@/lib/calculations/inputs';
 import { ENGINE_ID, SQRT3, TP_SIG, ampsOf, convertToAmps, isConvError } from '@/lib/calculations/power';
 import type { ConvInput, ConvResult } from '@/lib/calculations/power';
+import { KVA_COLUMNS, KVA_ROWS } from '@/lib/chart-pictures';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { assertNominal } from '@/lib/verified/us-nominal-voltages';
 
 // /calculators/kva-to-amps-calculator (WSZ-007b; spec: research/page-specs.md "WSZ-007"): the converter in the look (D-33,
@@ -48,8 +51,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const EIA = 'eia-power-glossary';
@@ -76,15 +79,9 @@ const Q_750 = solved({ phases: 3, volts: 480, known: 'kva', kva: 750 });
 const Q_125_208 = solved({ phases: 3, volts: 208, known: 'kva', kva: 125 });
 const Q_125_480 = solved({ phases: 3, volts: 480, known: 'kva', kva: 125 });
 
-/** Amps by kVA: the columns are the circuits a kVA rating is most often read at. */
-const TABLE_KVA = [5, 10, 15, 25, 30, 37.5, 45, 50, 75, 100, 112.5, 125, 150, 200, 225, 300, 500, 750, 1000, 1500, 2000, 2500];
-const TABLE_COLS = [
-  { key: '240-1', phases: 1 as const, volts: 240 },
-  { key: '208-3', phases: 3 as const, volts: 208 },
-  { key: '240-3', phases: 3 as const, volts: 240 },
-  { key: '480-3', phases: 3 as const, volts: 480 },
-  { key: '600-3', phases: 3 as const, volts: 600 },
-];
+/** Amps by kVA: the rows and the columns, the circuits a kVA rating is most often read at, are the picture's too. */
+const TABLE_KVA = KVA_ROWS;
+const TABLE_COLS = KVA_COLUMNS;
 assertNominal(TABLE_COLS.map((c) => c.volts), 'kVA to amps table voltages');
 
 const TOC: ([string, string] | [string, string, string])[] = [
@@ -238,6 +235,7 @@ export default function KvaToAmpsPage() {
                 ))}
               </tbody>
             </DataTable>
+            <ChartPicture id="kva-to-amps-chart" />
           </section>
 
           <section aria-labelledby="faq" className="space-y-6">

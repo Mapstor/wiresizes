@@ -4,6 +4,7 @@ import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Size } from '@/components/content/Size';
@@ -43,6 +44,7 @@ import { nemaConfig } from '@/lib/verified/nema-receptacle-configs';
 import { OUTDOOR_GFCI } from '@/lib/verified/nec-210-8-f';
 import { NEC_2026_OUTDOOR_GFCI } from '@/lib/verified/nec-2026-edition';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
+import { shareImages } from '@/lib/page-picture';
 
 // /guides/wire-size-for-ev-charger (WSZ-008e; spec: research/page-specs-held.md "WSZ-008"; sources: WSZ-031): for each
 // charger output Tesla's and ChargePoint's tables share, the breaker 625.41 sets (125 % of the output; 625.42 makes
@@ -70,9 +72,9 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: URL,
-    images: ['/opengraph-image'],
+    images: shareImages(ROUTE),
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/twitter-image'] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const EV = 'nec-625-ev';
@@ -431,6 +433,7 @@ export default function WireSizeForEvChargerPage() {
               takes your length, ambient temperature and wiring method; these links open it on a charger&apos;s breaker and continuous load:{' '}
               <CalcLinks />.
             </p>
+            <ChartPicture id="ev-charger-wire-size-chart" />
           </section>
 
           <section aria-labelledby="breaker" className="space-y-4">

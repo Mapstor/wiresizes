@@ -3,6 +3,7 @@ import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Size } from '@/components/content/Size';
@@ -32,6 +33,7 @@ import { AMP_VOLTS, DROP_50_LENGTHS, wireSizeLink } from '@/lib/amp-guide';
 import { GUIDE_7090, RATINGS_7090 } from '@/lib/amp-guides';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { NEXT_SIZE_UP_MAX_A } from '@/lib/verified/nec-240-4-d';
 import { CONTINUOUS_LOAD_PERCENT, VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 import { EV_OCPD_PERCENT } from '@/lib/verified/nec-625';
@@ -67,8 +69,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'article', locale: 'en_US', siteName: 'WireSizes.com', title: TITLE, description: DESCRIPTION, url: URL, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/twitter-image'] },
+  openGraph: { type: 'article', locale: 'en_US', siteName: 'WireSizes.com', title: TITLE, description: DESCRIPTION, url: URL, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const AMP = 'nec-310-16';
@@ -219,6 +221,7 @@ export default function WireSizeFor708090AmpPage() {
               <C v={G.high} />, enough for <A v={R70.ratingA} /> and <A v={R80.ratingA} />, and <Size s={R80.c75.al.size} /> aluminum carries{' '}
               <A v={R80.c75.al.ampacity} src={AMP} />, enough for <A v={R80.ratingA} /> and <A v={R90.ratingA} />.
             </p>
+            <ChartPicture id="70-80-90-amp-wire-size-chart" />
           </section>
 
           <section aria-labelledby="smaller" className="space-y-5">

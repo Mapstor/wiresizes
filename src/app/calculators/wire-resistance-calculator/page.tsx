@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
@@ -47,6 +48,7 @@ import {
   strandedResistanceAt,
 } from '@/lib/calculations/resistance';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { AWG_CONSTANTS, AWG_TABLE, areaCmil, conductor, sizeKeyFromAwgName } from '@/lib/verified/awg';
 import type { SizeKey } from '@/lib/verified/awg';
 import { TABLE_310_16_SIZES } from '@/lib/verified/nec-310-16';
@@ -75,9 +77,9 @@ export const metadata: Metadata = {
     url: URL,
     title: TITLE,
     description: DESCRIPTION,
-    images: ['/opengraph-image'],
+    images: shareImages(ROUTE),
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const RES = 'conductor-resistance-20c';
@@ -362,6 +364,7 @@ export default function WireResistanceCalculatorPage() {
               </Link>
               .
             </p>
+            <ChartPicture id="wire-resistance-chart" />
           </section>
 
           <section aria-labelledby="stranded" className="space-y-5">

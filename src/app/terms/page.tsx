@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: 'https://wiresizes.com/terms',
+    images: ['/opengraph-image'],
   },
   twitter: {
     card: 'summary_large_image',
