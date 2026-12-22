@@ -100,7 +100,10 @@ function errorsOf(i: Inputs): Errors {
   if (i.load.trim() !== '') {
     const a = fieldNumber(i.load);
     const rating = Number(i.rating);
-    if (!(a > 0 && a <= rating)) e.load = `Enter up to ${formatValue(rating)} A, or leave it empty.`;
+    // a load above the breaker chosen: name the breaker it needs, the field the reader has to change (WSZ-051)
+    const fits = WIRE_SIZE_RATINGS.find((r) => r >= a);
+    if (!(a > 0) || fits === undefined) e.load = `Enter up to ${formatValue(RATING_MAX_A)} A, or leave it empty.`;
+    else if (a > rating) e.load = `${formatValue(a)} A needs ${indefiniteArticle(fits)} ${formatValue(fits)} A breaker or larger.`;
     else if (i.continuous === 'yes') {
       const needed = ratingForContinuous(a);
       if (needed === null) e.load = `Continuous ${formatValue(a)} A needs over ${formatValue(RATING_MAX_A)} A.`;

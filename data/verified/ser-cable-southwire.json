@@ -1,0 +1,41 @@
+{
+  "id": "mfr-southwire-ser",
+  "title": "Aluminum Type SE, Style SER cable: conductor sizes and ampacities as Southwire lists them",
+  "status": "VERIFIED-MFR-2026",
+  "retrieved": "2026-12-22",
+  "source": {
+    "publisher": "Southwire",
+    "document": "SPEC 10041, SER Aluminum Service Entrance",
+    "updated": "2026-02-12",
+    "url": "https://cabletechsupport.southwire.com/en/tile/30/spec/10041/?country=US",
+    "read": "2026-12-22, both tables read cell by cell from the page's own HTML in Chrome; a WebFetch read the same day agrees on every size, ground and ampacity"
+  },
+  "columns": "size: each insulated conductor, AWG or kcmil; ground: the bare conductor; a75, a90: the sheet's 'Allowable Ampacity Raceway' at 75 and 90 °C, 'based upon 2023 NEC Table 310.16'",
+  "construction": [
+    "All phases and the neutral are insulated (XHHW-2, or THHN/THWN); the three-conductor cable's insulation is black, black with red stripes and black with white stripes; the ground is bare.",
+    "The sheet's column head for the bare conductor reads 'Num x Neutral Size', but its construction list names the bare conductor the ground and the neutral insulated, and the product names put the bare conductor last."
+  ],
+  "three_conductor": [
+    { "size": "8", "ground": "8", "a75": 40, "a90": 45 },
+    { "size": "6", "ground": "6", "a75": 50, "a90": 55 },
+    { "size": "4", "ground": "6", "a75": 65, "a90": 75 },
+    { "size": "2", "ground": "4", "a75": 90, "a90": 100 },
+    { "size": "1", "ground": "3", "a75": 100, "a90": 115 },
+    { "size": "1/0", "ground": "2", "a75": 120, "a90": 135 },
+    { "size": "2/0", "ground": "1", "a75": 135, "a90": 150 },
+    { "size": "3/0", "ground": "1/0", "a75": 155, "a90": 175 },
+    { "size": "4/0", "ground": "2/0", "a75": 180, "a90": 205 },
+    { "size": "250", "ground": "3/0", "a75": 205, "a90": 230 }
+  ],
+  "two_conductor": [
+    { "size": "6", "bare": "6", "a75": 50, "a90": 55 },
+    { "size": "4", "bare": "6", "a75": 65, "a90": 75 },
+    { "size": "4/0", "bare": "2/0", "a75": 180, "a90": 205 }
+  ],
+  "product_names": [
+    { "name": "2-2-2-4 3E AL SERVICE ENTRANCE TYPE SER PVC JACKET", "product": "13102999", "url": "https://southwire.com/wire-cable/building-wire/aluminum-service-entrance-ser-cable-with-alumaflex-brand-conductors/p/13102999" },
+    { "name": "4/0-4/0-2/0 3E AL SERVICE ENTRANCE TYPE SER PVC JACKET", "product": "55250301", "url": "https://www.southwire.com/wire-cable/building-wire/ser-aluminum-service-entrance/p/55250301" }
+  ],
+  "statement": "SE cables are not permitted underground, with or without a raceway, per NEC 338.12(A)(2).",
+  "not_used": "The four-conductor cables (2, 2/0, 4/0 and 250 with a second neutral), whose ampacities the sheet adjusts for more than three current-carrying conductors; resistances, dimensions, bending radii and pulling tensions."
+}

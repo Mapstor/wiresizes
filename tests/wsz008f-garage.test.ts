@@ -1,7 +1,7 @@
 // WSZ-008f: the garage subpanel calculator, back from its WSZ-002 withdrawal. The feeder sizes are the wire size engine's
 // (Table 310.16 in the column 110.14(C) sets, 240.4(D)), the ground wire Table 250.122's in the chosen metal (the old
 // tool showed copper on aluminum), the garage disconnect 225.39's 60 A, the cover Table 300.5(A)'s without EMT or row 3,
-// and the calculator never estimates a load. The page's eleven sources agree with /methodology, the registry and the page
+// and the calculator never estimates a load. The page's twelve sources agree with /methodology, the registry and the page
 // map, and the withdrawal is gone.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +32,10 @@ const CITED = [
   'nec-220-load-calcs',
   'conductor-resistance-20c',
   'nec-continuous-load',
+  'nec-338-se-cable',
 ];
+/** The domain the page names through its module (WSZ-051). */
+const BY_MODULE: Record<string, string> = { 'nec-338-se-cable': 'SE_CABLE_DOMAIN' };
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 /** A source file with its comments removed, so a test reads only what renders or runs. */
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
@@ -142,13 +145,13 @@ describe('WSZ-008f sources, listings and the withdrawal', () => {
   const page = code('../src/app/calculators/garage-subpanel-calculator/page.tsx');
   const tool = code('../src/components/calculators/GarageSubpanelTool.tsx');
 
-  it('/methodology, the registry and the page map list the calculator under its eleven sources', () => {
+  it('/methodology, the registry and the page map list the calculator under its twelve sources', () => {
     const listed = METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain);
     assert.deepEqual([...listed].sort(), [...CITED].sort());
     for (const d of CITED) {
       const row = registry.find((r) => r.domain === d);
       assert.ok(row && row.status === 'verified' && row.pages_served.split(';').includes(ROUTE), d);
-      assert.ok(page.includes(`'${d}'`), `the page cites ${d}`);
+      assert.ok(page.includes(BY_MODULE[d] ?? `'${d}'`), `the page cites ${d}`);
     }
     const mapRow = pageMap.find((r) => r.slug === ROUTE);
     assert.ok(mapRow);

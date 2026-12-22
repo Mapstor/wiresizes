@@ -25,9 +25,14 @@ interface GoldenCase {
 }
 const cases = golden.cases as unknown as GoldenCase[];
 const ROUTE = '/guides/wire-size-for-100-amp';
-const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-cable-rules', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'nec-feeders-outbuildings', 'nec-250-32', 'conductor-resistance-20c', 'awg-geometry', 'nec-ch9-fill', 'utility-pge-063927'];
-/** The two domains of the conduit section (WSZ-049), which the page names through their modules. */
-const BY_MODULE: Record<string, string> = { 'nec-ch9-fill': 'CONDUIT_FILL_DOMAIN', 'utility-pge-063927': "utility('pge')" };
+const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-cable-rules', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'nec-feeders-outbuildings', 'nec-250-32', 'conductor-resistance-20c', 'awg-geometry', 'nec-ch9-fill', 'utility-pge-063927', 'mfr-southwire-ser', 'nec-338-se-cable'];
+/** The domains of the conduit (WSZ-049) and SER cable (WSZ-051) sections, which the page names through their modules. */
+const BY_MODULE: Record<string, string> = {
+  'nec-ch9-fill': 'CONDUIT_FILL_DOMAIN',
+  'utility-pge-063927': "utility('pge')",
+  'mfr-southwire-ser': 'SER_DOMAIN',
+  'nec-338-se-cable': 'SE_CABLE_DOMAIN',
+};
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 /** A source file with its comments removed, so a test reads only what renders or runs. */
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
@@ -109,7 +114,7 @@ describe('WSZ-008d sources, listings and limits', () => {
   const pageMap = parseCsv(read('../research/page-map.csv')) as Record<string, string>[];
   const page = code('../src/app/guides/wire-size-for-100-amp/page.tsx');
 
-  it('/methodology, the registry and the page map list the guide under its thirteen sources', () => {
+  it('/methodology, the registry and the page map list the guide under its fifteen sources', () => {
     const listed = METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain);
     assert.deepEqual([...listed].sort(), [...CITED].sort());
     for (const d of CITED) {

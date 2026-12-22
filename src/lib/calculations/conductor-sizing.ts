@@ -469,7 +469,8 @@ function explain(
     ' per 1000 ft at ',
     { v: RESISTANCE_TEMP_C, unit: '°C', src: CALC },
     '): ',
-    ...drop(atMinimum),
+    // a drop beyond the supply is no voltage a load can see, so the step says so instead of a percent over 100 (WSZ-051)
+    ...(atMinimum.vdPct < 100 ? drop(atMinimum) : ['more than the whole supply voltage']),
     '.',
   ]);
   if (steppedUp) {

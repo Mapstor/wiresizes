@@ -8,6 +8,7 @@ import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { SerCableTable, SerName } from '@/components/content/SerCables';
 import { ServiceConduitChart, Trade, UtilityConduitTable } from '@/components/content/ServiceConduit';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
@@ -38,9 +39,12 @@ import { ENGINE_ID, SERVICE_RATINGS, SERVICE_VOLTS, isServiceError, serviceEntra
 import type { ServiceLookupResult, ServiceResult } from '@/lib/calculations/service-lookup';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { SER_DOMAIN, serForService, twoConductorName } from '@/lib/ser-cable';
 import { CONDUIT_FILL_DOMAIN, SERVICE_RACEWAYS, serviceConduit, tradeFor } from '@/lib/service-conduit';
-import { SERVICE_AMPACITY_PERCENT } from '@/lib/verified/nec-310-12';
+import { NEUTRAL_REF, SERVICE_AMPACITY_PERCENT } from '@/lib/verified/nec-310-12';
 import type { Material } from '@/lib/verified/awg';
+import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
+import { SE_CABLE_DOMAIN, seRef } from '@/lib/verified/nec-338';
 import { UTILITY_DOMAINS } from '@/lib/verified/utility-service-conduit';
 
 // /calculators/service-entrance-calculator (WSZ-008b; spec: research/page-specs-held.md "WSZ-008"; data gate BUILD): the
@@ -114,10 +118,23 @@ if (
   throw new Error('service entrance page: the 200 A conduit sentences no longer fit the data');
 }
 
+// the SER section (WSZ-051): the cables Southwire lists against Tables 310.16 and 310.12, and Article 338's rules
+const SER = SER_DOMAIN;
+const SE = SE_CABLE_DOMAIN;
+const AMP = 'nec-310-16';
+const OCPD = 'nec-240-ocpd';
+const TERM = 'nec-110-14c';
+const SER_100 = serForService(S100.ratingA);
+const SER_200 = serForService(S200.ratingA);
+const SER_TWO = twoConductorName(SER_200.size);
+if (SER_100.nextSizeUp || SER_100.breakerA >= S100.ratingA || SER_TWO !== `${SER_200.size}-${SER_200.size}-${SER_200.ground}`)
+  throw new Error('service entrance page: the SER paragraph no longer fits the data');
+
 const TOC: ([string, string] | [string, string, string])[] = [
   ['table-310-12', 'Table 310.12, with electrode conductors'],
   ['eighty-three', '83 % of the rating', SVC],
   ['conduit', 'Conduit size for service conductors'],
+  ['ser-cable', 'SER cable sizes'],
   ['voltage-drop', 'Voltage drop on a long run'],
   ['scope', 'Which services the table covers'],
   ['faq', 'Questions'],
@@ -290,6 +307,53 @@ export default function ServiceEntrancePage() {
             <UtilityConduitTable />
           </section>
 
+          <section aria-labelledby="ser-cable" className="space-y-5">
+            <h2 id="ser-cable" className={H2}>
+              SER cable sizes
+            </h2>
+            <p className={P} data-src={SER}>
+              <strong>The numbers on service-entrance cable are its conductors, the bare ground last.</strong> <SerName cable={SER_100} /> holds
+              three insulated <Size s={SER_100.size} /> conductors, the two hots and the neutral, and a bare <Size s={SER_100.ground} /> ground.
+              The table has the aluminum cables of this kind on Southwire&apos;s list.
+            </p>
+            <SerCableTable id="ser-cables" />
+            <SourceLine domains={[SER, AMP, OCPD, SVC]} />
+            <p className={P} data-src={TERM}>
+              The breakers are for the <Val v={75} unit="°C" src={AMP} /> column. On a circuit of{' '}
+              <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} /> or less, a terminal that is not listed and identified for{' '}
+              <Val v={75} unit="°C" src={TERM} /> conductors holds the wire to the <Val v={60} unit="°C" src={AMP} /> column (110.14(C)).
+            </p>
+            <p className={P} data-src={SVC}>
+              <strong>
+                <SerName cable={SER_100} /> has two ratings.
+              </strong>{' '}
+              On a service, or a feeder that carries a dwelling&apos;s entire load, Table 310.12 pairs <Size s={SER_100.size} /> aluminum with{' '}
+              <Val v={S100.ratingA} unit="A" src={SVC} />.{' '}
+              <span data-src={OCPD}>
+                On any other feeder its <Val v={SER_100.a75} unit="A" src={AMP} /> is a standard rating in Table 240.6(A), so its breaker stops
+                at <Val v={SER_100.breakerA} unit="A" src={OCPD} />. Where the breaker in the table is above the ampacity, 240.4(B) allows the next
+                standard rating, and the feeder&apos;s calculated load must still fit the ampacity.
+              </span>
+            </p>
+            <ul className="max-w-[38rem] list-disc space-y-2 pl-5 text-[17px] leading-[1.65] text-ink" data-src={SE}>
+              <li>
+                <strong>In a feeder,</strong> the bare conductor may only be the equipment ground ({seRef('bare-conductor')}).{' '}
+                <SerName name={SER_TWO} /> has two insulated conductors and one bare, so it brings a subpanel no neutral.
+              </li>
+              <li>
+                <strong>Indoors,</strong> the cable is installed by NM cable&apos;s rules, except 334.80 (338.10(B)(4)(a)). NM&apos;s{' '}
+                <Val v={60} unit="°C" src={SE} /> limit does not apply to it.
+              </li>
+              <li>
+                <strong>Underground,</strong> it is not allowed, in a raceway or without one ({seRef('underground')}). The{' '}
+                <Link href="/calculators/garage-subpanel-calculator" className={LINK}>
+                  garage subpanel calculator
+                </Link>{' '}
+                sizes a buried feeder.
+              </li>
+            </ul>
+          </section>
+
           <section aria-labelledby="voltage-drop" className="space-y-5">
             <h2 id="voltage-drop" className={H2}>
               Voltage drop on a long run
@@ -380,6 +444,13 @@ export default function ServiceEntrancePage() {
               </p>
             </div>
             <div className="space-y-1.5">
+              <h3 className={H3}>Can the neutral be smaller than the hots?</h3>
+              <p className={P} data-src={SVC}>
+                On a dwelling&apos;s service, yes, as long as it carries the neutral load calculated under 220.61 ({NEUTRAL_REF}).{' '}
+                <SerName name={SER_TWO} /> is such a cable: two <Size s={SER_200.size} /> hots and a <Size s={SER_200.ground} /> third conductor.
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <h3 className={H3} data-src={VD}>
                 How much voltage drop on <Val v={CU_175.drop?.lengthFt ?? 0} unit="ft" src={VD} /> of entrance cable for a{' '}
                 <Val v={S200.ratingA} unit="A" src={SVC} /> service?
@@ -407,7 +478,7 @@ export default function ServiceEntrancePage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[SVC, GND, FILL, RES, GEO, ...UTILITY_DOMAINS]}
+              domains={[SVC, GND, SER, AMP, TERM, OCPD, SE, FILL, RES, GEO, ...UTILITY_DOMAINS]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}

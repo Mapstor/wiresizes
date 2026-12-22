@@ -5,6 +5,7 @@ import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
+import { SerName } from '@/components/content/SerCables';
 import { Trade, WireConduitTable } from '@/components/content/ServiceConduit';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
@@ -35,6 +36,7 @@ import type { AmpGuide } from '@/lib/amp-guide';
 import { GUIDE_125, LOW_VOLTS } from '@/lib/amp-guides';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { SER_DOMAIN, serForFeeder, serForService } from '@/lib/ser-cable';
 import { CONDUIT_FILL_DOMAIN, serviceConduit, tradeFor } from '@/lib/service-conduit';
 import { utility, utilityRow } from '@/lib/verified/utility-service-conduit';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
@@ -42,6 +44,7 @@ import { NEXT_SIZE_UP_MAX_A } from '@/lib/verified/nec-240-4-d';
 import { SERVICE_AMPACITY_PERCENT } from '@/lib/verified/nec-310-12';
 import { VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 import { TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
+import { SE_CABLE_DOMAIN, seRef } from '@/lib/verified/nec-338';
 
 // /guides/wire-size-for-125-amp (WSZ-042; research/kw: primary "wire size for 125 amp"): a 125 A dwelling service from
 // Table 310.12 (nec-310-12, scope worded as D-39 sets it) beside a 125 A feeder at the 75 °C column 110.14(C)(1)(b) sets
@@ -81,6 +84,14 @@ if (
   throw new Error('125 A guide: the conduit sentences no longer fit the data');
 }
 
+// SER cable (WSZ-051): the service cable comes back on a feeder whose load fits it, 240.4(B)
+const SER = SER_DOMAIN;
+const SE = SE_CABLE_DOMAIN;
+const SER_SERVICE = serForService(G.ratingA);
+const SER_FEEDER = serForFeeder(G.ratingA, 75);
+if (SER_SERVICE.size !== FBA.size || SER_SERVICE.breakerA !== G.ratingA || !SER_SERVICE.nextSizeUp || SER_FEEDER.size !== F.al.size)
+  throw new Error('125 A guide: the SER cable section no longer fits the data');
+
 /** The chart's guide: the feeder sizes in both columns' places, and the service-to-feeder ladder. */
 const CHART: AmpGuide = { ratingA: G.ratingA, low: G.low, high: G.high, nm: F, c75: F, egc: G.egc, ladder: G.ladder };
 
@@ -112,6 +123,7 @@ const VD = 'calc:voltage-drop';
 const TOC: ([string, string] | [string, string, string])[] = [
   ['which-table', 'Service or feeder: which table', SVC],
   ['smaller', 'The service sizes on a feeder, under 240.4(B)', OCPD],
+  ['ser-cable', `SER cable for ${G.ratingA} A`, OCPD],
   ['ground', `Ground wires at ${G.ratingA} A`, GND],
   ['conduit', `Conduit for ${G.ratingA} A`, OCPD],
   ['detached', `A ${G.ratingA} A subpanel in a detached building`, SEP],
@@ -298,6 +310,33 @@ export default function WireSizeFor125AmpPage() {
             </p>
           </section>
 
+          <section aria-labelledby="ser-cable" className="space-y-4">
+            <h2 id="ser-cable" className={H2} data-src={OCPD}>
+              SER cable for <A v={G.ratingA} />
+            </h2>
+            <p className={P} data-src={SER}>
+              <strong>
+                Aluminum SER for a <A v={G.ratingA} /> dwelling is <SerName cable={SER_SERVICE} />:
+              </strong>{' '}
+              three insulated <Size s={SER_SERVICE.size} /> conductors, the two hots and the neutral, and a bare <Size s={SER_SERVICE.ground} />{' '}
+              ground.{' '}
+              <span data-src={OCPD}>
+                It feeds a <A v={G.ratingA} /> subpanel too, as long as the calculated load is no more than its{' '}
+                <A v={SER_SERVICE.a75} src={AMP} />.
+              </span>{' '}
+              For the full <A v={G.ratingA} />, take <SerName cable={SER_FEEDER} />, which carries <A v={SER_FEEDER.a75} src={AMP} />.
+            </p>
+            <p className={P} data-src={SE}>
+              In a feeder the bare conductor may only be the equipment ground ({seRef('bare-conductor')}), so a subpanel needs a cable with an
+              insulated neutral, the kind with four numbers. SE cable may not run underground, in a raceway or without one ({seRef('underground')}).
+              The service entrance page lists{' '}
+              <Link href="/calculators/service-entrance-calculator#ser-cable" className={LINK}>
+                every SER size with its amps
+              </Link>
+              .
+            </p>
+          </section>
+
           <section aria-labelledby="ground" className="space-y-4">
             <h2 id="ground" className={H2} data-src={GND}>
               Ground wires at <A v={G.ratingA} />
@@ -461,6 +500,15 @@ export default function WireSizeFor125AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
+                What size SER cable for a <A v={G.ratingA} /> subpanel?
+              </h3>
+              <p className={P} data-src={SER}>
+                <SerName cable={SER_FEEDER} /> aluminum, or <SerName cable={SER_SERVICE} /> where the subpanel&apos;s calculated load is{' '}
+                <A v={SER_SERVICE.a75} src={AMP} /> or less (240.4(B)).
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <h3 className={H3} data-src={OCPD}>
                 What size aluminum wire for <A v={G.ratingA} />?
               </h3>
               <p className={P} data-src={SVC}>
@@ -490,7 +538,7 @@ export default function WireSizeFor125AmpPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[SVC, AMP, TERM, OCPD, LOAD, GND, FILL, SEP, OUTB, RES, PGE.domain]}
+              domains={[SVC, AMP, TERM, OCPD, LOAD, SER, SE, GND, FILL, SEP, OUTB, RES, PGE.domain]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}

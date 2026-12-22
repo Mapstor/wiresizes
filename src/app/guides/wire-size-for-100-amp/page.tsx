@@ -5,6 +5,7 @@ import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
+import { SerByUseTable, SerName } from '@/components/content/SerCables';
 import { Trade, WireConduitTable } from '@/components/content/ServiceConduit';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
@@ -32,6 +33,7 @@ import { SERVICE_VOLTS } from '@/lib/calculations/service-lookup';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import type { DropRun } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { SER_DOMAIN, serForFeeder, serForService } from '@/lib/ser-cable';
 import { CONDUIT_FILL_DOMAIN, serviceConduit, tradeFor } from '@/lib/service-conduit';
 import { utility, utilityRow } from '@/lib/verified/utility-service-conduit';
 import { GUIDE_100 } from '@/lib/subpanel-guide';
@@ -41,6 +43,7 @@ import { NEXT_SIZE_UP_MAX_A } from '@/lib/verified/nec-240-4-d';
 import { SERVICE_AMPACITY_PERCENT } from '@/lib/verified/nec-310-12';
 import { CONTINUOUS_LOAD_PERCENT, VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 import { TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
+import { SE_CABLE_DOMAIN, seRef } from '@/lib/verified/nec-338';
 import { DISCONNECT_MIN_A, NM_CABLE } from '@/lib/verified/nec-separate-buildings';
 
 // /guides/wire-size-for-100-amp (WSZ-008d; spec: research/page-specs-held.md "WSZ-008"; data gate BUILD since WSZ-029):
@@ -115,6 +118,22 @@ if (
   throw new Error('100 A guide: the conduit sentences no longer fit the data');
 }
 
+// SER cable (WSZ-051): the service size stops below a 100 A breaker on a feeder, so the subpanel takes the next cable
+const SER = SER_DOMAIN;
+const SE = SE_CABLE_DOMAIN;
+const SER_SERVICE = serForService(G.ratingA);
+const SER_75 = serForFeeder(G.ratingA, 75);
+const SER_60 = serForFeeder(G.ratingA, 60);
+if (
+  G.high !== 75 ||
+  G.low !== 60 ||
+  SER_SERVICE.breakerA >= G.ratingA ||
+  SER_SERVICE.nextSizeUp ||
+  SER_75.size !== A75.al.size ||
+  SER_60.size !== A60.al.size
+)
+  throw new Error('100 A guide: the SER cable section no longer fits the data');
+
 /** A row header that names a use in words: the body face, wrapping. */
 const USE_TH = '!whitespace-normal !font-display !font-normal';
 
@@ -122,6 +141,7 @@ const TOC: ([string, string] | [string, string, string])[] = [
   ['which-column', 'Which column: 60 °C or 75 °C', TERM],
   ['service', `A ${G.ratingA} A service`, OCPD],
   ['two-awg', `2 AWG copper on a ${G.ratingA} A breaker`, OCPD],
+  ['ser-cable', `SER cable for ${G.ratingA} A`, OCPD],
   ['detached', 'A subpanel in a detached garage'],
   ['ground-wires', 'Ground wires'],
   ['conduit', `Conduit for ${G.ratingA} A`, OCPD],
@@ -364,6 +384,67 @@ export default function WireSizeFor100AmpPage() {
             </p>
           </section>
 
+          <section aria-labelledby="ser-cable" className="space-y-5">
+            <h2 id="ser-cable" className={H2} data-src={OCPD}>
+              SER cable for <Val v={G.ratingA} unit="A" src={OCPD} />
+            </h2>
+            <p className={P} data-src={SER}>
+              <strong>
+                <SerName cable={SER_SERVICE} /> aluminum SER serves a <Val v={G.ratingA} unit="A" src={OCPD} /> dwelling, not a{' '}
+                <Val v={G.ratingA} unit="A" src={OCPD} /> subpanel.
+              </strong>{' '}
+              It has three insulated <Size s={SER_SERVICE.size} /> conductors and a bare <Size s={SER_SERVICE.ground} /> ground.{' '}
+              <span data-src={AMP}>
+                At <C v={G.high} /> the <Size s={SER_SERVICE.size} /> conductors carry <Val v={SER_SERVICE.a75} unit="A" src={AMP} />, which Table 310.12
+                accepts for a <Val v={G.ratingA} unit="A" src={SVC} /> service or a feeder that carries a dwelling&apos;s entire load.
+              </span>{' '}
+              <span data-src={OCPD}>
+                On a subpanel&apos;s feeder, <Val v={SER_SERVICE.a75} unit="A" src={AMP} /> is itself a standard rating in Table 240.6(A), so the
+                breaker stops there.
+              </span>
+            </p>
+            <SerByUseTable
+              id="ser-100"
+              caption={`Aluminum SER cable for ${G.ratingA} A, by use`}
+              rows={[
+                { key: 'service', use: 'Whole dwelling, service or feeder', useSrc: SVC, cable: SER_SERVICE, amps: SER_SERVICE.a75, columnC: 75 },
+                {
+                  key: 'at75',
+                  use: (
+                    <>
+                      Subpanel, every termination listed and identified for <C v={G.high} />
+                    </>
+                  ),
+                  useSrc: TERM,
+                  cable: SER_75,
+                  amps: SER_75.a75,
+                  columnC: 75,
+                },
+                {
+                  key: 'at60',
+                  use: (
+                    <>
+                      Subpanel, <C v={G.low} /> terminals
+                    </>
+                  ),
+                  useSrc: TERM,
+                  cable: SER_60,
+                  amps: SER_60.a60,
+                  columnC: 60,
+                },
+              ]}
+            />
+            <p className={P} data-src={SE}>
+              The <C v={G.low} /> limit of NM cable does not reach SE cable: 338.10(B)(4)(a) leaves out 334.80, so the terminals decide the column.
+              SE cable may not run underground, in a raceway or without one ({seRef('underground')}), so the feeder to a detached garage takes
+              other wire. The service entrance page lists{' '}
+              <Link href="/calculators/service-entrance-calculator#ser-cable" className={LINK}>
+                every SER size with its amps
+              </Link>
+              .
+            </p>
+          </section>
+
           <section aria-labelledby="detached" className="space-y-5">
             <h2 id="detached" className={H2}>
               A subpanel in a detached garage
@@ -580,6 +661,16 @@ export default function WireSizeFor100AmpPage() {
               </p>
             </div>
             <div className="space-y-1.5">
+              <h3 className={H3} data-src={SER}>
+                Can <SerName cable={SER_SERVICE} /> SER feed a <Val v={G.ratingA} unit="A" src={OCPD} /> subpanel?
+              </h3>
+              <p className={P} data-src={OCPD}>
+                Only where that feeder carries the dwelling&apos;s entire load (Table 310.12). Otherwise its{' '}
+                <Val v={SER_SERVICE.a75} unit="A" src={AMP} /> holds the breaker to <Val v={SER_SERVICE.breakerA} unit="A" src={OCPD} />;{' '}
+                <SerName cable={SER_75} /> carries <Val v={SER_75.a75} unit="A" src={AMP} /> at <C v={G.high} />.
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <h3 className={H3} data-src={VD}>
                 What size wire for a <Val v={G.ratingA} unit="A" src={OCPD} /> subpanel <Val v={NEAR.lengthFt} unit="ft" src={VD} /> away?
               </h3>
@@ -627,7 +718,7 @@ export default function WireSizeFor100AmpPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[SVC, AMP, TERM, CABLE, OCPD, LOAD, GND, OUT, SEP, FILL, RES, GEO, PGE.domain]}
+              domains={[SVC, AMP, TERM, CABLE, OCPD, LOAD, GND, SER, SE, OUT, SEP, FILL, RES, GEO, PGE.domain]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}

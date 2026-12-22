@@ -5,6 +5,7 @@ import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
+import { SerName } from '@/components/content/SerCables';
 import { Trade, WireConduitTable } from '@/components/content/ServiceConduit';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
@@ -31,6 +32,7 @@ import {
 import { SERVICE_VOLTS } from '@/lib/calculations/service-lookup';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { SER_DOMAIN, serForFeeder, serForService, twoConductorName } from '@/lib/ser-cable';
 import { CONDUIT_FILL_DOMAIN, serviceConduit, tradeFor } from '@/lib/service-conduit';
 import { UTILITY_DOMAINS, utility, utilityRow } from '@/lib/verified/utility-service-conduit';
 import { GUIDE_200, RATING_ROWS } from '@/lib/service-guides';
@@ -38,7 +40,8 @@ import type { RatingRow } from '@/lib/service-guides';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
 import { NEXT_SIZE_UP_MAX_A } from '@/lib/verified/nec-240-4-d';
 import { TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
-import { SERVICE_AMPACITY_PERCENT } from '@/lib/verified/nec-310-12';
+import { SE_CABLE_DOMAIN, seRef } from '@/lib/verified/nec-338';
+import { NEUTRAL_REF, SERVICE_AMPACITY_PERCENT } from '@/lib/verified/nec-310-12';
 import { CONTINUOUS_LOAD_PERCENT, VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 
 // /guides/wire-size-for-200-amp (WSZ-008c; spec: research/page-specs-held.md "WSZ-008"; data gate BUILD): the conductor
@@ -108,6 +111,14 @@ if (
 ) {
   throw new Error('200 A guide: the conduit sentences no longer fit the data');
 }
+// SER cable (WSZ-051): the service cable by its numbers, and what its feeder breaker asks of the load
+const SER = SER_DOMAIN;
+const SE = SE_CABLE_DOMAIN;
+const SER_SERVICE = serForService(G.ratingA);
+const SER_FEEDER = serForFeeder(G.ratingA, 75);
+const SER_TWO = twoConductorName(SER_SERVICE.size);
+if (SER_SERVICE.a75 !== AL.dwellingA || SER_SERVICE.breakerA !== G.ratingA || SER_FEEDER.size !== AL.feeder)
+  throw new Error('200 A guide: the SER cable section no longer fits the data');
 const FIRST = RATING_ROWS[0];
 const LAST = RATING_ROWS[RATING_ROWS.length - 1];
 
@@ -118,6 +129,7 @@ const TOC: ([string, string] | [string, string, string])[] = [
   ['two-tables', 'Why a service takes smaller wire'],
   ['which-table', 'Which table applies'],
   ['subpanel', `A ${G.ratingA} A subpanel feeder`, SVC],
+  ['ser-cable', `SER cable for ${G.ratingA} A`, SVC],
   ['ground-wires', 'Ground wires'],
   ['conduit', `Conduit for a ${G.ratingA} A service`, SVC],
   ['voltage-drop', 'Voltage drop on a long run'],
@@ -344,6 +356,37 @@ export default function WireSizeFor200AmpPage() {
             </p>
           </section>
 
+          <section aria-labelledby="ser-cable" className="space-y-4">
+            <h2 id="ser-cable" className={H2} data-src={SVC}>
+              SER cable for <Val v={G.ratingA} unit="A" src={SVC} />
+            </h2>
+            <p className={P} data-src={SER}>
+              <strong data-src={SVC}>
+                <Size s={SER_SERVICE.size} /> aluminum is the Table 310.12 size for a <Val v={G.ratingA} unit="A" src={SVC} /> dwelling, and SER
+                cable has it in two forms.
+              </strong>{' '}
+              <SerName name={SER_TWO} /> is two insulated hots and one bare conductor. <SerName cable={SER_SERVICE} /> adds an insulated neutral
+              and keeps a bare <Size s={SER_SERVICE.ground} /> ground.{' '}
+              <span data-src={SE}>
+                In a feeder a bare conductor may only be the equipment ground ({seRef('bare-conductor')}), so past the service disconnect the
+                run takes the cable with four numbers.
+              </span>
+            </p>
+            <p className={P} data-src={OCPD}>
+              On a <Val v={G.ratingA} unit="A" src={SVC} /> feeder that is not the dwelling&apos;s main one, the calculated load must stay within the
+              cable&apos;s <Val v={SER_SERVICE.a75} unit="A" src={AMP} />; <SerName cable={SER_FEEDER} /> carries{' '}
+              <Val v={SER_FEEDER.a75} unit="A" src={AMP} />.{' '}
+              <span data-src={SE}>
+                SE cable may not run underground, in a raceway or without one ({seRef('underground')}).
+              </span>{' '}
+              The service entrance page lists{' '}
+              <Link href="/calculators/service-entrance-calculator#ser-cable" className={LINK}>
+                every SER size with its amps
+              </Link>
+              .
+            </p>
+          </section>
+
           <section aria-labelledby="ground-wires" className="space-y-5">
             <h2 id="ground-wires" className={H2}>
               Ground wires
@@ -533,6 +576,19 @@ export default function WireSizeFor200AmpPage() {
               </p>
             </div>
             <div className="space-y-1.5">
+              <h3 className={H3} data-src={SER}>
+                Is <SerName name={SER_TWO} /> enough for a <Val v={G.ratingA} unit="A" src={SVC} /> service?
+              </h3>
+              <p className={P} data-src={SVC}>
+                The hots are: <Size s={SER_SERVICE.size} /> aluminum is the Table 310.12 size for <Val v={G.ratingA} unit="A" src={SVC} />. The
+                smaller third conductor may be the neutral where it carries the neutral load calculated under 220.61 ({NEUTRAL_REF}).{' '}
+                <span data-src={SE}>
+                  Past the service disconnect, SER cable of that name falls short: its third conductor is bare, so in a feeder it may only be the
+                  ground. <SerName cable={SER_SERVICE} /> has a neutral as well.
+                </span>
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <h3 className={H3} data-src={SVC}>
                 Copper or aluminum for <Val v={G.ratingA} unit="A" src={SVC} />?
               </h3>
@@ -571,7 +627,7 @@ export default function WireSizeFor200AmpPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[SVC, AMP, TERM, OCPD, LOAD, GND, FILL, RES, GEO, ...UTILITY_DOMAINS]}
+              domains={[SVC, AMP, TERM, OCPD, LOAD, SER, SE, GND, FILL, RES, GEO, ...UTILITY_DOMAINS]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
