@@ -150,6 +150,7 @@ Type does the hierarchy. A very large, tightly set Archivo H1 runs across the to
 - A source line under every table and drawing.
 - Flat surfaces; depth comes from the weight of a rule, never from a shadow.
 - One clear moment of motion per drawing, off under reduced motion; a chart's marks grow in as it scrolls into view.
+- A followed link opens the next page at its top, and Back returns to the old place, both at once; only a jump within a page glides.
 
 ## Colors
 
