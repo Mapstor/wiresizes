@@ -1,0 +1,62 @@
+{
+  "domain": "utility-service-conduit",
+  "status": "VERIFIED-UTILITY-2026",
+  "as_of": "2026-12-22",
+  "subject": "The conduit three electric utilities ask the customer to install for a residential underground service whose cable the utility pulls, by the rating of the main panel. Trade sizes in inches.",
+  "utilities": [
+    {
+      "id": "pge",
+      "domain": "utility-pge-063927",
+      "utility": "PG&E",
+      "full_name": "Pacific Gas and Electric Company",
+      "region": "California",
+      "document": "Document 063927 (UG-1, Greenbook), Methods and Requirements for Installing Residential Underground Electric Services 0-600 V to Customer-Owned Facilities, Rev. 28, 2026-07-02",
+      "url": "https://www.pge.com/assets/pge/docs/account/service-requests/063927-r-28-methods-and-requirements-for-installing-residential-underground-electric-services-0-600v-to-customer-owned-facilities.pdf",
+      "pdf_page": 6,
+      "where": "Table 3",
+      "rows": [
+        { "from_a": 100, "to_a": 125, "conduits": 1, "trade": "2" },
+        { "from_a": 200, "to_a": 225, "conduits": 1, "trade": "3" },
+        { "from_a": 320, "to_a": 320, "conduits": 1, "trade": "3" },
+        { "from_a": 400, "to_a": 400, "conduits": 1, "trade": "4" }
+      ],
+      "conduit": "PVC Schedule 40 or 80 (UL 651), or hot-dip galvanized rigid steel",
+      "who": "The applicant provides trench, conduit and backfill; PG&E furnishes and installs the service cable (note 10). For a service of 75 ft or longer the applicant contacts PG&E first (note 3).",
+      "read": "2026-12-22, two reads with WebFetch; the 100-125 A, 200-225 A and 400 A cells agree"
+    },
+    {
+      "id": "idaho-power",
+      "domain": "utility-idaho-power-conduit",
+      "utility": "Idaho Power",
+      "full_name": "Idaho Power Company",
+      "region": "Idaho and eastern Oregon",
+      "document": "Underground Residential Conduit Installation Requirements, April 2026 (Rev. 6, 2026-04-08)",
+      "url": "https://docs.idahopower.com/pdfs/ServiceBilling/customerservice/newConstruction/UGResConduitInstall.pdf",
+      "pdf_page": 3,
+      "where": "page 3",
+      "rows": [
+        { "from_a": 200, "to_a": 200, "conduits": 1, "trade": "2", "exception_trade": "3" },
+        { "from_a": 400, "to_a": 400, "conduits": 1, "trade": "3" }
+      ],
+      "conduit": "gray PVC, Schedule 40 or 80; Schedule 80 above grade",
+      "who": "The customer has the option of installing the conduit; Idaho Power owns it once the cable is in.",
+      "cover_in": { "min": 30, "max": 36 },
+      "read": "2026-12-22 with WebFetch"
+    },
+    {
+      "id": "pse",
+      "domain": "utility-pse-1218",
+      "utility": "Puget Sound Energy",
+      "full_name": "Puget Sound Energy",
+      "region": "Washington",
+      "document": "Electric Service Handbook, single-family residential permanent and temporary service, form 1218, March 2026",
+      "url": "https://www.pse.com/-/media/Feature/PSE/Construction-Service/Technical-Resource-Documents/Electric-Service-SingleFamily-Residential-Permanent-and-Temporary-Service/1218-Electric_Service_handbook.pdf",
+      "pdf_page": null,
+      "where": "service line conduit",
+      "rows": [{ "from_a": 200, "to_a": 200, "conduits": 1, "trade": "3", "minimum": true }],
+      "conduit": "gray PVC, Schedule 40",
+      "who": "The customer provides and installs the service line conduit for services of 100 ft or less.",
+      "read": "2026-12-22 with WebFetch (stored copy of 2026-12-21)"
+    }
+  ]
+}

@@ -292,7 +292,6 @@ export default function WelderCalculatorPage() {
             The copper wire, breaker and ground wire for a welder: start from the minimum wire in its manual, and the calculator applies the
             NEC&apos;s breaker limits for welders and the voltage drop over your run.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -515,6 +514,7 @@ export default function WelderCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

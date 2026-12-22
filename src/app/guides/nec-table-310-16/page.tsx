@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { DatasetSchema } from '@/components/seo/DatasetSchema';
 import { Byline } from '@/components/content/Byline';
+import { CountingTable } from '@/components/content/CountingTable';
 import { EditionSummary } from '@/components/content/EditionSummary';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { LookGuideBody } from '@/components/layout/LookGuideBody';
@@ -30,9 +31,11 @@ import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
 import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
+import { BUNDLED, FOR_LOAD, HOT, HOT_AND_BUNDLED, LARGE, LARGE_BREAKER_A, LOAD_A, LOAD_COLUMN, ON_BREAKER, atTerminals } from '@/lib/ampacity-problems';
 import { calculateAmpacity } from '@/lib/calculations/ampacity';
 import { minimumServiceAmpacity } from '@/lib/calculations/service-lookup';
 import { articleDates, formatDate } from '@/lib/page-dates';
+import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
 import { conditions240_4D, max240_4D, ROWS_240_4_D } from '@/lib/verified/nec-240-4-d';
 import type { Row240_4D } from '@/lib/verified/nec-240-4-d';
 import { NEC_2026_DOMAIN, NEC_2026_EFFECTIVE, NEC_2026_ISSUANCE_DOMAIN, NEC_2026_ISSUED, NEC_2026_MIN_SIZES } from '@/lib/verified/nec-2026-edition';
@@ -40,20 +43,23 @@ import { ADOPTION_AS_OF, ADOPTION_TABLE_HREF, NEC_ADOPTION_DOMAIN } from '@/lib/
 import { SERVICE_AMPACITY_PERCENT, TABLE_310_12_ROWS, table31012 } from '@/lib/verified/nec-310-12';
 import { AMBIENT_ROWS } from '@/lib/verified/nec-310-15-B-1-1';
 import { ADJUSTMENT_ROWS } from '@/lib/verified/nec-310-15-C-1';
+import { COUNTING_DOMAIN, SHORT_RACEWAY, bandOf } from '@/lib/verified/nec-310-15-counting';
 import { AMPACITY_COLUMNS, COLUMN_TYPES, TABLE_310_16_ROWS, TABLE_AMBIENT, table31016 } from '@/lib/verified/nec-310-16';
 import type { Table31016Column } from '@/lib/verified/nec-310-16';
 import { attribution } from '@/lib/verified/registry';
+import { assertNominal } from '@/lib/verified/us-nominal-voltages';
 
 // /guides/nec-table-310-16 (WSZ-005a): all 30 rows of the 2023 NEC Table 310.16, both correction tables, the 240.4(D)
 // limits, the Table 310.12 dwelling sizes and the final 2026-edition facts, every value from src/lib/verified, the
-// registry or an engine. Spec: research/page-specs.md "WSZ-005". Not here until their waves: the column a circuit may
-// use (WSZ-009), NM cable, Table 310.17. NFPA's text is not quoted; values are shown as data with attribution.
+// registry or an engine. Spec: research/page-specs.md "WSZ-005". The worked problems (WSZ-049, src/lib/ampacity-problems.ts)
+// answer the kinds of question the page is found for, terminations by 110.14(C) included. Not here: NM cable, Table 310.17.
+// NFPA's text is not quoted; values are shown as data with attribution.
 const ROUTE = '/guides/nec-table-310-16';
 const URL = `https://wiresizes.com${ROUTE}`;
 const H1 = 'NEC Table 310.16 Ampacity Chart (2023 NEC)';
 const TITLE = 'NEC Table 310.16 Ampacity Chart (2023 NEC)';
 const DESCRIPTION =
-  'All 30 rows of 2023 NEC Table 310.16, copper and aluminum at 60, 75 and 90 °C, with the ambient and conductor-count corrections and a worked example.';
+  'All 30 rows of 2023 NEC Table 310.16, copper and aluminum at 60, 75 and 90 °C, with the heat and bundling corrections and ampacity problems worked out.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -73,6 +79,9 @@ export const metadata: Metadata = {
 
 const AMP = 'nec-310-16';
 const COR = 'nec-310-15-corrections';
+const COUNT = COUNTING_DOMAIN;
+const VOLTS = 'us-nominal-voltages';
+const TERM = 'nec-110-14c';
 const OCPD = 'nec-240-4-d';
 const SVC = 'nec-310-12';
 const ED = NEC_2026_DOMAIN;
@@ -80,7 +89,7 @@ const ISSUE = NEC_2026_ISSUANCE_DOMAIN;
 const ADOPT = NEC_ADOPTION_DOMAIN;
 const CALC_AMP = 'calc:ampacity';
 const CALC_SVC = 'calc:service-lookup';
-const SOURCE_DOMAINS = [AMP, COR, OCPD, SVC, ISSUE, ED, ADOPT];
+const SOURCE_DOMAINS = [AMP, COR, COUNT, TERM, OCPD, SVC, ISSUE, ED, ADOPT];
 
 
 const COLUMNS: Table31016Column[] = ['cu_60', 'cu_75', 'cu_90', 'al_60', 'al_75', 'al_90'];
@@ -106,6 +115,10 @@ const EXAMPLE_RESULT = {
   ampacity: required(RESULT.ampacity, 'worked example result'),
 };
 const EXAMPLE_AMBIENT = required(AMBIENT_ROWS.find((r) => r.key === EXAMPLE.ambientRow), 'worked example ambient row');
+
+// Which wires count: three 120 V circuits with a neutral each in one conduit, so three hots and three neutrals
+assertNominal([120, 240], 'nec-table-310-16 page: counting example');
+const SHARED_COUNT = 3 * 2;
 
 const SERVICE_200 = required(table31012(200), 'Table 310.12 row for 200 A');
 const MIN_200 = minimumServiceAmpacity(SERVICE_200.ratingA);
@@ -240,6 +253,7 @@ const TOC: [string, string][] = [
   ['ambient', 'Ambient temperature correction'],
   ['bundling', 'More than three current-carrying conductors'],
   ['example', 'Worked example'],
+  ['problems', 'Ampacity problems by type'],
   ['small-conductors', 'Small conductors and 240.4(D)'],
   ['dwellings', 'Dwelling services and Table 310.12'],
   ['nec-2026', 'What the 2026 NEC changed'],
@@ -275,7 +289,6 @@ export default function NecTable31016Page() {
           table moves up between the answer and the drawing, and the page list follows the drawing (.table-first, WSZ-048, D-47). */}
       <header className="tf-head pt-10 sm:pt-12">
         <PageTitle main="NEC Table 310.16 Ampacity Chart" sub="(2023 NEC)" />
-        <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
       </header>
 
       <div className="tf-contents mt-6 grid items-center gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-10">
@@ -323,10 +336,10 @@ export default function NecTable31016Page() {
               <th scope="col" rowSpan={2} className={clsx(RTH, RSTICKY_TH)}>
                 Size
               </th>
-              <th scope="colgroup" colSpan={3} className={clsx(RTH, 'text-center')}>
+              <th scope="colgroup" colSpan={3} className={clsx(RTH, '!text-center')}>
                 Copper
               </th>
-              <th scope="colgroup" colSpan={3} className={clsx(RTH, 'text-center')}>
+              <th scope="colgroup" colSpan={3} className={clsx(RTH, '!text-center')}>
                 Aluminum or copper-clad aluminum
               </th>
             </tr>
@@ -472,9 +485,9 @@ export default function NecTable31016Page() {
         </h2>
         <p className={P} data-src={COR}>
           Table 310.16 assumes no more than three current-carrying conductors in a raceway or cable. With more, multiply by the percent below,
-          after any ambient correction. This site has not yet verified the rules for which conductors count as current-carrying, such as
-          neutrals and equipment grounding conductors, so check them in the Code. How many wires a raceway holds is a
-          limit of its own: the{' '}
+          after any ambient correction. A raceway of <Val v={SHORT_RACEWAY.in} unit="in" src={COUNT} /> (
+          <Val v={SHORT_RACEWAY.mm} unit="mm" src={COUNT} />) or less needs no adjustment. How many wires a raceway holds is a limit of its own:
+          the{' '}
           <Link href="/calculators/conduit-fill-calculator" className={LINK}>
             conduit fill calculator
           </Link>{' '}
@@ -514,6 +527,21 @@ export default function NecTable31016Page() {
             ))}
           </tbody>
         </DataTable>
+        <h3 className={H3}>Do the neutral and the ground wire count?</h3>
+        <p className={P} data-src={COUNT}>
+          The ground wire never does (310.15(F)). A neutral counts unless it carries only the unbalanced current of its own circuit (310.15(E)),
+          so the neutral of a two-wire circuit is in the count and the neutral of a{' '}
+          <span className="whitespace-nowrap" data-src={VOLTS}>
+            120/240 V
+          </span>{' '}
+          feeder is not.
+        </p>
+        <CountingTable />
+        <p className={P} data-src={COUNT}>
+          Three <Val v={120} unit="V" src={VOLTS} /> circuits in one conduit, each with its own neutral, plus a ground wire: three hots and three
+          neutrals count, <Num v={SHARED_COUNT} src={COUNT} /> in all, and each keeps <Val v={bandOf(SHARED_COUNT).percent} unit="%" src={COR} /> of
+          its table value.
+        </p>
       </section>
 
       <section aria-labelledby="example" className="space-y-4">
@@ -559,6 +587,120 @@ export default function NecTable31016Page() {
             leaves <Val v={EXAMPLE_RESULT.ampacity} unit="A" src={CALC_AMP} format={{ fixed: 1 }} />.
           </li>
         </ol>
+      </section>
+
+      <section aria-labelledby="problems" className="space-y-6">
+        <div className="space-y-4">
+          <h2 id="problems" className={H2}>
+            Ampacity problems by type
+          </h2>
+          <p className={P} data-src={AMP}>
+            Most ampacity questions, on a job or in an exam, take the same four steps. Pick the column by the insulation, multiply by the factor
+            for the surrounding temperature, multiply by the percentage for the number of current-carrying conductors, then hold the result to
+            the value in the terminals&apos; column.
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <h3 className={H3} data-src={AMP}>
+            Heat: three <Size s={HOT.run.size} /> <span className="whitespace-nowrap">{HOT.insulation}</span> copper conductors at{' '}
+            <Val v={HOT.run.temp} unit="°F" src="input" />
+          </h3>
+          <p className={P} data-src={AMP}>
+            <strong>
+              <Val v={HOT.ampacity} unit="A" src={CALC_AMP} format={{ upTo: 1 }} />.
+            </strong>{' '}
+            <span className="whitespace-nowrap">{HOT.insulation}</span> belongs to the <Val v={HOT.run.column} unit="°C" src={AMP} /> column, which
+            gives <Val v={HOT.tableA} unit="A" src={AMP} />, and{' '}
+            <span data-src={COR}>
+              the {HOT.run.row?.ambientF} °F row has the factor <Num v={HOT.factor} src={COR} format={{ fixed: 2 }} />:
+            </span>{' '}
+            <Val v={HOT.tableA} unit="A" src={AMP} /> × <Num v={HOT.factor} src={COR} format={{ fixed: 2 }} /> ={' '}
+            <Val v={HOT.ampacity} unit="A" src={CALC_AMP} format={{ upTo: 2 }} />. Three conductors need no adjustment.
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <h3 className={H3} data-src={AMP}>
+            Bundling: eight <Size s={BUNDLED.run.size} /> {BUNDLED.insulation} copper conductors in one conduit
+          </h3>
+          <p className={P} data-src={AMP}>
+            <strong>
+              <Val v={BUNDLED.ampacity} unit="A" src={CALC_AMP} format={{ upTo: 1 }} />.
+            </strong>{' '}
+            The <Val v={BUNDLED.run.column} unit="°C" src={AMP} /> column gives <Val v={BUNDLED.tableA} unit="A" src={AMP} />, and{' '}
+            <span data-src={COR}>{BUNDLED.run.band}</span> current-carrying conductors keep <Val v={BUNDLED.percent} unit="%" src={COR} /> of it:{' '}
+            <Val v={BUNDLED.tableA} unit="A" src={AMP} /> × <Val v={BUNDLED.percent} unit="%" src={COR} /> ={' '}
+            <Val v={BUNDLED.ampacity} unit="A" src={CALC_AMP} format={{ upTo: 2 }} />.
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <h3 className={H3} data-src={AMP}>
+            Both: ten <Size s={HOT_AND_BUNDLED.run.size} /> {HOT_AND_BUNDLED.insulation} copper conductors at{' '}
+            <Val v={HOT_AND_BUNDLED.run.temp} unit="°F" src="input" />
+          </h3>
+          <p className={P} data-src={AMP}>
+            <strong>
+              <Val v={HOT_AND_BUNDLED.ampacity} unit="A" src={CALC_AMP} format={{ upTo: 1 }} />.
+            </strong>{' '}
+            {HOT_AND_BUNDLED.insulation} is a <Val v={HOT_AND_BUNDLED.run.column} unit="°C" src={AMP} /> type:{' '}
+            <Val v={HOT_AND_BUNDLED.tableA} unit="A" src={AMP} /> × <Num v={HOT_AND_BUNDLED.factor} src={COR} format={{ fixed: 2 }} /> for the
+            heat × <Val v={HOT_AND_BUNDLED.percent} unit="%" src={COR} /> for <span data-src={COR}>{HOT_AND_BUNDLED.run.band}</span> conductors ={' '}
+            <Val v={HOT_AND_BUNDLED.ampacity} unit="A" src={CALC_AMP} format={{ upTo: 2 }} />. Both corrections start from the wire&apos;s own column.
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <h3 className={H3} data-src={TERM}>
+            Terminals: <Size s={ON_BREAKER.run.size} /> {ON_BREAKER.insulation} copper on a breaker marked{' '}
+            <Val v={TERMINATION_RULES.columnAboveLimit} unit="°C" src={TERM} />
+          </h3>
+          <p className={P} data-src={TERM}>
+            <strong>
+              <Val v={atTerminals(ON_BREAKER, TERMINATION_RULES.columnAboveLimit)} unit="A" src={CALC_AMP} />.
+            </strong>{' '}
+            The wire alone could carry its <Val v={ON_BREAKER.run.column} unit="°C" src={AMP} /> value,{' '}
+            <Val v={ON_BREAKER.tableA} unit="A" src={AMP} />, but 110.14(C) lets no conductor run hotter than the terminal it lands on. With no
+            marking, a circuit of <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} /> or less uses the{' '}
+            <Val v={TERMINATION_RULES.columnAtOrBelowLimit} unit="°C" src={TERM} /> column:{' '}
+            <Val v={atTerminals(ON_BREAKER, TERMINATION_RULES.columnAtOrBelowLimit)} unit="A" src={CALC_AMP} />.
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <h3 className={H3} data-src={TERM}>
+            Over <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} />: <Size s={LARGE.run.size} />{' '}
+            <span className="whitespace-nowrap">{LARGE.insulation}</span> aluminum on a{' '}
+            <Val v={LARGE_BREAKER_A} unit="A" src="input" /> breaker
+          </h3>
+          <p className={P} data-src={TERM}>
+            <strong>
+              <Val v={atTerminals(LARGE, TERMINATION_RULES.columnAboveLimit)} unit="A" src={CALC_AMP} />.
+            </strong>{' '}
+            Above <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} /> the terminals count as{' '}
+            <Val v={TERMINATION_RULES.columnAboveLimit} unit="°C" src={TERM} /> ones when nothing is marked, so the{' '}
+            <Val v={LARGE.tableA} unit="A" src={AMP} /> of the <Val v={LARGE.run.column} unit="°C" src={AMP} /> column serves only for the
+            corrections.
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <h3 className={H3} data-src={AMP}>
+            From amps to a size: <Val v={LOAD_A} unit="A" src="input" /> at <Val v={LOAD_COLUMN} unit="°C" src={AMP} />
+          </h3>
+          <p className={P} data-src={AMP}>
+            <strong>
+              <Size s={FOR_LOAD.cu.size} /> copper or <Size s={FOR_LOAD.al.size} /> aluminum.
+            </strong>{' '}
+            Go down the column to the first size that reaches the current: <Size s={FOR_LOAD.cu.below.size} /> copper stops at{' '}
+            <Val v={FOR_LOAD.cu.below.a} unit="A" src={AMP} /> and <Size s={FOR_LOAD.cu.size} /> carries{' '}
+            <Val v={FOR_LOAD.cu.a} unit="A" src={AMP} />; <Size s={FOR_LOAD.al.below.size} /> aluminum stops at{' '}
+            <Val v={FOR_LOAD.al.below.a} unit="A" src={AMP} /> and <Size s={FOR_LOAD.al.size} /> carries{' '}
+            <Val v={FOR_LOAD.al.a} unit="A" src={AMP} />.
+          </p>
+        </div>
+        <p className={P}>
+          For any other size, insulation, temperature or count, the{' '}
+          <Link href="/calculators/ampacity-calculator" className={LINK}>
+            ampacity calculator
+          </Link>{' '}
+          shows the same steps with your numbers.
+        </p>
       </section>
 
       <section aria-labelledby="small-conductors" className="space-y-4">
@@ -798,6 +940,7 @@ export default function NecTable31016Page() {
           .
         </p>
       </section>
+        <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
       </LookGuideBody>
     </article>
     </div>

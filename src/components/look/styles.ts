@@ -30,8 +30,8 @@ export const LOOK_RULED = 'border-t-2 border-ink pt-3';
 /** Formulas and other set-apart figures in running text. */
 export const LOOK_FORMULA = 'max-w-[35rem] border-t-2 border-ink pt-3 font-figures text-[15px] leading-relaxed text-ink';
 
-/** The byline's text and link classes on a page in the look. */
-export const LOOK_BYLINE = 'mt-5 text-[15px] text-cut-muted';
+/** The byline's text and link classes: it closes the page (D-52), a hairline and one muted line under the sources. */
+export const LOOK_BYLINE = '!mt-8 border-t border-cut-rule pt-4 text-[15px] text-cut-muted';
 export const LOOK_BYLINE_LINK = 'text-ink decoration-cut-line decoration-2 hover:text-cut-deep';
 
 /** Sources at the foot of a page: the section, its heading, the list and the "Retrieved" note. */

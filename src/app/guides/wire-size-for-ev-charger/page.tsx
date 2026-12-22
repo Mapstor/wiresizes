@@ -375,7 +375,6 @@ export default function WireSizeForEvChargerPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main="Wire Size for EV Charger" sub="12 to 4 AWG Copper" joiner=": " src={SIZING} />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -589,8 +588,15 @@ export default function WireSizeForEvChargerPage() {
             <p className={P} data-src={LOAD}>
               An informational note to 215.2(A) ties a feeder drop of up to <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} />, and{' '}
               <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={LOAD} /> for feeder and branch circuit together, to reasonable efficiency:
-              advice, not a rule. For a longer run, go up a size: the wire size calculator finds it for your length and increases the ground
-              wire in proportion, as 250.122(B) requires.
+              advice, not a rule. For a longer run, go up a size: the{' '}
+              <Link href="/calculators/wire-size-calculator" className={LINK}>
+                wire size calculator
+              </Link>{' '}
+              finds it for your length and increases the ground wire in proportion, as 250.122(B) requires. The{' '}
+              <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+                voltage drop calculator
+              </Link>{' '}
+              shows what a wire already in the wall loses at your charger&apos;s output.
             </p>
           </section>
 
@@ -735,6 +741,7 @@ export default function WireSizeForEvChargerPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

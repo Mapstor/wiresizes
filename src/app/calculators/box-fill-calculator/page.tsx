@@ -158,7 +158,7 @@ function MetalBoxTable() {
           <th scope="col" rowSpan={2} className={clsx(RTH, NUM, 'max-sm:hidden')}>
             cm³
           </th>
-          <th scope="colgroup" colSpan={sizes.length} className={clsx(RTH, NUM, 'text-center')}>
+          <th scope="colgroup" colSpan={sizes.length} className={clsx(RTH, NUM, '!text-center')}>
             Most conductors of one size, AWG
           </th>
         </tr>
@@ -211,7 +211,6 @@ export default function BoxFillCalculatorPage() {
             How many wires fit in an electrical box: the fill NEC 314.16 counts for conductors, devices, ground wires and clamps, against the
             volume of a metal box from Table 314.16(A) or the volume marked on a plastic one.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -420,6 +419,7 @@ export default function BoxFillCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

@@ -133,7 +133,6 @@ export default function SingleVsThreePhasePage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main="Single Phase vs Three Phase" sub="One AC Voltage or Three" joiner=": " />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -409,6 +408,7 @@ export default function SingleVsThreePhasePage() {
               trademarks of the National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

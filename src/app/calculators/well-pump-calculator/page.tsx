@@ -249,7 +249,6 @@ export default function WellPumpCalculatorPage() {
             The copper or aluminum cable for a submersible pump at your run, with its breaker, fuses and amps, from Franklin Electric&apos;s 2026
             tables for its 4-inch single-phase motors.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -470,6 +469,7 @@ export default function WellPumpCalculatorPage() {
               describes how the calculator works and its source.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

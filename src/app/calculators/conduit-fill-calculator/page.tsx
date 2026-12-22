@@ -157,7 +157,6 @@ export default function ConduitFillCalculatorPage() {
             The most wires of one size that fit in each trade size of {RACEWAYS.length} kinds of conduit and tubing, from the tables in the
             2023 NEC&apos;s Annex C, and the smallest trade size for the wires you need to pull.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -393,6 +392,7 @@ export default function ConduitFillCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

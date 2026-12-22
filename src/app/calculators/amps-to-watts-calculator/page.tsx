@@ -109,7 +109,6 @@ export default function AmpsToWattsPage() {
           <p className={clsx(LOOK_LEAD, 'mt-5')}>
             Enter the current and the voltage, and on AC the power factor, to get the power in watts.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -262,6 +261,7 @@ export default function AmpsToWattsPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

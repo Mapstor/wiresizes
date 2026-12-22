@@ -104,7 +104,6 @@ export default function DryerCalculatorPage() {
           <p className={clsx(LOOK_LEAD, 'mt-5')}>
             An electric dryer&apos;s load on the service under NEC 220.54, and the wire and ground wire for its own circuit.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -353,6 +352,7 @@ export default function DryerCalculatorPage() {
               NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

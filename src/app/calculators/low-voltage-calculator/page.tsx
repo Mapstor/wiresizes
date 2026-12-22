@@ -150,7 +150,6 @@ export default function LowVoltageCalculatorPage() {
             Enter the DC voltage, the load and the one-way length to get the copper size that keeps the voltage drop within your target and
             carries the current.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -452,6 +451,7 @@ export default function LowVoltageCalculatorPage() {
               trademarks of the National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

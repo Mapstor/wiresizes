@@ -230,7 +230,7 @@ export function BoxFillTool() {
               )
             }
           >
-            <SelectInput id="box" value={inputs.box} onChange={(box) => update({ box })} describedById="box-hint">
+            <SelectInput id="box" words value={inputs.box} onChange={(box) => update({ box })} describedById="box-hint">
               <option value="marked">Volume marked on box</option>
               {KIND_ORDER.map((kind) => (
                 <optgroup key={kind} label={KIND_GROUP[kind]}>

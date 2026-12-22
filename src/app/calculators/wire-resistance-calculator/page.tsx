@@ -44,21 +44,25 @@ import {
   resistanceAt,
   resistanceRun,
   resistanceSig,
+  strandedResistanceAt,
 } from '@/lib/calculations/resistance';
 import { articleDates } from '@/lib/page-dates';
 import { AWG_CONSTANTS, AWG_TABLE, areaCmil, conductor, sizeKeyFromAwgName } from '@/lib/verified/awg';
 import type { SizeKey } from '@/lib/verified/awg';
 import { TABLE_310_16_SIZES } from '@/lib/verified/nec-310-16';
+import { STRANDED_DOMAIN, STRANDED_SIG, STRANDED_SIZES, STRANDED_TEMP_C } from '@/lib/verified/stranded';
 
 // /calculators/wire-resistance-calculator (WSZ-006 PHYSICS; spec: research/page-specs.md "WSZ-006"): the calculator in
 // the look (D-33), every number from the resistance engine or awg.json with its source in data-src. Copper R20 from
 // NIST Handbook 100 (kcmil calculated), aluminum EC-H19 from Handbook 109's resistivity, R(T) = R20 × (1 + α(T − 20 °C)).
-// Worked example = golden case "14 AWG copper at 75 °C"; the typical-values tables come from the same engine.
+// Worked example = golden case "14 AWG copper at 75 °C"; the typical-values tables come from the same engine. WSZ-049 adds
+// stranded wire (stranded-resistance-75c): in Search Console's 28 days to 2026-12-20 the page's most frequent questions were
+// "what is the direct-current resistance of a … AWG stranded wire that is … ft long", which the page did not answer.
 const ROUTE = '/calculators/wire-resistance-calculator';
 const URL = `https://wiresizes.com${ROUTE}`;
 const TITLE = 'Wire Resistance Calculator: Ohms per 1,000 ft and per km';
 const DESCRIPTION =
-  'Resistance of copper or aluminum wire from 40 AWG to 2000 kcmil for your length and temperature, from NIST’s copper wire tables, with the method shown.';
+  'Resistance of solid or stranded copper and aluminum wire for your length and temperature. 12 AWG copper at 75 °C: 1.93 Ω per 1,000 ft solid, 1.98 Ω stranded.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -79,6 +83,7 @@ export const metadata: Metadata = {
 const RES = 'conductor-resistance-20c';
 const GEO = 'awg-geometry';
 const AMP = 'nec-310-16';
+const STR = STRANDED_DOMAIN;
 const CALC = `calc:${ENGINE_ID}`;
 const GCALC = 'calc:awg-geometry';
 const SIG4 = { sig: 4 } as const;
@@ -96,6 +101,12 @@ const cToF = (c: number) => (c * 9) / 5 + 32;
 const EX = { sig: EXAMPLE.sig };
 const SIG12 = { sig: resistanceSig('12', 'Cu') };
 
+/** Stranded wire at the table's 75 °C, and what a length of it reads. */
+const stranded = (key: SizeKey, material: 'Cu' | 'Al' = 'Cu', tempC: number = STRANDED_TEMP_C) => strandedResistanceAt(key, material, tempC) as number;
+const S3 = { sig: STRANDED_SIG };
+const S_RUN = resistanceRun('6', 'Cu', 400, STRANDED_TEMP_C, 'stranded') as NonNullable<ReturnType<typeof resistanceRun>>;
+const S_LONG = resistanceRun('12', 'Cu', 1000, STRANDED_TEMP_C, 'stranded') as NonNullable<ReturnType<typeof resistanceRun>>;
+
 /** Building wire, 14 AWG to 4/0: Table 310.16's sizes in that range. */
 const BUILDING = TABLE_310_16_SIZES.slice(TABLE_310_16_SIZES.indexOf('14'), TABLE_310_16_SIZES.indexOf('4/0') + 1);
 /** Every gauge thinner than 14 AWG, 16 to 40 AWG, thick to thin. */
@@ -108,10 +119,10 @@ const TOC: [string, string][] = [
   ['read', 'How to read the results'],
   ['example', 'Worked example'],
   ['table', 'Resistance by wire size'],
+  ['stranded', 'Stranded wire'],
   ['temperature', 'Temperature'],
   ['aluminum', 'Copper or aluminum'],
   ['formula', 'How it is calculated'],
-  ['stranded', 'Solid and stranded wire'],
   ['uses', 'When you would use it'],
   ['faq', 'Questions'],
   ['sources', 'Sources'],
@@ -158,9 +169,8 @@ export default function WireResistanceCalculatorPage() {
         <header className="pt-10 sm:pt-12">
           <PageTitle main="Wire Resistance Calculator" sub="Copper and Aluminum, Any Length" joiner=": " />
           <p className={clsx(LOOK_LEAD, 'mt-5')}>
-            Choose a wire size, a length and a temperature to get the resistance of the run in ohms, from NIST&apos;s copper wire tables.
+            Choose a wire size, solid or stranded, a length and a temperature to get the resistance of the run in ohms.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -168,6 +178,7 @@ export default function WireResistanceCalculatorPage() {
         </section>
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-12">
+          <div className="space-y-4">
           <p className={LOOK_LEAD} data-src={RES}>
             <strong>
               Copper wire at <Val v={20} unit="°C" src={RES} /> (<Val v={cToF(20)} unit="°F" src={CALC} />)
@@ -179,6 +190,14 @@ export default function WireResistanceCalculatorPage() {
             <Val v={(FACTOR_75_CU - 1) * 100} unit="%" src={CALC} format={{ fixed: 1 }} /> higher, and aluminum EC-H19 reads{' '}
             <Num v={AL_TO_CU} src={CALC} format={{ fixed: 3 }} /> times copper of the same size.
           </p>
+          <p className={P} data-src={STR}>
+            <strong>Stranded copper at <Val v={STRANDED_TEMP_C} unit="°C" src={STR} /></strong> is a little higher:{' '}
+            <Size s="14" /> <Val v={stranded('14')} unit="Ω" src={STR} format={S3} />, <Size s="12" />{' '}
+            <Val v={stranded('12')} unit="Ω" src={STR} format={S3} />, <Size s="10" /> <Val v={stranded('10')} unit="Ω" src={STR} format={S3} />,{' '}
+            <Size s="8" /> <Val v={stranded('8')} unit="Ω" src={STR} format={S3} /> and <Size s="6" />{' '}
+            <Val v={stranded('6')} unit="Ω" src={STR} format={S3} /> per 1,000 ft.
+          </p>
+          </div>
           <Figure
             caption={
               <>
@@ -345,6 +364,57 @@ export default function WireResistanceCalculatorPage() {
             </p>
           </section>
 
+          <section aria-labelledby="stranded" className="space-y-5">
+            <h2 id="stranded" className={H2}>
+              Stranded wire at <Val v={STRANDED_TEMP_C} unit="°C" src={STR} />
+            </h2>
+            <p className={P} data-src={STR}>
+              A stranded conductor of the same size resists slightly more: its strands are laid in a spiral, so each is a little longer than the
+              cable. At <Val v={STRANDED_TEMP_C} unit="°C" src={STR} /> (<Val v={cToF(STRANDED_TEMP_C)} unit="°F" src={CALC} />) 1,000 ft of{' '}
+              <Size s="12" /> copper is <Val v={resistanceAt('12', 'Cu', STRANDED_TEMP_C) as number} unit="Ω" src={CALC} format={SIG12} /> solid
+              and <Val v={stranded('12')} unit="Ω" src={STR} format={S3} /> stranded. The table is Michigan State University&apos;s.
+            </p>
+            <DataTable id="stranded-table" variant="ruled" src={STR} caption="Stranded wire: DC resistance at 75 °C (167 °F), ohms per 1,000 ft">
+              <thead>
+                <tr>
+                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
+                    Size
+                  </th>
+                  <th scope="col" className={RTH}>
+                    Copper
+                  </th>
+                  <th scope="col" className={RTH}>
+                    Aluminum
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {STRANDED_SIZES.map((key) => (
+                  <tr key={key}>
+                    <th scope="row" className={RSTICKY_TD}>
+                      <Size s={key} />
+                    </th>
+                    <td className={RTD}>
+                      <Num v={stranded(key)} src={STR} format={S3} />
+                    </td>
+                    <td className={RTD}>
+                      <Num v={stranded(key, 'Al')} src={STR} format={S3} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+            <SourceLine domains={[STR]} />
+            <p className={P} data-src={CALC}>
+              For another length, multiply by the feet and divide by 1,000: <Val v={S_RUN.lengthFt} unit="ft" src={CALC} /> of stranded{' '}
+              <Size s="6" /> copper is <Num v={S_RUN.perKft} src={STR} format={S3} /> × <Num v={S_RUN.lengthFt} src={CALC} /> ÷ 1,000 ={' '}
+              <strong>
+                <Val v={S_RUN.conductor} unit="Ω" src={CALC} format={S3} />
+              </strong>
+              . At <Val v={20} unit="°C" src={RES} /> the same run reads <Val v={S_RUN.at20.conductor} unit="Ω" src={CALC} format={S3} />.
+            </p>
+          </section>
+
           <section aria-labelledby="temperature" className="space-y-4">
             <h2 id="temperature" className={H2}>
               How temperature changes resistance
@@ -436,17 +506,6 @@ export default function WireResistanceCalculatorPage() {
             </p>
           </section>
 
-          <section aria-labelledby="stranded" className="space-y-4">
-            <h2 id="stranded" className={H2}>
-              Solid and stranded wire
-            </h2>
-            <p className={P}>
-              The values here are for a solid conductor. A stranded conductor of the same size has slightly higher resistance: its strands
-              are laid in a spiral, so each is a little longer than the cable. This calculator doesn&apos;t estimate that difference; the
-              conductor&apos;s data sheet gives it.
-            </p>
-          </section>
-
           <section aria-labelledby="uses" className="space-y-5">
             <h2 id="uses" className={H2}>
               When you would use it
@@ -504,6 +563,19 @@ export default function WireResistanceCalculatorPage() {
               </p>
             </div>
             <div className="space-y-1.5">
+              <h3 className={H3} data-src={STR}>
+                What is the DC resistance of 1,000 ft of <Size s="12" /> stranded wire?
+              </h3>
+              <p className={P} data-src={STR}>
+                <Val v={S_LONG.conductor} unit="Ω" src={STR} format={S3} /> in copper and <Val v={stranded('12', 'Al')} unit="Ω" src={STR} format={S3} />{' '}
+                in aluminum at <Val v={STRANDED_TEMP_C} unit="°C" src={STR} />.{' '}
+                <span data-src={CALC}>
+                  In copper at <Val v={20} unit="°C" src={RES} /> it is <Val v={S_LONG.at20.conductor} unit="Ω" src={CALC} format={S3} />.
+                </span>{' '}
+                Scale it by the length: a run half as long has half the ohms.
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <h3 className={H3} data-src={CALC}>
                 What is the resistance per 100 ft?
               </h3>
@@ -553,7 +625,7 @@ export default function WireResistanceCalculatorPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[RES, GEO, AMP]}
+              domains={[RES, GEO, STR, AMP]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -568,6 +640,7 @@ export default function WireResistanceCalculatorPage() {
               trademarks of the National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

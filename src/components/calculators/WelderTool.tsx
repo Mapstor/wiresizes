@@ -182,7 +182,7 @@ export function WelderTool() {
               )
             }
           >
-            <SelectInput id="welder" value={inputs.welder} onChange={pickWelder} describedById="welder-hint">
+            <SelectInput id="welder" words value={inputs.welder} onChange={pickWelder} describedById="welder-hint">
               {WELDER_PRESETS.map((w) => (
                 <option key={w.id} value={w.id} data-src={MFR}>
                   {w.brand} {w.model}

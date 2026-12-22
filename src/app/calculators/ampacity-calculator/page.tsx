@@ -36,7 +36,9 @@ import type { AmpacityRun } from '@/lib/calculations/ampacity';
 import { articleDates } from '@/lib/page-dates';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
 import { max240_4D } from '@/lib/verified/nec-240-4-d';
+import { sharedConduit } from '@/lib/shared-conduit';
 import { AMBIENT_ROWS } from '@/lib/verified/nec-310-15-B-1-1';
+import { COUNTING_DOMAIN } from '@/lib/verified/nec-310-15-counting';
 import { AMPACITY_COLUMNS, COLUMN_TYPES, TABLE_310_16_ROWS, TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
 import type { AmpacityColumn } from '@/lib/verified/nec-310-16';
 import type { Material, SizeKey } from '@/lib/verified/awg';
@@ -45,8 +47,8 @@ import type { Material, SizeKey } from '@/lib/verified/awg';
 // conductor's NEC Table 310.16 value corrected for heat (Table 310.15(B)(1)(1)) and bundling (Table 310.15(C)(1)), then
 // shown against the termination columns of 110.14(C) and the 240.4(D) limit. Examples are golden "ampacity-arithmetic"
 // cases (6 AWG copper at 90 °C, 41–45 °C, 4–6 conductors: 52.2 A; 3/0 AWG copper at 75 °C, 31–35 °C: 188 A). The rooftop
-// adder of 310.15(B)(2) and the counting rules of 310.15(E)/(F) are not covered (registry nec-misc-installation and
-// nec-cable-rules); NM and UF cable stay at 60 °C (engine rule nm-cable).
+// adder of 310.15(B)(2) is not covered; NM and UF cable stay at 60 °C (engine rule nm-cable). Which wires count, and how
+// many 12 and 14 AWG wires share a conduit on their usual breakers (src/lib/shared-conduit.ts), are WSZ-049's.
 const ROUTE = '/calculators/ampacity-calculator';
 const URL = `https://wiresizes.com${ROUTE}`;
 const TITLE = 'Ampacity Calculator: NEC Table 310.16 With Corrections';
@@ -65,6 +67,7 @@ const AMP = 'nec-310-16';
 const COR = 'nec-310-15-corrections';
 const TERM = 'nec-110-14c';
 const SMALL = 'nec-240-4-d';
+const COUNT = COUNTING_DOMAIN;
 const CALC = `calc:${ENGINE_ID}`;
 const COLUMNS: AmpacityColumn[] = AMPACITY_COLUMNS;
 const [C60, C75, C90] = COLUMNS;
@@ -110,6 +113,9 @@ const SMALL_ROWS: { size: SizeKey; material: Material }[] = [
   { size: '10', material: 'Al' },
 ];
 const THHN_90 = COLUMN_TYPES[C90].includes('THHN');
+/** "How many 12 AWG wires on a 20 A breaker in one conduit": the same count holds for 14 AWG on 15 A. */
+const SHARED = { twelve: sharedConduit('12'), fourteen: sharedConduit('14') };
+if (SHARED.twelve.most.count !== SHARED.fourteen.most.count) throw new Error('ampacity page: 12 and 14 AWG no longer share a count');
 if (max240_4D('8', 'Cu') !== null) throw new Error('ampacity page: 240.4(D) now lists 8 AWG copper');
 if (HOT.caps.some((c) => c.capped)) throw new Error('ampacity page: the hot example is now capped by its terminals');
 if (WARM.caps.find((c) => c.column === WARM_COLUMN)?.capped !== false) throw new Error('ampacity page: the warm example is capped at 75 °C');
@@ -181,7 +187,6 @@ export default function AmpacityCalculatorPage() {
           <p className={clsx(LOOK_LEAD, 'mt-5')}>
             A conductor&apos;s ampacity from its size, material and insulation, corrected for heat and bundling, then held to the terminals.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -310,6 +315,13 @@ export default function AmpacityCalculatorPage() {
                 ))}
               </tbody>
             </DataTable>
+            <p className={P}>
+              Starting from a load instead of a wire, use the{' '}
+              <Link href="/calculators/circuit-breaker-calculator" className={LINK}>
+                circuit breaker calculator
+              </Link>
+              : it picks the breaker for the amps, then the wire and the ground wire for the breaker.
+            </p>
           </section>
 
           <section aria-labelledby="faq" className="space-y-6">
@@ -358,11 +370,35 @@ export default function AmpacityCalculatorPage() {
                 <Val v={HOT.result.adjustmentPercent} unit="%" src={COR} /> of the value, and less for more.
               </p>
             </div>
+            <div className="space-y-1.5">
+              <h3 className={H3}>Do I count the neutral and the ground wire?</h3>
+              <p className={P} data-src={COUNT}>
+                Leave the ground wire out (310.15(F)). Count a neutral unless it carries only the unbalanced current of its own circuit
+                (310.15(E)): the neutral of a two-wire circuit counts. The Table 310.16 page lists{' '}
+                <Link href="/guides/nec-table-310-16#counting" className={LINK}>
+                  which wires count
+                </Link>
+                .
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <h3 className={H3}>
+                How many <Size s={SHARED.twelve.size} /> wires can share a conduit on <Val v={SHARED.twelve.breakerA} unit="A" src={SMALL} /> breakers?
+              </h3>
+              <p className={P} data-src={CALC}>
+                <Num v={SHARED.twelve.most.count} src={CALC} /> current-carrying wires, in copper with <Val v={C90} unit="°C" src={AMP} /> insulation such
+                as THHN: <Val v={SHARED.twelve.most.percent} unit="%" src={COR} /> of <Val v={SHARED.twelve.tableA} unit="A" src={AMP} /> is{' '}
+                <Val v={SHARED.twelve.most.ampacity} unit="A" src={CALC} />, still enough for the breaker. With one more the factor drops to{' '}
+                <Val v={SHARED.twelve.next.percent} unit="%" src={COR} /> and the wire to <Val v={SHARED.twelve.next.ampacity} unit="A" src={CALC} />. The
+                count is the same for <Size s={SHARED.fourteen.size} /> on <Val v={SHARED.fourteen.breakerA} unit="A" src={SMALL} />, at up to{' '}
+                <Val v={TABLE_AMBIENT.c} unit="°C" src={AMP} />.
+              </p>
+            </div>
           </section>
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[AMP, COR, TERM, SMALL]}
+              domains={[AMP, COR, COUNT, TERM, SMALL]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -377,6 +413,7 @@ export default function AmpacityCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

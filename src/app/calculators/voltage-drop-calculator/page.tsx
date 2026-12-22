@@ -177,7 +177,6 @@ export default function VoltageDropCalculatorPage() {
             Enter the circuit, the load, the wire and the length to get the volts lost in the wire, or let the calculator find the
             smallest size that stays within your target.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -471,6 +470,14 @@ export default function VoltageDropCalculatorPage() {
               </Link>{' '}
               does it, and the calculator here flags a current above the size&apos;s <Val v={60} unit="°C" src={AMP} /> ampacity.
             </p>
+            <p className={P}>
+              <strong>Well pumps.</strong> The maker of a submersible motor publishes the longest cable for each size, figured for that
+              motor&apos;s own current: the{' '}
+              <Link href="/calculators/well-pump-calculator" className={LINK}>
+                well pump calculator
+              </Link>{' '}
+              reads Franklin Electric&apos;s tables.
+            </p>
           </section>
 
           <section aria-labelledby="faq" className="space-y-6">
@@ -549,6 +556,7 @@ export default function VoltageDropCalculatorPage() {
               trademarks of the National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

@@ -228,7 +228,6 @@ export default function HotTubCalculatorPage() {
             The copper wire for the breaker your hot tub&apos;s manual asks for, with the ground wire and the voltage drop over your run, and what
             the makers require for GFCI and the disconnect.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -397,6 +396,7 @@ export default function HotTubCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

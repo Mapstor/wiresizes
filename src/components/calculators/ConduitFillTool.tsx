@@ -155,7 +155,7 @@ export function ConduitFillTool() {
       <form ref={formRef} onSubmit={onSubmit} noValidate aria-label="Conduit fill calculator">
         <div className="grid gap-x-10 gap-y-7 lg:grid-cols-2">
           <Field id="raceway" label="Conduit or tubing" hint="The Annex C table for this raceway is used.">
-            <SelectInput id="raceway" value={inputs.raceway} onChange={(raceway) => update({ raceway })} describedById="raceway-hint">
+            <SelectInput id="raceway" words value={inputs.raceway} onChange={(raceway) => update({ raceway })} describedById="raceway-hint">
               {RACEWAYS.map((r) => (
                 <option key={r.id} value={r.id} data-src={SRC}>
                   {r.name}
@@ -164,7 +164,7 @@ export function ConduitFillTool() {
             </SelectInput>
           </Field>
           <Field id="type" label="Conductor insulation type" hint="As printed on the wire.">
-            <SelectInput id="type" value={inputs.type} onChange={(t) => update({ type: t })} describedById="type-hint">
+            <SelectInput id="type" words value={inputs.type} onChange={(t) => update({ type: t })} describedById="type-hint">
               {CONDUCTOR_TYPES.map((t) => (
                 <option key={t.id} value={t.id} data-src={SRC}>
                   {t.label}

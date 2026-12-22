@@ -105,6 +105,7 @@ export function SelectInput({
   children,
   describedById,
   error,
+  words = false,
 }: {
   id: string;
   value: string;
@@ -113,6 +114,8 @@ export function SelectInput({
   describedById?: string;
   /** A choice that conflicts with another field: marked invalid like a text field, so Calculate can focus it. */
   error?: string;
+  /** The options are names, not figures: the text face, which is narrower, so a long one isn't cut off on a phone. */
+  words?: boolean;
 }) {
   return (
     <div className="relative">
@@ -122,7 +125,7 @@ export function SelectInput({
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedById}
-        className={clsx(CONTROL, error ? BORDER_ERROR : BORDER_OK, 'appearance-none pr-10')}
+        className={clsx(CONTROL, error ? BORDER_ERROR : BORDER_OK, 'appearance-none pr-10', words && '!font-display')}
       >
         {children}
       </select>

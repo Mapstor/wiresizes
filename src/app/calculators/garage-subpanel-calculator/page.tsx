@@ -281,7 +281,6 @@ export default function GarageSubpanelCalculatorPage() {
             The feeder from a house panel to a subpanel in a detached garage: wire and ground wire, voltage drop, the four wires, the garage&apos;s
             disconnect and how deep to bury the run.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -435,7 +434,12 @@ export default function GarageSubpanelCalculatorPage() {
               An informational note to 215.2(A) ties a feeder drop of up to <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} />, and{' '}
               <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={LOAD} /> for feeder and branch circuit together, to reasonable efficiency: advice,
               not a rule. The drop falls in proportion to the current, so a garage that draws less than the rating drops less. Past your target,
-              the calculator moves the feeder up a size and the ground wire with it, as 250.122(B) requires.
+              the calculator moves the feeder up a size and the ground wire with it, as 250.122(B) requires. For one branch circuit on from the
+              garage panel, use the{' '}
+              <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+                voltage drop calculator
+              </Link>
+              .
             </p>
           </section>
 
@@ -540,6 +544,7 @@ export default function GarageSubpanelCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

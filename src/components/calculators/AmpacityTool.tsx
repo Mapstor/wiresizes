@@ -224,7 +224,7 @@ export function AmpacityTool() {
             ]}
             onChange={(unit) => update({ unit })}
           />
-          <Field id="count" label="Current-carrying conductors" hint="In the raceway or cable, counted together." error={shownCount}>
+          <Field id="count" label="Current-carrying conductors" hint="Together in the raceway or cable, ground wires left out." error={shownCount}>
             <TextInput
               id="count"
               value={inputs.count}
@@ -371,8 +371,11 @@ function Outcome({ r, headingRef, shareUrl }: { r: AmpacityRun; headingRef: Reac
       </div>
       <div className="mt-8 max-w-[38rem] space-y-3 border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
         <p data-src={COR}>
-          You count the current-carrying conductors; the rules for whether neutrals and ground wires count are not covered here. Need a size
-          for a load? The{' '}
+          Ground wires don&apos;t count as current-carrying, and a neutral does unless it carries only the unbalanced current:{' '}
+          <Link href="/guides/nec-table-310-16#counting" className={LINK}>
+            which wires count
+          </Link>
+          . Need a size for a load? The{' '}
           <Link href="/calculators/wire-size-calculator" className={LINK}>
             wire size calculator
           </Link>{' '}

@@ -115,7 +115,6 @@ export default function KvaToAmpsPage() {
             Enter the apparent power in kVA and the voltage to get the current, for a transformer, a generator or any load on a single-phase
             or three-phase circuit.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -295,6 +294,7 @@ export default function KvaToAmpsPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

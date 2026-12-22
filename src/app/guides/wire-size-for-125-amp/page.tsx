@@ -5,6 +5,7 @@ import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
+import { Trade, WireConduitTable } from '@/components/content/ServiceConduit';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -34,6 +35,8 @@ import type { AmpGuide } from '@/lib/amp-guide';
 import { GUIDE_125, LOW_VOLTS } from '@/lib/amp-guides';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { CONDUIT_FILL_DOMAIN, serviceConduit, tradeFor } from '@/lib/service-conduit';
+import { utility, utilityRow } from '@/lib/verified/utility-service-conduit';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
 import { NEXT_SIZE_UP_MAX_A } from '@/lib/verified/nec-240-4-d';
 import { SERVICE_AMPACITY_PERCENT } from '@/lib/verified/nec-310-12';
@@ -58,6 +61,25 @@ function must<T>(v: T | null, what: string): T {
 const FB = must(F.cu.below, 'the copper 240.4(B) size');
 const FBA = must(F.al.below, 'the aluminum 240.4(B) size');
 const GEC = S.gecForCuService;
+// the conduit section (WSZ-049): Annex C's count for wires of one size, and PG&E's rule for the cable it pulls
+const FILL = CONDUIT_FILL_DOMAIN;
+const CONDUIT = serviceConduit(G.ratingA);
+const FEEDER_WIRE = { material: 'cu', size: F.cu.size } as const;
+const FEEDER_4 = tradeFor('emt', FEEDER_WIRE, 4);
+const FEEDER_4_PVC = tradeFor('pvc-40', FEEDER_WIRE, 4);
+const PGE = utility('pge');
+const PGE_ROW = must(utilityRow(PGE, G.ratingA), "PG&E's conduit");
+if (
+  (['rmc', 'pvc-40'] as const).some((r) => CONDUIT.cu[r].trade !== CONDUIT.cu.emt.trade) ||
+  CONDUIT.cu['pvc-80'].trade !== CONDUIT.al.emt.trade ||
+  (['rmc', 'pvc-40', 'pvc-80'] as const).some((r) => CONDUIT.al[r].trade !== CONDUIT.al.emt.trade) ||
+  tradeFor('rmc', FEEDER_WIRE, 4).trade !== FEEDER_4.trade ||
+  tradeFor('emt', FEEDER_WIRE).trade !== FEEDER_4.trade ||
+  tradeFor('pvc-80', FEEDER_WIRE, 4).trade !== FEEDER_4_PVC.trade ||
+  FEEDER_4.trade === FEEDER_4_PVC.trade
+) {
+  throw new Error('125 A guide: the conduit sentences no longer fit the data');
+}
 
 /** The chart's guide: the feeder sizes in both columns' places, and the service-to-feeder ladder. */
 const CHART: AmpGuide = { ratingA: G.ratingA, low: G.low, high: G.high, nm: F, c75: F, egc: G.egc, ladder: G.ladder };
@@ -91,6 +113,7 @@ const TOC: ([string, string] | [string, string, string])[] = [
   ['which-table', 'Service or feeder: which table', SVC],
   ['smaller', 'The service sizes on a feeder, under 240.4(B)', OCPD],
   ['ground', `Ground wires at ${G.ratingA} A`, GND],
+  ['conduit', `Conduit for ${G.ratingA} A`, OCPD],
   ['detached', `A ${G.ratingA} A subpanel in a detached building`, SEP],
   ['distance', `${G.ratingA} A over a long run`, VD],
   ['ampacities', `Ampacity of the sizes around ${G.ratingA} A`, AMP],
@@ -122,7 +145,6 @@ export default function WireSizeFor125AmpPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main={`Wire Size for ${G.ratingA} Amp Service or Subpanel`} sub={`${S.cu} or ${F.cu.size} AWG Copper`} joiner=": " src={AMP} />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -292,6 +314,40 @@ export default function WireSizeFor125AmpPage() {
             </p>
           </section>
 
+          <section aria-labelledby="conduit" className="space-y-5">
+            <h2 id="conduit" className={H2} data-src={OCPD}>
+              Conduit for <A v={G.ratingA} />
+            </h2>
+            <p className={P} data-src={FILL}>
+              Three <Size s={S.cu} /> copper THWN-2 conductors, the service&apos;s two hots and its neutral, fit{' '}
+              <Trade t={CONDUIT.cu.emt} metric /> in EMT, rigid metal conduit or Schedule 40 PVC, and{' '}
+              <Trade t={CONDUIT.cu['pvc-80']} metric /> in Schedule 80 PVC. Three <Size s={S.alCca} /> aluminum XHHW-2 conductors with compact
+              stranding take <Trade t={CONDUIT.al.emt} /> in all four.
+            </p>
+            <WireConduitTable
+              id="conduit-125"
+              wires={[
+                { material: 'cu', size: S.cu },
+                { material: 'cu', size: F.cu.size },
+                { material: 'al', size: S.alCca },
+                { material: 'al', size: F.al.size },
+              ]}
+            />
+            <p className={P} data-src={FILL}>
+              A subpanel feeder adds a ground wire. In EMT or rigid metal conduit, <Trade t={FEEDER_4} /> holds four <Size s={F.cu.size} />{' '}
+              copper conductors, so it holds three with a smaller ground wire; four in PVC take <Trade t={FEEDER_4_PVC} />. The counts are those
+              of the NEC&apos;s Annex C, for wires of one size; the{' '}
+              <Link href="/calculators/conduit-fill-calculator" className={LINK}>
+                conduit fill calculator
+              </Link>{' '}
+              has the other raceways.{' '}
+              <span data-src={PGE.domain}>
+                Where the utility pulls its own cable underground, its rules decide: {PGE.utility}, for one, lists a {PGE_ROW.trade} in conduit
+                from <Val v={PGE_ROW.from_a} unit="A" src={PGE.domain} /> to <Val v={PGE_ROW.to_a} unit="A" src={PGE.domain} />.
+              </span>
+            </p>
+          </section>
+
           <section aria-labelledby="detached" className="space-y-4">
             <h2 id="detached" className={H2} data-src={SEP}>
               A <A v={G.ratingA} /> subpanel in a detached building
@@ -349,7 +405,11 @@ export default function WireSizeFor125AmpPage() {
               <Link href={wireSizeLink(G.ratingA, { length: RUN.lengthFt })} className={LINK}>
                 wire size calculator
               </Link>{' '}
-              finds the size for your length and load and grows the ground wire with it (250.122(B)).
+              finds the size for your length and load and grows the ground wire with it (250.122(B)). The{' '}
+              <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+                voltage drop calculator
+              </Link>{' '}
+              gives the volts at the far end for the load you expect.
             </p>
           </section>
 
@@ -426,7 +486,7 @@ export default function WireSizeFor125AmpPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[SVC, AMP, TERM, OCPD, LOAD, GND, SEP, OUTB, RES]}
+              domains={[SVC, AMP, TERM, OCPD, LOAD, GND, FILL, SEP, OUTB, RES, PGE.domain]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -441,6 +501,7 @@ export default function WireSizeFor125AmpPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

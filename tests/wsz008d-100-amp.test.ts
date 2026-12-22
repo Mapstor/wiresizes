@@ -25,7 +25,9 @@ interface GoldenCase {
 }
 const cases = golden.cases as unknown as GoldenCase[];
 const ROUTE = '/guides/wire-size-for-100-amp';
-const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-cable-rules', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'nec-feeders-outbuildings', 'nec-250-32', 'conductor-resistance-20c', 'awg-geometry'];
+const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-cable-rules', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'nec-feeders-outbuildings', 'nec-250-32', 'conductor-resistance-20c', 'awg-geometry', 'nec-ch9-fill', 'utility-pge-063927'];
+/** The two domains of the conduit section (WSZ-049), which the page names through their modules. */
+const BY_MODULE: Record<string, string> = { 'nec-ch9-fill': 'CONDUIT_FILL_DOMAIN', 'utility-pge-063927': "utility('pge')" };
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 /** A source file with its comments removed, so a test reads only what renders or runs. */
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
@@ -107,13 +109,13 @@ describe('WSZ-008d sources, listings and limits', () => {
   const pageMap = parseCsv(read('../research/page-map.csv')) as Record<string, string>[];
   const page = code('../src/app/guides/wire-size-for-100-amp/page.tsx');
 
-  it('/methodology, the registry and the page map list the guide under its eleven sources', () => {
+  it('/methodology, the registry and the page map list the guide under its thirteen sources', () => {
     const listed = METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain);
     assert.deepEqual([...listed].sort(), [...CITED].sort());
     for (const d of CITED) {
       const row = registry.find((r) => r.domain === d);
       assert.ok(row && row.status === 'verified' && row.pages_served.split(';').includes(ROUTE), d);
-      assert.ok(page.includes(`'${d}'`), `the page cites ${d}`);
+      assert.ok(page.includes(BY_MODULE[d] ?? `'${d}'`), `the page cites ${d}`);
     }
     const mapRow = pageMap.find((r) => r.slug === ROUTE);
     assert.ok(mapRow);

@@ -105,7 +105,6 @@ export default function WattsToAmpsPage() {
           <p className={clsx(LOOK_LEAD, 'mt-5')}>
             Enter the power in watts and the voltage to get the current of a DC, single-phase or three-phase load.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -205,6 +204,17 @@ export default function WattsToAmpsPage() {
                 ))}
               </tbody>
             </DataTable>
+            <p className={P}>
+              The breaker and the wire come next: the{' '}
+              <Link href="/calculators/circuit-breaker-calculator" className={LINK}>
+                circuit breaker calculator
+              </Link>{' '}
+              takes the amps, and the{' '}
+              <Link href="/calculators/kilowatts-to-amps-calculator#breaker-wire" className={LINK}>
+                kW to amps page
+              </Link>{' '}
+              lists both for common {V(240)} loads.
+            </p>
           </section>
 
           <section aria-labelledby="faq" className="space-y-6">
@@ -273,6 +283,7 @@ export default function WattsToAmpsPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

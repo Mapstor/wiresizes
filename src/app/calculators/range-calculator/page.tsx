@@ -135,7 +135,6 @@ export default function RangeCalculatorPage() {
             The branch-circuit load of an electric range, or a cooktop and wall ovens, by NEC Table 220.55, its current, and the wire for the circuit
             the range&apos;s instructions give.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -262,10 +261,10 @@ export default function RangeCalculatorPage() {
                   <th scope="col" rowSpan={2} className={clsx(RTH, RSTICKY_TH)}>
                     Circuit
                   </th>
-                  <th scope="colgroup" colSpan={2} className={clsx(RTH, 'text-center')}>
+                  <th scope="colgroup" colSpan={2} className={clsx(RTH, '!text-center')}>
                     Copper
                   </th>
-                  <th scope="colgroup" colSpan={2} className={clsx(RTH, 'text-center')}>
+                  <th scope="colgroup" colSpan={2} className={clsx(RTH, '!text-center')}>
                     Aluminum
                   </th>
                   <th scope="col" rowSpan={2} className={RTH}>
@@ -485,6 +484,7 @@ export default function RangeCalculatorPage() {
               endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

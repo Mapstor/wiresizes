@@ -83,10 +83,16 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     citedOn: [WIRE_SIZE, VOLTAGE_DROP, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125],
   },
   {
+    id: 'stranded-resistance',
+    domain: 'stranded-resistance-75c',
+    title: 'Stranded wire',
+    citedOn: [WIRE_RESISTANCE],
+  },
+  {
     id: 'ampacity',
     domain: 'nec-310-16',
     title: 'Ampacity',
-    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125],
+    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS],
   },
   {
     id: 'corrections',
@@ -95,10 +101,16 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     citedOn: [WIRE_SIZE, AMPACITY, TABLE_310_16],
   },
   {
+    id: 'counting',
+    domain: 'nec-310-15-counting',
+    title: 'Which conductors count',
+    citedOn: [AMPACITY, TABLE_310_16],
+  },
+  {
     id: 'terminals',
     domain: 'nec-110-14c',
     title: 'Terminal temperatures',
-    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125],
+    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, TABLE_310_16],
   },
   {
     id: 'small-conductors',
@@ -110,13 +122,13 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'breaker-ratings',
     domain: 'nec-240-ocpd',
     title: 'Standard breaker and fuse ratings',
-    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, RANGE, DRYER, GROUND_WIRE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125],
+    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, RANGE, DRYER, GROUND_WIRE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS],
   },
   {
     id: 'continuous-loads',
     domain: 'nec-continuous-load',
     title: 'Continuous loads and the voltage-drop note',
-    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, VOLTAGE_DROP, LOW_VOLTAGE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125],
+    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, VOLTAGE_DROP, LOW_VOLTAGE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS],
   },
   {
     id: 'grounding',
@@ -152,13 +164,31 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'box-fill',
     domain: 'nec-314-16-box-fill',
     title: 'Box fill',
-    citedOn: [BOX_FILL],
+    citedOn: [BOX_FILL, GROUND_WIRE, GUIDE_15, GUIDE_20],
   },
   {
     id: 'conduit-fill',
     domain: 'nec-ch9-fill',
     title: 'Conduit fill',
-    citedOn: [CONDUIT_FILL],
+    citedOn: [CONDUIT_FILL, SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GUIDE_50],
+  },
+  {
+    id: 'pge-service-conduit',
+    domain: 'utility-pge-063927',
+    title: 'Service conduit: PG&E',
+    citedOn: [SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100],
+  },
+  {
+    id: 'idaho-power-service-conduit',
+    domain: 'utility-idaho-power-conduit',
+    title: 'Service conduit: Idaho Power',
+    citedOn: [SERVICE_ENTRANCE, GUIDE_200],
+  },
+  {
+    id: 'pse-service-conduit',
+    domain: 'utility-pse-1218',
+    title: 'Service conduit: Puget Sound Energy',
+    citedOn: [SERVICE_ENTRANCE, GUIDE_200],
   },
   {
     id: 'rv-parks',
@@ -206,7 +236,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'cable-ampacity',
     domain: 'nec-cable-rules',
     title: 'NM cable and neutral counting',
-    citedOn: [GUIDE_100, GUIDE_EV, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_40, GUIDE_60],
+    citedOn: [GUIDE_100, GUIDE_EV, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_40, GUIDE_60, KW_TO_AMPS],
   },
   {
     id: 'ev-charging',
@@ -302,7 +332,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'conversions',
     domain: 'nist-sp811-conversions',
     title: 'Unit conversions',
-    citedOn: ['/calculators/btu-to-watts-calculator', HP_TO_AMPS],
+    citedOn: ['/calculators/btu-to-watts-calculator', HP_TO_AMPS, AIR_CONDITIONER],
   },
   {
     id: 'metric-sizes',

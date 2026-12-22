@@ -31,6 +31,7 @@ import {
   LOOK_SOURCES_SECTION,
 } from '@/components/look/styles';
 import { AC_CALC } from '@/lib/calculations/ac-circuit';
+import { BTU_PER_H_PER_TON, btuPerHourToWatts } from '@/lib/calculations/conversions';
 import { formatValue } from '@/lib/calculations/format';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
@@ -83,6 +84,7 @@ const GND = 'nec-250-grounding';
 const RES = 'conductor-resistance-20c';
 const NEC440 = NEC_440_DOMAIN;
 const MFR = MFR_HVAC_DOMAIN;
+const NIST = 'nist-sp811-conversions';
 const CALC = AC_CALC;
 
 function limit(size: '14' | '12' | '10'): number {
@@ -90,6 +92,11 @@ function limit(size: '14' | '12' | '10'): number {
   if (!l || l.conditions !== null) throw new Error(`air conditioner page: no plain 240.4(D) limit for ${size} AWG`);
   return l.max_ocpd_a;
 }
+// "how many watts is a 3 ton air conditioner": the cooling by NIST's ton, and the most its circuit carries at the MCA
+const EXAMPLE_BTU = EXAMPLE.unit.tons * BTU_PER_H_PER_TON;
+const EXAMPLE_KW = btuPerHourToWatts(EXAMPLE_BTU) / 1000;
+const EXAMPLE_KVA = (EXAMPLE.unit.mcaA * AC_VOLTS) / 1000;
+if (EXAMPLE_KVA >= EXAMPLE_KW) throw new Error('air conditioner page: the watts answer no longer holds');
 const LIMIT_14 = limit('14');
 const LIMIT_12 = limit('12');
 const LIMIT_10 = limit('10');
@@ -231,7 +238,6 @@ export default function AirConditionerCalculatorPage() {
             The copper wire, ground wire and breaker for an air conditioner from the two numbers on its nameplate, the minimum circuit ampacity
             (MCA) and the maximum breaker or fuse (MOCP), with the voltage drop over your run.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -439,6 +445,25 @@ export default function AirConditionerCalculatorPage() {
               </p>
             </div>
             <div className="space-y-1.5">
+              <h3 className={H3} data-src={NIST}>
+                How many watts is a <Tons v={EXAMPLE.unit.tons} /> air conditioner?
+              </h3>
+              <p className={P} data-src={NIST}>
+                Its cooling is <Val v={EXAMPLE_BTU} unit="Btu/h" src={NIST} />, or{' '}
+                <Val v={EXAMPLE_KW} unit="kW" src="calc:conversions" format={{ sig: 4 }} /> of heat moved out of the house. The electricity it takes is
+                less:{' '}
+                <span data-src={CALC}>
+                  at Carrier&apos;s MCA of <A v={EXAMPLE.unit.mcaA} /> and <Val v={AC_VOLTS} unit="V" src="input" />, the whole circuit carries{' '}
+                  <Val v={EXAMPLE_KVA} unit="kVA" src={CALC} format={{ sig: 3 }} />.
+                </span>{' '}
+                The{' '}
+                <Link href="/calculators/btu-to-watts-calculator" className={LINK}>
+                  BTU to watts calculator
+                </Link>{' '}
+                converts other capacities.
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <h3 className={H3}>Can I use aluminum wire for an air conditioner?</h3>
               <p className={P} data-src={MFR}>
                 Not on these units: Carrier&apos;s product data says copper wire must be used from the service disconnect to the unit, and
@@ -456,7 +481,7 @@ export default function AirConditionerCalculatorPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[AMP, TERM, OCPD, SMALL, GND, RES, NEC440, MFR]}
+              domains={[AMP, TERM, OCPD, SMALL, GND, RES, NEC440, MFR, NIST]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -475,6 +500,7 @@ export default function AirConditionerCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

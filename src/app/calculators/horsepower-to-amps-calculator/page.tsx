@@ -163,7 +163,6 @@ export default function HorsepowerToAmpsPage() {
             A motor&apos;s full-load current by horsepower and voltage, read from the NEC&apos;s motor tables as 430.6(A) requires, never from a
             formula.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -414,7 +413,11 @@ export default function HorsepowerToAmpsPage() {
               <h3 className={H3}>What size wire does a motor need?</h3>
               <p className={P}>
                 The table current is where that sizing starts, but this site does not yet turn it into a wire size or a breaker: the NEC&apos;s rules
-                for motor conductors and protection are still being checked against the 2023 text.
+                for motor conductors and protection are still being checked against the 2023 text. A submersible well pump is the exception: the{' '}
+                <Link href="/calculators/well-pump-calculator" className={LINK}>
+                  well pump calculator
+                </Link>{' '}
+                reads the cable sizes from the motor maker&apos;s own tables.
               </p>
             </div>
           </section>
@@ -436,6 +439,7 @@ export default function HorsepowerToAmpsPage() {
               Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

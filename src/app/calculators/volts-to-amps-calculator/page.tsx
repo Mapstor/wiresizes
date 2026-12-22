@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { Byline } from '@/components/content/Byline';
+import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
 import { SourceLine } from '@/components/content/SourceLine';
@@ -39,12 +40,13 @@ import { assertNominal } from '@/lib/verified/us-nominal-voltages';
 // description, I = P ÷ (V × PF) or I = V ÷ R): the converter in the look (D-33, D-35), every number from the power engine
 // (convertToAmps, ampsFromResistance) or the registry, with its source in data-src. I = P ÷ (V × PF) (EIA Glossary), on
 // three-phase ÷ (√3 × V × PF) (DOE/GO-10097-517); I = V ÷ R and P = V × I (NIST SP 330: Ω = V/A, W = V·A). Worked
-// example = golden "power" case 4500 W at 240 V, and the same element as its 12.8 Ω resistance (R = V² ÷ P).
+// example = golden "power" case 4500 W at 240 V, and the same element as its 12.8 Ω resistance (R = V² ÷ P). WSZ-049 adds
+// the chart by voltage and watts, for the searches that name a voltage and no load.
 const ROUTE = '/calculators/volts-to-amps-calculator';
 const URL = `https://wiresizes.com${ROUTE}`;
-const TITLE = 'Volts to Amps Calculator: From Watts or Ohms';
+const TITLE = 'Volts to Amps Calculator and Chart: From Watts or Ohms';
 const DESCRIPTION =
-  'Volts alone don’t give amps: you also need the power or the resistance. I = P ÷ (V × PF), or I = V ÷ R by Ohm’s law. 4500 W at 240 V is 18.75 A.';
+  'Volts alone don’t give amps: you also need the watts or the ohms. I = P ÷ (V × PF), or I = V ÷ R. 4500 W at 240 V is 18.75 A. Chart from 12 to 480 V.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -85,7 +87,18 @@ const AT_208_R = byOhms(LOW_V, VA_CHART_OHMS);
 const AT_120 = byPower({ phases: 1, volts: 120, known: 'kw-pf', kw: 1.5, pf: 1 });
 assertNominal([LOW_V, AT_120.volts], 'volts to amps example voltages');
 
+/** The chart: battery voltages, then the nominal voltages of a building's wiring, at power factor 1. */
+const CHART_DC_VOLTS = [12, 24, 48];
+const CHART_AC_VOLTS = [120, 208, 240, 277, 480];
+const CHART_WATTS = [100, 500, 1000, 1500, 3000, 5000];
+assertNominal(CHART_AC_VOLTS, 'volts to amps chart voltages');
+const chartAmps = (volts: number, watts: number) => byPower({ phases: 1, volts, known: 'kw-pf', kw: watts / 1000, pf: 1 }).amps;
+const Q_240 = { volts: 240, watts: 1500 };
+const HALF = chartAmps(AT_120.volts, Q_240.watts) / chartAmps(Q_240.volts, Q_240.watts);
+if (Math.abs(HALF - 2) > 1e-9) throw new Error('volts to amps page: 240 V no longer halves the current of 120 V');
+
 const TOC: ([string, string] | [string, string, string])[] = [
+  ['chart', 'Volts to amps chart', CALC],
   ['two-ways', 'Two ways to get the current'],
   ['example', 'One heater, both ways', CALC],
   ['three-phase', 'On three-phase'],
@@ -112,7 +125,6 @@ export default function VoltsToAmpsPage() {
           <p className={clsx(LOOK_LEAD, 'mt-5')}>
             Enter the voltage and either the load&apos;s power or its resistance to get the current it draws.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -145,6 +157,60 @@ export default function VoltsToAmpsPage() {
 
         <LookGuideBody className="mt-14 border-t border-cut-rule pt-10">
           <OnThisPage items={TOC} />
+
+          <section aria-labelledby="chart" className="space-y-5">
+            <h2 id="chart" className={H2} data-src={CALC}>
+              Volts to amps chart
+            </h2>
+            <p className={P} data-src={CALC}>
+              Find the voltage on the left and the load&apos;s watts along the top. The amps are for DC, or for a single-phase AC load at power
+              factor <Num v={1} src={CALC} />, such as a heater.
+            </p>
+            <DataTable id="volts-chart" variant="ruled" dense src={CALC} caption="Amps by voltage and watts, at power factor 1">
+              <thead>
+                <tr>
+                  <th scope="col" rowSpan={2} className={clsx(RTH, RSTICKY_TH)}>
+                    Volts
+                  </th>
+                  <th scope="colgroup" colSpan={CHART_WATTS.length} className={clsx(RTH, '!text-center')}>
+                    Load in watts
+                  </th>
+                </tr>
+                <tr>
+                  {CHART_WATTS.map((w) => (
+                    <th key={w} scope="col" className={clsx(RTH, 'sm:!min-w-0')}>
+                      <Val v={w} unit="W" src={CALC} unitFromSm />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[...CHART_DC_VOLTS, ...CHART_AC_VOLTS].map((v) => (
+                  <tr key={v}>
+                    <th scope="row" className={RSTICKY_TD}>
+                      <Val v={v} unit="V" src={CHART_AC_VOLTS.includes(v) ? VOLTS : CALC} />
+                    </th>
+                    {CHART_WATTS.map((w) => (
+                      <td key={w} className={RTD}>
+                        <Val v={chartAmps(v, w)} unit="A" src={CALC} format={{ sig: 3 }} unitFromSm />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+            <p className={P}>
+              Starting from kilowatts, the{' '}
+              <Link href="/calculators/kilowatts-to-amps-calculator#chart" className={LINK}>
+                kW to amps chart
+              </Link>{' '}
+              adds three-phase, the breaker and the wire. For the power a current gives, use the{' '}
+              <Link href="/calculators/amps-to-watts-calculator" className={LINK}>
+                amps to watts calculator
+              </Link>
+              .
+            </p>
+          </section>
 
           <section aria-labelledby="two-ways" className="space-y-4">
             <h2 id="two-ways" className={H2}>
@@ -216,6 +282,13 @@ export default function VoltsToAmpsPage() {
               </p>
             </div>
             <div className="space-y-1.5">
+              <h3 className={H3}>How many amps is {V(Q_240.volts)}?</h3>
+              <p className={P} data-src={CALC}>
+                The load decides: <Val v={Q_240.watts} unit="W" src={CALC} /> at {V(Q_240.volts)} draws{' '}
+                {A(chartAmps(Q_240.volts, Q_240.watts))}, half of what the same watts draw at {V(AT_120.volts)}.
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <h3 className={H3}>How do you convert volts to amps?</h3>
               <p className={P} data-src={SI}>
                 Divide the watts by the volts (and by the power factor on AC), or divide the volts by the ohms. Without the power or the
@@ -261,6 +334,7 @@ export default function VoltsToAmpsPage() {
               describes each source and how the calculated values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

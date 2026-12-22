@@ -49,9 +49,12 @@ import { attribution, attributionParts, coverage, nextCheck } from '@/lib/verifi
 import { NEC_2026_DOMAIN, NEC_2026_EFFECTIVE, NEC_2026_ISSUANCE_DOMAIN, NEC_2026_ISSUED, NEC_2026_MIN_SIZES } from '@/lib/verified/nec-2026-edition';
 import { formatDate } from '@/lib/page-dates';
 import { ADOPTION_AS_OF, ADOPTION_TABLE_HREF, joinNames, NEC_ADOPTION_DOMAIN, NOT_VERIFIED, stateName } from '@/lib/verified/nec-adoption';
+import { STRANDED_SIZES, STRANDED_TEMP_C } from '@/lib/verified/stranded';
+import { utility } from '@/lib/verified/utility-service-conduit';
 import { PageTitle } from '@/components/look/PageTitle';
 import { LOOK_BYLINE, LOOK_BYLINE_LINK, LOOK_H2, LOOK_H3, LOOK_LINK, LOOK_PAGE } from '@/components/look/styles';
 
+const PGE_ROWS = utility('pge').rows;
 /** Small counts written out in running text. */
 const COUNT_WORDS: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };
 
@@ -240,7 +243,7 @@ function SourceSection({ domain, children }: { domain: string; children: ReactNo
 function Limits({ children }: { children: ReactNode }) {
   return (
     <>
-      <h3 className={H3}>Limits</h3>
+      <h3 className={clsx(H3, '!mt-7')}>Limits</h3>
       <ul className={LIST}>{children}</ul>
     </>
   );
@@ -301,7 +304,6 @@ export default function MethodologyPage() {
     <div className="container pb-16">
       <header className="pt-10 sm:pt-12">
         <PageTitle main="Methodology" sub="sources and formulas" joiner=": " />
-        <Byline route={METHODOLOGY_ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
       </header>
       <article className="mt-10 max-w-[35rem] space-y-6 text-[17px] leading-[1.65] text-ink">
 
@@ -416,8 +418,11 @@ export default function MethodologyPage() {
               , which takes the insulation rating.
             </li>
             <li>
-              A load is entered as all continuous or all noncontinuous, and you enter the count of current-carrying
-              conductors: the rules for whether neutral and ground wires count are not covered.
+              A load is entered as all continuous or all noncontinuous, and you enter the count of{' '}
+              <Link href="/guides/nec-table-310-16#counting" className={LINK}>
+                current-carrying conductors
+              </Link>
+              .
             </li>
           </Limits>
         </section>
@@ -1070,6 +1075,21 @@ export default function MethodologyPage() {
           </Limits>
         </SourceSection>
 
+        <SourceSection domain="stranded-resistance-75c">
+          <p>
+            NIST&apos;s wire tables are for solid conductors. For stranded wire the wire resistance calculator reads Table 212.1 of Michigan State
+            University&apos;s Electrical Tech Note 212, which gives the direct-current resistance of copper and aluminum at{' '}
+            <Val v={STRANDED_TEMP_C} unit="°C" src="stranded-resistance-75c" /> from <Size s={STRANDED_SIZES[0]} /> to{' '}
+            <Size s={STRANDED_SIZES[STRANDED_SIZES.length - 1]} />, to three figures. Values at other temperatures follow NIST&apos;s temperature
+            coefficients for the two metals.
+          </p>
+          <SourceFacts s={section('stranded-resistance-75c')} />
+          <Limits>
+            <li>The note names no coating and no stranding class. For tinned or finely stranded wire, use the maker&apos;s data sheet.</li>
+            <li>The other calculators use the solid values.</li>
+          </Limits>
+        </SourceSection>
+
         <SourceSection domain="nec-310-16">
           <p>
             Table 310.16 of the NEC (2023) gives the allowable ampacity of insulated conductors from{' '}
@@ -1142,10 +1162,20 @@ export default function MethodologyPage() {
               Where the table has no factor for an ambient temperature, that insulation rating is not permitted there,
               and the calculator says so.
             </li>
-            <li>
-              You enter the number of current-carrying conductors. The rules for whether neutral and ground wires
-              count are not covered yet.
-            </li>
+            <li>You enter the number of current-carrying conductors; the next section says which wires count.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-310-15-counting">
+          <p>
+            Table 310.15(C)(1) goes by the number of current-carrying conductors, and three rules of the 2023 NEC say which
+            wires those are: 310.15(C)(1) with the table&apos;s note, 310.15(E) for neutrals and 310.15(F) for grounding and
+            bonding conductors. They were read in NFPA&apos;s First Draft of the 2023 edition, whose First Revision 8336
+            rewrote the whole section and passed ballot; no later revision of that cycle touched it.
+          </p>
+          <SourceFacts s={section('nec-310-15-counting')} />
+          <Limits>
+            <li>The separate rules for cable trays, for AC and MC cable and for wires leaving a trench are not shown.</li>
           </Limits>
         </SourceSection>
 
@@ -1479,6 +1509,36 @@ export default function MethodologyPage() {
           </Limits>
         </SourceSection>
 
+        <SourceSection domain="utility-pge-063927">
+          <p>
+            Where a utility pulls its own cable to a house, its service rules set the conduit, not the NEC&apos;s fill tables. PG&amp;E&apos;s document
+            063927 (Revision 28, July 2026) covers residential underground services in its territory: the applicant installs the conduit and PG&amp;E
+            the cable, and Table 3 lists the conduit by the rating of the main panel. The site shows its rows from{' '}
+            <Val v={PGE_ROWS[0].from_a} unit="A" src="utility-pge-063927" /> to{' '}
+            <Val v={PGE_ROWS[PGE_ROWS.length - 1].to_a} unit="A" src="utility-pge-063927" />.
+          </p>
+          <SourceFacts s={section('utility-pge-063927')} />
+          <Limits>
+            <li>An example of one utility&apos;s rules. For a service of 75 ft or longer PG&amp;E asks to be contacted first.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="utility-idaho-power-conduit">
+          <p>
+            Idaho Power&apos;s conduit requirements for underground residential services (April 2026) name the conduit size by service rating on
+            page 3, gray PVC of Schedule 40 or 80, and a larger one where the company directs it. The site quotes the two sizes.
+          </p>
+          <SourceFacts s={section('utility-idaho-power-conduit')} />
+        </SourceSection>
+
+        <SourceSection domain="utility-pse-1218">
+          <p>
+            Puget Sound Energy&apos;s Electric Service Handbook (form 1218, March 2026) gives one minimum for the service line conduit of a
+            single-family house, in gray Schedule 40 PVC, whatever the run.
+          </p>
+          <SourceFacts s={section('utility-pse-1218')} />
+        </SourceSection>
+
         <SourceSection domain="nec-551-rv-demand">
           <p>
             Part VI of Article 551 of the NEC (2023) covers RV parks: 551.71 sets the receptacles each site has and where they need GFCI
@@ -1594,8 +1654,8 @@ export default function MethodologyPage() {
           </p>
           <Limits>
             <li>
-              The ampacity rule for UF cable and whether grounding conductors count are not covered yet: no
-              NFPA document for the 2026 edition reprints their 2023 text.
+              The ampacity rule for UF cable is not covered yet: no NFPA document for the 2026 edition reprints its 2023
+              text.
             </li>
           </Limits>
         </SourceSection>
@@ -2072,7 +2132,7 @@ export default function MethodologyPage() {
             tables, has not yet been checked in full against a document that can be cited:
           </p>
           <ul className={LIST}>
-            <li>The ampacity rule for UF cable, and whether ground wires count as current-carrying.</li>
+            <li>The ampacity rule for UF cable.</li>
             <li>Stranded conductor dimensions, and the AC resistance and reactance of conductors.</li>
             <li>Conduit fill for conductors of different sizes, which needs the NEC&apos;s conduit and wire area tables.</li>
             <li>
@@ -2105,6 +2165,7 @@ export default function MethodologyPage() {
             Association. wiresizes.com is not affiliated with or endorsed by NFPA.
           </p>
         </section>
+        <Byline route={METHODOLOGY_ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
       </article>
       <BasicPageSchema path={METHODOLOGY_ROUTE} name={TITLE} description={DESCRIPTION} authored />
     </div>

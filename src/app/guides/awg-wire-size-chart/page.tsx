@@ -338,7 +338,6 @@ export default function AwgWireSizeChartPage() {
             moves up between the answer and the spiral, and the page list follows the spiral (.table-first, WSZ-048, D-47). */}
         <header className="tf-head pt-10 sm:pt-12">
           <PageTitle main="AWG Wire Size Chart" sub="Diameter, Area, Resistance and Ampacity" joiner=": " />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="tf-contents mt-6 grid items-center gap-6 lg:grid-cols-[330px_minmax(0,1fr)] lg:gap-9">
@@ -397,13 +396,13 @@ export default function AwgWireSizeChartPage() {
                     <th scope="col" rowSpan={2} className={clsx(RTH, RSTICKY_TH)}>
                       AWG
                     </th>
-                    <th scope="colgroup" colSpan={2} className={clsx(RTH, CONTENT_WIDTH, 'text-center')}>
+                    <th scope="colgroup" colSpan={2} className={clsx(RTH, CONTENT_WIDTH, '!text-center')}>
                       Diameter
                     </th>
                     <th scope="col" rowSpan={2} className={clsx(RTH, CONTENT_WIDTH)}>
                       Area, mm²
                     </th>
-                    <th scope="colgroup" colSpan={3} className={clsx(RTH, CONTENT_WIDTH, 'text-center')}>
+                    <th scope="colgroup" colSpan={3} className={clsx(RTH, CONTENT_WIDTH, '!text-center')}>
                       Copper ampacity, A
                     </th>
                     <th scope="col" rowSpan={2} className={clsx(RTH, CONTENT_WIDTH, 'sm:max-w-[7.5rem]')}>
@@ -474,6 +473,17 @@ export default function AwgWireSizeChartPage() {
                 <Size s="10" /> copper at <Val v={limit14 as number} unit="A" src={OCPD} />, <Val v={limit12 as number} unit="A" src={OCPD} /> and{' '}
                 <Val v={limit10 as number} unit="A" src={OCPD} />.
               </p>
+              <p className={P}>
+                How many wires of a size fit in a pipe depends on their insulation too: the{' '}
+                <Link href="/calculators/conduit-fill-calculator" className={LINK}>
+                  conduit fill calculator
+                </Link>{' '}
+                counts them, and the{' '}
+                <Link href="/calculators/box-fill-calculator" className={LINK}>
+                  box fill calculator
+                </Link>{' '}
+                does the same for an outlet box.
+              </p>
               <p className={clsx(P, 'pt-4')}>
                 Above <Size s="4/0" />, sizes are named by area in thousands of circular mils (kcmil). Copper resistances in this table are
                 calculated from the NIST copper and aluminum constants for a solid conductor of the same area.
@@ -487,10 +497,10 @@ export default function AwgWireSizeChartPage() {
                     <th scope="col" rowSpan={2} className={clsx(RTH, CONTENT_WIDTH)}>
                       Area, mm²
                     </th>
-                    <th scope="colgroup" colSpan={3} className={clsx(RTH, CONTENT_WIDTH, 'text-center')}>
+                    <th scope="colgroup" colSpan={3} className={clsx(RTH, CONTENT_WIDTH, '!text-center')}>
                       Copper ampacity, A
                     </th>
-                    <th scope="colgroup" colSpan={2} className={clsx(RTH, CONTENT_WIDTH, 'text-center')}>
+                    <th scope="colgroup" colSpan={2} className={clsx(RTH, CONTENT_WIDTH, '!text-center')}>
                       Ω per 1,000 ft (calculated)
                     </th>
                   </tr>
@@ -785,25 +795,25 @@ export default function AwgWireSizeChartPage() {
                     <th scope="col" rowSpan={2} className={clsx(RTH, RSTICKY_TH)}>
                       AWG
                     </th>
-                    <th scope="colgroup" colSpan={3} className={clsx(RTH, 'text-center')}>
+                    <th scope="colgroup" colSpan={3} className={clsx(RTH, '!text-center')}>
                       Ω per 1,000 ft
                     </th>
                     <th scope="col" rowSpan={2} className={RTH}>
-                      Copper 20 °C, Ω per km
+                      Copper <span className="whitespace-nowrap">20 °C</span>, Ω per km
                     </th>
-                    <th scope="colgroup" colSpan={2} className={clsx(RTH, 'text-center')}>
+                    <th scope="colgroup" colSpan={2} className={clsx(RTH, '!text-center')}>
                       Copper weight
                     </th>
                   </tr>
                   <tr>
                     <th scope="col" className={RTH}>
-                      Copper 20 °C
+                      Copper <span className="whitespace-nowrap">20 °C</span>
                     </th>
                     <th scope="col" className={RTH}>
-                      Copper 75 °C (calculated)
+                      Copper <span className="whitespace-nowrap">75 °C</span> (calculated)
                     </th>
                     <th scope="col" className={RTH}>
-                      Aluminum 20 °C (calculated)
+                      Aluminum <span className="whitespace-nowrap">20 °C</span> (calculated)
                     </th>
                     <th scope="col" className={RTH}>
                       lb per 1,000 ft
@@ -982,6 +992,7 @@ export default function AwgWireSizeChartPage() {
                 NEC® are registered trademarks of the National Fire Protection Association; NEC values are shown as data with attribution.
               </p>
             </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

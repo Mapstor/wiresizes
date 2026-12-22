@@ -96,7 +96,7 @@
   {
    "ref": "310.15(F)",
    "edition": "2023",
-   "status": "UNVERIFIED: no 2026-cycle public input or First Revision reprints it. Not on the section allowlist; no page states whether grounding or bonding conductors are counted",
+   "status": "UNVERIFIED here: no 2026-cycle public input or First Revision reprints it. Verified on 2026-12-22 from the 2023 cycle's own First Draft: data/verified/nec-310-15-counting-2023.json",
    "rule_summary": null,
    "values": {},
    "quote_segments": [],
@@ -107,6 +107,6 @@
  "render": [
   "334.80: NM and NMC cable at the 60 °C column; 90 °C only as the starting point for correction and adjustment, final value capped at 60 °C; bundling rule for more than two cables (VERIFIED-2023).",
   "310.15(E) items (1)-(3) in plain words (VERIFIED-2023).",
-  "Never 340.80 or 310.15(F)."
+  "Never 340.80. 310.15(F) only from nec-310-15-counting."
  ]
 }

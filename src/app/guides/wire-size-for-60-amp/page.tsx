@@ -3,6 +3,7 @@ import Link from '@/components/look/SiteLink';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
 import { Figure } from '@/components/content/Figure';
+import { Trade } from '@/components/content/ServiceConduit';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -30,6 +31,7 @@ import { AMP_VOLTS, DROP_50_LENGTHS, wireSizeLink } from '@/lib/amp-guide';
 import { GUIDE_60, LOW_VOLTS } from '@/lib/amp-guides';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { CONDUIT_FILL_DOMAIN, circuitConduit } from '@/lib/service-conduit';
 import { NEXT_SIZE_UP_MAX_A } from '@/lib/verified/nec-240-4-d';
 import { CONTINUOUS_LOAD_PERCENT, VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 import { EV_OCPD_PERCENT } from '@/lib/verified/nec-625';
@@ -46,6 +48,10 @@ const URL = `https://wiresizes.com${ROUTE}`;
 
 const G = GUIDE_60;
 const { nm: NM, c75: C75, run: RUN, below: B, belowAl: BA } = G;
+// "conduit size for 60 amp" (research/kw): Annex C settles both sizes for two hots, a neutral and a smaller ground wire
+const FILL = CONDUIT_FILL_DOMAIN;
+const PIPE_60 = circuitConduit(NM.cu.size);
+const PIPE_75 = circuitConduit(C75.cu.size);
 
 const TITLE = `Wire Size for ${G.ratingA} Amp Breaker: ${NM.cu.size} or ${C75.cu.size} AWG Copper`;
 const DESCRIPTION =
@@ -105,7 +111,6 @@ export default function WireSizeFor60AmpPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main={`Wire Size for ${G.ratingA} Amp Breaker`} sub={`${NM.cu.size} or ${C75.cu.size} AWG Copper`} joiner=": " src={AMP} />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -278,7 +283,11 @@ export default function WireSizeFor60AmpPage() {
               <Link href={wireSizeLink(G.ratingA, { length: RUN.lengthFt })} className={LINK}>
                 wire size calculator
               </Link>{' '}
-              finds the size for your length and load.
+              finds the size for your length and load. For a feeder already in place, the{' '}
+              <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+                voltage drop calculator
+              </Link>{' '}
+              gives the volts it loses at any current.
             </p>
           </section>
 
@@ -364,11 +373,26 @@ export default function WireSizeFor60AmpPage() {
                 <Pair cu={G.egc.cu} al={G.egc.al} />, from the <A v={G.egc.rowA} src={GND} /> row of Table 250.122, run with the feeder.
               </p>
             </div>
+            <div className="space-y-1.5">
+              <h3 className={H3} data-src={OCPD}>
+                What size conduit for a <A v={G.ratingA} /> circuit or subpanel?
+              </h3>
+              <p className={P} data-src={FILL}>
+                In EMT, rigid metal conduit or Schedule 40 PVC, <Trade t={PIPE_60.common} metric /> for <Size s={NM.cu.size} /> copper THWN-2 and{' '}
+                <Trade t={PIPE_75.common} metric /> for <Size s={C75.cu.size} />. Each holds four conductors of its size by the NEC&apos;s Annex C,
+                so two hots, a neutral and a smaller ground wire fit. In Schedule 80 PVC, four take <Trade t={PIPE_60.pvc80} /> and{' '}
+                <Trade t={PIPE_75.pvc80} />. The{' '}
+                <Link href="/calculators/conduit-fill-calculator" className={LINK}>
+                  conduit fill calculator
+                </Link>{' '}
+                counts other wires and raceways.
+              </p>
+            </div>
           </section>
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[AMP, TERM, CABLE, OCPD, LOAD, GND, SVC, SEP, OUTB, EV, SPAS, RES]}
+              domains={[AMP, TERM, CABLE, OCPD, LOAD, GND, SVC, SEP, OUTB, FILL, EV, SPAS, RES]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -383,6 +407,7 @@ export default function WireSizeFor60AmpPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

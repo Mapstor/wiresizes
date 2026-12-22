@@ -135,6 +135,11 @@
     scroll-behavior: smooth;
   }
 
+  /* no paragraph ends on one lonely word, where the browser can help it (WSZ-049) */
+  main :is(p, li, dd) {
+    text-wrap: pretty;
+  }
+
   body {
     font-family: theme('fontFamily.sans');
     background-color: rgb(var(--color-background));

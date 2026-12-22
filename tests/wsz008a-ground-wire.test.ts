@@ -21,7 +21,8 @@ interface GoldenCase {
 }
 const cases = golden.cases as unknown as GoldenCase[];
 const ROUTE = '/calculators/ground-wire-calculator';
-const CITED = ['nec-250-grounding', 'nec-240-ocpd', 'nec-310-12', 'awg-geometry'];
+// nec-314-16-box-fill since the page says how ground wires count in a box (WSZ-049)
+const CITED = ['nec-250-grounding', 'nec-240-ocpd', 'nec-310-12', 'awg-geometry', 'nec-314-16-box-fill'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
 describe('WSZ-008a equipment grounding conductor (Table 250.122, 250.122(B))', () => {
@@ -101,7 +102,7 @@ describe('WSZ-008a sources and removals', () => {
   const page = read('../src/app/calculators/ground-wire-calculator/page.tsx');
   const tool = read('../src/components/calculators/GroundWireTool.tsx');
 
-  it('/methodology, the registry and the page map list the page under its four sources', () => {
+  it('/methodology, the registry and the page map list the page under its five sources', () => {
     const listed = METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain);
     assert.deepEqual([...listed].sort(), [...CITED].sort());
     for (const d of CITED) {

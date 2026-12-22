@@ -465,7 +465,6 @@ export default function NecEditionByStatePage() {
             )
           </span>
         </h1>
-        <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
       </header>
 
       <div className="mt-6 grid items-start gap-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-10">
@@ -791,6 +790,7 @@ export default function NecEditionByStatePage() {
           Association; wiresizes.com is not affiliated with or endorsed by NFPA.
         </p>
       </section>
+        <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
       </LookGuideBody>
     </article>
     </div>

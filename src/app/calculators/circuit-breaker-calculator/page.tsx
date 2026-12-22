@@ -173,7 +173,6 @@ export default function CircuitBreakerCalculatorPage() {
             The smallest standard breaker or fuse for a load, with continuous loads at <Val v={CONTINUOUS_LOAD_PERCENT} unit="%" src={CONT} />, and the
             wire and ground wire it needs.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -426,6 +425,7 @@ export default function CircuitBreakerCalculatorPage() {
               affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

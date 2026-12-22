@@ -264,7 +264,6 @@ export default function RvHookupCalculatorPage() {
             The wire for a 30 A or 50 A RV outlet at a house, with the voltage drop over your run, and the calculated load of an RV park feeder
             from NEC 551.73.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -460,6 +459,7 @@ export default function RvHookupCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>
