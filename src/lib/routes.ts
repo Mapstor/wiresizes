@@ -97,6 +97,12 @@ export const ROUTES: readonly SiteRoute[] = [
     line: 'Copper wire size for a low-voltage DC circuit from the load, the one-way length and your voltage-drop target, checked against the current.',
   },
   {
+    path: '/calculators/landscape-lighting-voltage-drop-calculator',
+    group: 'wire-sizing',
+    name: 'Landscape Lighting Calculator',
+    line: 'The voltage at every light on a low-voltage cable, drawn as you type, the wire size that keeps the last one above your limit, and five ways to wire the same lights.',
+  },
+  {
     path: '/calculators/rv-hookup-calculator',
     group: 'wire-sizing',
     name: 'RV Hookup Calculator',
@@ -203,6 +209,12 @@ export const ROUTES: readonly SiteRoute[] = [
     group: 'conversions',
     name: "Ohm's Law Calculator",
     line: 'Any two of volts, amps, ohms and watts give the other two, with all twelve formulas.',
+  },
+  {
+    path: '/calculators/resistor-voltage-drop-calculator',
+    group: 'conversions',
+    name: 'Resistor Voltage Drop Calculator',
+    line: 'The voltage drop across each resistor of a series or parallel circuit, with the circuit drawn, and the resistor that lowers a voltage or runs an LED.',
   },
   {
     path: '/calculators/btu-to-watts-calculator',

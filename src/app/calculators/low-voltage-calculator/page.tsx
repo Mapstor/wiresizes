@@ -380,6 +380,13 @@ export default function LowVoltageCalculatorPage() {
               gives the corrections. Smallest in that column is <Size s="14" /> at <Val v={table31016('14', 'cu_60') as number} unit="A" src={AMP} />.
             </p>
             <p className={P}>
+              <strong>One load at the end of the run.</strong> For lights spread along a cable the{' '}
+              <Link href="/calculators/landscape-lighting-voltage-drop-calculator" className={LINK}>
+                landscape lighting calculator
+              </Link>{' '}
+              works out the voltage at each and the wire size for the last one.
+            </p>
+            <p className={P}>
               <strong>Not covered:</strong> boats, vehicles and RVs follow wiring standards of their own, and the fuse or breaker that protects
               the run is a separate choice.
             </p>

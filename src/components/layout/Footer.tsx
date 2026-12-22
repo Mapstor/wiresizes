@@ -22,11 +22,13 @@ const footerLinks = {
     { name: 'Horsepower to Amps', href: '/calculators/horsepower-to-amps-calculator' },
     { name: 'BTU to Watts', href: '/calculators/btu-to-watts-calculator' },
     { name: "Ohm's Law Calculator", href: '/calculators/ohms-law-calculator' },
+    { name: 'Resistor Voltage Drop', href: '/calculators/resistor-voltage-drop-calculator' },
     { name: 'View All Conversions', href: '/calculators', isViewAll: true },
   ],
   advancedCalculators: [
     { name: 'Three Phase Calculator', href: '/calculators/three-phase-calculator' },
     { name: 'Low Voltage Calculator', href: '/calculators/low-voltage-calculator' },
+    { name: 'Landscape Lighting Calculator', href: '/calculators/landscape-lighting-voltage-drop-calculator' },
     { name: 'Service Entrance Calculator', href: '/calculators/service-entrance-calculator' },
     { name: 'Garage Subpanel Calculator', href: '/calculators/garage-subpanel-calculator' },
     { name: 'Box Fill Calculator', href: '/calculators/box-fill-calculator' },

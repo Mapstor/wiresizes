@@ -58,7 +58,7 @@ describe('every calculator uses the shared moves', () => {
   const tools = readdirSync(join(repoRoot, 'src/components/calculators')).filter((f) => f.endsWith('Tool.tsx'));
 
   it('Calculate goes through focusResults, from a heading inside the result section', () => {
-    assert.equal(tools.length, 24);
+    assert.equal(tools.length, 26);
     for (const file of tools) {
       const src = read(`src/components/calculators/${file}`);
       assert.match(src, /focusResults\(headingRef\.current\)/, file);

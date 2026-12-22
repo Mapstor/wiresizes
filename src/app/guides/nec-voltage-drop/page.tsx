@@ -595,7 +595,11 @@ export default function NecVoltageDropPage() {
                 <Link href="/calculators/low-voltage-calculator" className={LINK}>
                   low voltage calculator
                 </Link>{' '}
-                takes any target.
+                takes any target, and the{' '}
+                <Link href="/calculators/landscape-lighting-voltage-drop-calculator" className={LINK}>
+                  landscape lighting calculator
+                </Link>{' '}
+                shows what each light on a cable gets.
               </p>
             </div>
           </section>

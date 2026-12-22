@@ -26,6 +26,8 @@ const CIRCUIT_BREAKER = '/calculators/circuit-breaker-calculator';
 const GROUND_WIRE = '/calculators/ground-wire-calculator';
 const WIRE_RESISTANCE = '/calculators/wire-resistance-calculator';
 const LOW_VOLTAGE = '/calculators/low-voltage-calculator';
+const LANDSCAPE = '/calculators/landscape-lighting-voltage-drop-calculator';
+const RESISTOR = '/calculators/resistor-voltage-drop-calculator';
 const THREE_PHASE = '/calculators/three-phase-calculator';
 const SINGLE_VS_THREE = '/guides/single-vs-three-phase';
 const KW_TO_AMPS = '/calculators/kilowatts-to-amps-calculator';
@@ -91,7 +93,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'ac-dc-impedance',
     domain: 'nec-ch9-t8-t9',
     title: 'Resistance, reactance and voltage drop from NEC Chapter 9',
-    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE],
   },
   {
     id: 'stranded-resistance',
@@ -103,7 +105,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'ampacity',
     domain: 'nec-310-16',
     title: 'Ampacity',
-    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS],
+    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE],
   },
   {
     id: 'corrections',
@@ -127,7 +129,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'small-conductors',
     domain: 'nec-240-4-d',
     title: 'Small-conductor limits',
-    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, AWG_CHART, TABLE_310_16, HOME, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, VOLTAGE_DROP, DROP_CHART, DROP_FORMULA, THREE_PHASE_DROP, METALS],
+    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, AWG_CHART, TABLE_310_16, HOME, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, VOLTAGE_DROP, DROP_CHART, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE],
   },
   {
     id: 'breaker-ratings',
@@ -139,13 +141,13 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'continuous-loads',
     domain: 'nec-continuous-load',
     title: 'Continuous loads and the voltage-drop note',
-    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, VOLTAGE_DROP, LOW_VOLTAGE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS],
+    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, VOLTAGE_DROP, LOW_VOLTAGE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE],
   },
   {
     id: 'voltage-drop-notes',
     domain: 'nec-210-19-note',
     title: 'The voltage-drop note for branch circuits',
-    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, LANDSCAPE],
   },
   {
     id: 'voltage-drop-rules',
@@ -200,6 +202,12 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     domain: 'abyc-e11',
     title: 'Voltage drop on boats',
     citedOn: [DROP_CHART, NEC_DROP],
+  },
+  {
+    id: 'low-voltage-lighting',
+    domain: 'nec-411',
+    title: 'Low-voltage lighting, NEC Article 411',
+    citedOn: [LANDSCAPE],
   },
   {
     id: 'grounding',
@@ -397,13 +405,25 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'power-factor-correction',
     domain: 'doe-power-factor-cost',
     title: 'Power factor correction',
-    citedOn: [THREE_PHASE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, WATTS_TO_AMPS, HP_TO_AMPS, POWER_CALCS],
+    citedOn: [THREE_PHASE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, WATTS_TO_AMPS, HP_TO_AMPS, POWER_CALCS, LANDSCAPE],
   },
   {
     id: 'circuits',
     domain: 'doe-electrical-science',
     title: 'Current, voltage and power in a circuit',
-    citedOn: [VOLTAGE_DROP, DROP_CHART, DROP_FORMULA],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, DROP_FORMULA, LANDSCAPE, RESISTOR],
+  },
+  {
+    id: 'meters',
+    domain: 'doe-test-instruments',
+    title: 'Voltmeters and ammeters',
+    citedOn: [RESISTOR],
+  },
+  {
+    id: 'resistor-values',
+    domain: 'e-series',
+    title: 'Standard resistor values',
+    citedOn: [RESISTOR],
   },
   {
     id: 'motor-voltage',
