@@ -10,6 +10,7 @@ import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { ValueBars } from '@/components/look/ValueBars';
 import type { ValueBarRow } from '@/components/look/ValueBars';
@@ -413,174 +414,177 @@ function Result({
   ];
 
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        {headline === 'amps' ? 'Current in each line' : headline === 'kw' ? 'Real power' : 'Power factor'} of a balanced three-phase load at{' '}
-        {vShown} line to line:{' '}
-        {known === 'kw-pf' && (
-          <>
-            {P} at power factor {PF}
-          </>
-        )}
-        {known === 'kva-pf' && (
-          <>
-            {S} at power factor {PF}
-          </>
-        )}
-        {known === 'amps-pf' && (
-          <>
-            {I} per line at power factor {PF}
-          </>
-        )}
-        {known === 'kw-kva' && (
-          <>
-            {P} and {S}
-          </>
-        )}
-        {known === 'kw-amps' && (
-          <>
-            {P} at {I} per line
-          </>
-        )}
-      </h2>
-      <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]">
-        {headline === 'amps' ? I : headline === 'kw' ? P : PF}
-      </p>
-      <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
-        {headline === 'amps' && (
-          <>
-            in each of the three lines. The load draws {S} of apparent power: {P} of real power, which does the work, and {Q} of reactive
-            power.
-          </>
-        )}
-        {headline === 'kw' && (
-          <>
-            of real power, the part that does the work. The load draws {S} of apparent power and {Q} of reactive power.
-          </>
-        )}
-        {headline === 'pf' && (
-          <>
-            is the power factor: the {P} of real power divided by the {S} of apparent power. The reactive power is {Q}.
-          </>
-        )}
-      </p>
-
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">The load&apos;s values</caption>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.key} className="border-b border-cut-rule first:border-t-2 first:border-t-ink">
-                <th scope="row" className="py-2 pr-4 text-left font-normal">
-                  {row.label}
-                </th>
-                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">{row.value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
-        {known === 'kw-pf' && (
-          <p data-src={DOE}>
-            <strong>The current:</strong> I = P ÷ (√3 × V × PF) = <Val v={sKw * 1000} unit="W" src={CALC} /> ÷ (√3 × {vShown} × {PF}){' '}
-            {eq(r.amps, (sKw * 1000) / (SQRT3 * volts * sPf))} {I}.
-          </p>
-        )}
-        {(known === 'kva-pf' || known === 'kw-kva') && (
-          <p data-src={MIT}>
-            <strong>The current:</strong> I = S ÷ (√3 × V) = <Val v={sKva * 1000} unit="VA" src={CALC} /> ÷ (√3 × {vShown}){' '}
-            {eq(r.amps, (sKva * 1000) / (SQRT3 * volts))} {I}.
-          </p>
-        )}
-        {(known === 'amps-pf' || known === 'kw-amps') && (
-          <p data-src={MIT}>
-            <strong>The apparent power:</strong> S = √3 × V × I = √3 × {vShown} × {I} {eq(r.kva, (SQRT3 * volts * sAmps) / 1000)} {S}.
-          </p>
-        )}
-        {known === 'kw-pf' && (
-          <p data-src={EIA}>
-            <strong>The apparent power:</strong> S = P ÷ PF = {P} ÷ {PF} {eq(r.kva, sKw / sPf)} {S}.
-          </p>
-        )}
-        {(known === 'kva-pf' || known === 'amps-pf') && (
-          <p data-src={EIA}>
-            <strong>The real power:</strong> P = S × PF = {S} × {PF} {eq(r.kw, sKva * sPf)} {P}.
-          </p>
-        )}
-        {(known === 'kw-kva' || known === 'kw-amps') && (
-          <p data-src={EIA}>
-            <strong>The power factor:</strong> PF = P ÷ S = {P} ÷ {S} {eq(r.pf, sKw / sKva)} {PF}.
-          </p>
-        )}
-        <p data-src={PFC}>
-          <strong>The reactive power:</strong> Q = √(S² − P²) = √(({S})² − ({P})²) {eq(r.kvar, Math.sqrt(Math.max(0, sKva * sKva - sKw * sKw)))} {Q}. It
-          acts at a right angle to the real power, so the three powers form a right triangle with S as its long side.
-        </p>
-        <p data-src={MIT}>
-          √3, about <Num v={r4(SQRT3)} src={CALC} />, is the ratio of the line-to-line to the line-to-neutral voltage.
-          {r.wye && (
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          {headline === 'amps' ? 'Current in each line' : headline === 'kw' ? 'Real power' : 'Power factor'} of a balanced three-phase load at{' '}
+          {vShown} line to line:{' '}
+          {known === 'kw-pf' && (
             <>
-              {' '}
-              On this <span data-src={VOLTS}>{r.wye.lineVolts}Y/{r.wye.neutralVolts} V</span> system, each line is{' '}
-              <Val v={r4(r.lineToNeutral)} unit="V" src={CALC} /> from the neutral, the{' '}
-              <Val v={r.wye.neutralVolts} unit="V" src={VOLTS} /> of its name.
+              {P} at power factor {PF}
+            </>
+          )}
+          {known === 'kva-pf' && (
+            <>
+              {S} at power factor {PF}
+            </>
+          )}
+          {known === 'amps-pf' && (
+            <>
+              {I} per line at power factor {PF}
+            </>
+          )}
+          {known === 'kw-kva' && (
+            <>
+              {P} and {S}
+            </>
+          )}
+          {known === 'kw-amps' && (
+            <>
+              {P} at {I} per line
+            </>
+          )}
+        </h2>
+        <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]">
+          {headline === 'amps' ? I : headline === 'kw' ? P : PF}
+        </p>
+        <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
+          {headline === 'amps' && (
+            <>
+              in each of the three lines. The load draws {S} of apparent power: {P} of real power, which does the work, and {Q} of reactive
+              power.
+            </>
+          )}
+          {headline === 'kw' && (
+            <>
+              of real power, the part that does the work. The load draws {S} of apparent power and {Q} of reactive power.
+            </>
+          )}
+          {headline === 'pf' && (
+            <>
+              is the power factor: the {P} of real power divided by the {S} of apparent power. The reactive power is {Q}.
             </>
           )}
         </p>
-      </div>
 
-      {r.correctionState === 'at-or-above' && (
-        <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
-          <strong>No capacitor needed:</strong> the power factor, {PF}, already meets your target of{' '}
-          <Num v={fieldNumber(inputs.target)} src="input" />.
-        </p>
-      )}
-      {r.correction && (
-        <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink" data-src={PFC}>
-          <p>
-            <strong>
-              To raise the power factor to <Num v={r.correction.targetPf} src="input" />: a capacitor bank of{' '}
-              <Val v={r4(r.correction.capKvar)} unit="kVAR" src={CALC} />.
-            </strong>{' '}
-            At the same {P}, the apparent power falls to <Val v={r4(r.correction.kvaAfter)} unit="kVA" src={CALC} /> and the current in
-            each line to <Val v={r4(r.correction.ampsAfter)} unit="A" src={CALC} />,{' '}
-            <Val v={r4(r.correction.currentDownPct)} unit="%" src={CALC} /> less.
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">The load&apos;s values</caption>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.key} className="border-b border-cut-rule first:border-t-2 first:border-t-ink">
+                  <th scope="row" className="py-2 pr-4 text-left font-normal">
+                    {row.label}
+                  </th>
+                  <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">{row.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className={RESULT_WORK}>
+        <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
+          {known === 'kw-pf' && (
+            <p data-src={DOE}>
+              <strong>The current:</strong> I = P ÷ (√3 × V × PF) = <Val v={sKw * 1000} unit="W" src={CALC} /> ÷ (√3 × {vShown} × {PF}){' '}
+              {eq(r.amps, (sKw * 1000) / (SQRT3 * volts * sPf))} {I}.
+            </p>
+          )}
+          {(known === 'kva-pf' || known === 'kw-kva') && (
+            <p data-src={MIT}>
+              <strong>The current:</strong> I = S ÷ (√3 × V) = <Val v={sKva * 1000} unit="VA" src={CALC} /> ÷ (√3 × {vShown}){' '}
+              {eq(r.amps, (sKva * 1000) / (SQRT3 * volts))} {I}.
+            </p>
+          )}
+          {(known === 'amps-pf' || known === 'kw-amps') && (
+            <p data-src={MIT}>
+              <strong>The apparent power:</strong> S = √3 × V × I = √3 × {vShown} × {I} {eq(r.kva, (SQRT3 * volts * sAmps) / 1000)} {S}.
+            </p>
+          )}
+          {known === 'kw-pf' && (
+            <p data-src={EIA}>
+              <strong>The apparent power:</strong> S = P ÷ PF = {P} ÷ {PF} {eq(r.kva, sKw / sPf)} {S}.
+            </p>
+          )}
+          {(known === 'kva-pf' || known === 'amps-pf') && (
+            <p data-src={EIA}>
+              <strong>The real power:</strong> P = S × PF = {S} × {PF} {eq(r.kw, sKva * sPf)} {P}.
+            </p>
+          )}
+          {(known === 'kw-kva' || known === 'kw-amps') && (
+            <p data-src={EIA}>
+              <strong>The power factor:</strong> PF = P ÷ S = {P} ÷ {S} {eq(r.pf, sKw / sKva)} {PF}.
+            </p>
+          )}
+          <p data-src={PFC}>
+            <strong>The reactive power:</strong> Q = √(S² − P²) = √(({S})² − ({P})²) {eq(r.kvar, Math.sqrt(Math.max(0, sKva * sKva - sKw * sKw)))} {Q}. It
+            acts at a right angle to the real power, so the three powers form a right triangle with S as its long side.
           </p>
-          <p>
-            The capacitor supplies the reactive power the load stops drawing from the source: {Q} before,{' '}
-            <Val v={r4(r.correction.kvarAfter)} unit="kVAR" src={CALC} /> after (S = P ÷ PF and Q = √(S² − P²) at the new power
-            factor). The current is multiplied by PF ÷ PF′ = {PF} ÷ <Num v={r.correction.targetPf} src="input" />.
+          <p data-src={MIT}>
+            √3, about <Num v={r4(SQRT3)} src={CALC} />, is the ratio of the line-to-line to the line-to-neutral voltage.
+            {r.wye && (
+              <>
+                {' '}
+                On this <span data-src={VOLTS}>{r.wye.lineVolts}Y/{r.wye.neutralVolts} V</span> system, each line is{' '}
+                <Val v={r4(r.lineToNeutral)} unit="V" src={CALC} /> from the neutral, the{' '}
+                <Val v={r.wye.neutralVolts} unit="V" src={VOLTS} /> of its name.
+              </>
+            )}
           </p>
         </div>
-      )}
 
-      <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.65] text-ink">The powers to one scale:</p>
-      <div className="mt-4 max-w-[40rem]">
-        <ValueBars rows={bars} label="Real, reactive and apparent power of the load, to one scale" />
-      </div>
+        {r.correctionState === 'at-or-above' && (
+          <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
+            <strong>No capacitor needed:</strong> the power factor, {PF}, already meets your target of{' '}
+            <Num v={fieldNumber(inputs.target)} src="input" />.
+          </p>
+        )}
+        {r.correction && (
+          <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink" data-src={PFC}>
+            <p>
+              <strong>
+                To raise the power factor to <Num v={r.correction.targetPf} src="input" />: a capacitor bank of{' '}
+                <Val v={r4(r.correction.capKvar)} unit="kVAR" src={CALC} />.
+              </strong>{' '}
+              At the same {P}, the apparent power falls to <Val v={r4(r.correction.kvaAfter)} unit="kVA" src={CALC} /> and the current in
+              each line to <Val v={r4(r.correction.ampsAfter)} unit="A" src={CALC} />,{' '}
+              <Val v={r4(r.correction.currentDownPct)} unit="%" src={CALC} /> less.
+            </p>
+            <p>
+              The capacitor supplies the reactive power the load stops drawing from the source: {Q} before,{' '}
+              <Val v={r4(r.correction.kvarAfter)} unit="kVAR" src={CALC} /> after (S = P ÷ PF and Q = √(S² − P²) at the new power
+              factor). The current is multiplied by PF ÷ PF′ = {PF} ÷ <Num v={r.correction.targetPf} src="input" />.
+            </p>
+          </div>
+        )}
 
-      <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
-        <p>
-          Assumed: a balanced load, the same current in all three lines, with sinusoidal voltage and current. V is the voltage between two
-          lines and I the current in one line; the powers are for the whole load.{' '}
-          <Link href="/methodology#three-phase-power" className={LINK}>
-            How these values are calculated
-          </Link>
-          .
-        </p>
-        <p className="mt-3">
-          Next: the{' '}
-          <Link href="/calculators/wire-size-calculator" className={LINK}>
-            wire size calculator
-          </Link>{' '}
-          picks the conductors for a current, and the{' '}
-          <Link href="/calculators/voltage-drop-calculator" className={LINK}>
-            voltage drop calculator
-          </Link>{' '}
-          checks a three-phase run.
-        </p>
+        <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.65] text-ink">The powers to one scale:</p>
+        <div className="mt-4 max-w-[40rem]">
+          <ValueBars rows={bars} label="Real, reactive and apparent power of the load, to one scale" />
+        </div>
+
+        <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
+          <p>
+            Assumed: a balanced load, the same current in all three lines, with sinusoidal voltage and current. V is the voltage between two
+            lines and I the current in one line; the powers are for the whole load.{' '}
+            <Link href="/methodology#three-phase-power" className={LINK}>
+              How these values are calculated
+            </Link>
+            .
+          </p>
+          <p className="mt-3">
+            Next: the{' '}
+            <Link href="/calculators/wire-size-calculator" className={LINK}>
+              wire size calculator
+            </Link>{' '}
+            picks the conductors for a current, and the{' '}
+            <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+              voltage drop calculator
+            </Link>{' '}
+            checks a three-phase run.
+          </p>
+        </div>
       </div>
       <ResultActions shareUrl={shareUrl} />
     </section>

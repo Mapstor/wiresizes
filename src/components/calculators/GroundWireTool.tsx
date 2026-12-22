@@ -11,6 +11,7 @@ import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, SelectInput, describedBy } from '@/components/look/Form';
 import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
@@ -304,102 +305,106 @@ function EgcOutcome({
 }) {
   const up = r.upsized;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        Equipment grounding conductor for {indefiniteArticle(r.ocpdA)} <Val v={r.ocpdA} unit="A" src="input" /> breaker or fuse
-        {up ? ', circuit wires upsized' : ''}
-      </h2>
-      <p className={`mt-3 ${BIG}`} data-src={up ? CALC : GND}>
-        {r.egc ? <Size s={r.egc} /> : 'No size'}
-      </p>
-      <p className="mt-2 text-[17px] text-ink">{r.egc ? MATERIAL_NAME[r.material] : 'in Table 310.16 is large enough'}</p>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={GND}>
-          <caption className="sr-only">The Table 250.122 row for this rating</caption>
-          <tbody>
-            <tr className="border-b border-cut-rule border-t-2 border-t-ink">
-              <th scope="row" className="py-2 pr-4 text-left font-normal">
-                Table 250.122 row, not exceeding
-              </th>
-              <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
-                <Val v={r.rowA} unit="A" src={GND} />
-              </td>
-            </tr>
-            <tr className="border-b border-cut-rule">
-              <th scope="row" className="py-2 pr-4 text-left font-normal">
-                Copper
-              </th>
-              <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
-                <Size s={r.table.cu} />
-              </td>
-            </tr>
-            <tr className="border-b border-cut-rule">
-              <th scope="row" className="py-2 pr-4 text-left font-normal">
-                Aluminum or copper-clad aluminum
-              </th>
-              <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
-                <Size s={r.table.alCca} />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div className={BODY}>
-        <p data-src={GND}>
-          <strong>Table 250.122:</strong> the first row whose rating the device does not exceed gives <Size s={r.tableEgc} />{' '}
-          {MATERIAL_NAME[r.material]}.
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          Equipment grounding conductor for {indefiniteArticle(r.ocpdA)} <Val v={r.ocpdA} unit="A" src="input" /> breaker or fuse
+          {up ? ', circuit wires upsized' : ''}
+        </h2>
+        <p className={`mt-3 ${BIG}`} data-src={up ? CALC : GND}>
+          {r.egc ? <Size s={r.egc} /> : 'No size'}
         </p>
-        {!up && cap && (
-          <p data-src={SIZING}>
-            <strong>250.122(A):</strong> the ground wire need not be larger than the circuit wires. The smallest{' '}
-            {MATERIAL_NAME[r.material]} wire {indefiniteArticle(r.ocpdA)} <Val v={r.ocpdA} unit="A" src="input" /> breaker or fuse allows is{' '}
-            <Size s={cap.size} />, and on <Size s={cap.size} /> circuit wires a <Size s={cap.size} /> ground wire is enough.
-          </p>
-        )}
-        {up && up.capped && (
-          <p data-src={GND}>
-            <strong>250.122(A):</strong> the ground wire need not be larger than the circuit wires, so it starts from <Size s={up.base} />.
-          </p>
-        )}
-        {up && (
-          <p data-src={CALC}>
-            <strong>250.122(B):</strong> the circuit wires went from <Size s={up.minSize} /> to <Size s={up.installedSize} />, so the ground
-            wire grows by the same ratio of area: <Cmil v={areaCmil(up.base)} src={GEO} /> × <Cmil v={areaCmil(up.installedSize)} src={GEO} /> ÷{' '}
-            <Cmil v={areaCmil(up.minSize)} src={GEO} /> = <Cmil v={up.requiredCmil} src={CALC} />.{' '}
-            {up.egc ? (
-              <>
-                The smallest size with that much area is <Size s={up.egc} />.
-              </>
-            ) : (
-              <>No size in Table 310.16 has that much area.</>
-            )}
-          </p>
-        )}
+        <p className="mt-2 text-[17px] text-ink">{r.egc ? MATERIAL_NAME[r.material] : 'in Table 310.16 is large enough'}</p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={GND}>
+            <caption className="sr-only">The Table 250.122 row for this rating</caption>
+            <tbody>
+              <tr className="border-b border-cut-rule border-t-2 border-t-ink">
+                <th scope="row" className="py-2 pr-4 text-left font-normal">
+                  Table 250.122 row, not exceeding
+                </th>
+                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
+                  <Val v={r.rowA} unit="A" src={GND} />
+                </td>
+              </tr>
+              <tr className="border-b border-cut-rule">
+                <th scope="row" className="py-2 pr-4 text-left font-normal">
+                  Copper
+                </th>
+                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
+                  <Size s={r.table.cu} />
+                </td>
+              </tr>
+              <tr className="border-b border-cut-rule">
+                <th scope="row" className="py-2 pr-4 text-left font-normal">
+                  Aluminum or copper-clad aluminum
+                </th>
+                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
+                  <Size s={r.table.alCca} />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div className={NOTE}>
-        {up ? (
+      <div className={RESULT_WORK}>
+        <div className={BODY}>
           <p data-src={GND}>
-            An increase the ambient temperature or bundling corrections require doesn&apos;t count: only one made for another reason, such as
-            voltage drop.
+            <strong>Table 250.122:</strong> the first row whose rating the device does not exceed gives <Size s={r.tableEgc} />{' '}
+            {MATERIAL_NAME[r.material]}.
           </p>
-        ) : (
-          <p data-src={GND}>
-            {cap ? '' : 'It need not be larger than the circuit wires themselves (250.122(A)). '}If the circuit wires are larger than the rating
-            needs, for voltage drop say, the ground wire grows in proportion (250.122(B)):
-            choose &ldquo;Yes, larger&rdquo; above, or let the{' '}
-            <Link href="/calculators/wire-size-calculator" className={LINK}>
-              wire size calculator
-            </Link>{' '}
-            size both.
+          {!up && cap && (
+            <p data-src={SIZING}>
+              <strong>250.122(A):</strong> the ground wire need not be larger than the circuit wires. The smallest{' '}
+              {MATERIAL_NAME[r.material]} wire {indefiniteArticle(r.ocpdA)} <Val v={r.ocpdA} unit="A" src="input" /> breaker or fuse allows is{' '}
+              <Size s={cap.size} />, and on <Size s={cap.size} /> circuit wires a <Size s={cap.size} /> ground wire is enough.
+            </p>
+          )}
+          {up && up.capped && (
+            <p data-src={GND}>
+              <strong>250.122(A):</strong> the ground wire need not be larger than the circuit wires, so it starts from <Size s={up.base} />.
+            </p>
+          )}
+          {up && (
+            <p data-src={CALC}>
+              <strong>250.122(B):</strong> the circuit wires went from <Size s={up.minSize} /> to <Size s={up.installedSize} />, so the ground
+              wire grows by the same ratio of area: <Cmil v={areaCmil(up.base)} src={GEO} /> × <Cmil v={areaCmil(up.installedSize)} src={GEO} /> ÷{' '}
+              <Cmil v={areaCmil(up.minSize)} src={GEO} /> = <Cmil v={up.requiredCmil} src={CALC} />.{' '}
+              {up.egc ? (
+                <>
+                  The smallest size with that much area is <Size s={up.egc} />.
+                </>
+              ) : (
+                <>No size in Table 310.16 has that much area.</>
+              )}
+            </p>
+          )}
+        </div>
+        <div className={NOTE}>
+          {up ? (
+            <p data-src={GND}>
+              An increase the ambient temperature or bundling corrections require doesn&apos;t count: only one made for another reason, such as
+              voltage drop.
+            </p>
+          ) : (
+            <p data-src={GND}>
+              {cap ? '' : 'It need not be larger than the circuit wires themselves (250.122(A)). '}If the circuit wires are larger than the rating
+              needs, for voltage drop say, the ground wire grows in proportion (250.122(B)):
+              choose &ldquo;Yes, larger&rdquo; above, or let the{' '}
+              <Link href="/calculators/wire-size-calculator" className={LINK}>
+                wire size calculator
+              </Link>{' '}
+              size both.
+            </p>
+          )}
+          <p data-src={OCPD}>
+            The ratings offered are the standard ones of Table 240.6(A).{' '}
+            <Link href="/methodology#grounding" className={LINK}>
+              How these values are found
+            </Link>
+            .
           </p>
-        )}
-        <p data-src={OCPD}>
-          The ratings offered are the standard ones of Table 240.6(A).{' '}
-          <Link href="/methodology#grounding" className={LINK}>
-            How these values are found
-          </Link>
-          .
-        </p>
+        </div>
       </div>
       <ResultActions shareUrl={shareUrl} />
     </section>
@@ -416,63 +421,67 @@ function GecOutcome({
   shareUrl: () => string;
 }) {
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        Grounding electrode conductor for <Size s={r.serviceSize} /> {MATERIAL_NAME[r.material]} service conductors
-      </h2>
-      <div className="mt-3 flex flex-wrap gap-x-10 gap-y-4" data-src={GND}>
-        <div>
-          <p className={BIG}>
-            <Size s={r.gec.cu} />
-          </p>
-          <p className="mt-2 text-[17px] text-ink">copper</p>
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          Grounding electrode conductor for <Size s={r.serviceSize} /> {MATERIAL_NAME[r.material]} service conductors
+        </h2>
+        <div className="mt-3 flex flex-wrap gap-x-10 gap-y-4" data-src={GND}>
+          <div>
+            <p className={BIG}>
+              <Size s={r.gec.cu} />
+            </p>
+            <p className="mt-2 text-[17px] text-ink">copper</p>
+          </div>
+          <div>
+            <p className={BIG}>
+              <Size s={r.gec.alCca} />
+            </p>
+            <p className="mt-2 text-[17px] text-ink">or aluminum or copper-clad aluminum</p>
+          </div>
         </div>
-        <div>
-          <p className={BIG}>
-            <Size s={r.gec.alCca} />
-          </p>
-          <p className="mt-2 text-[17px] text-ink">or aluminum or copper-clad aluminum</p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={GND}>
+            <caption className="sr-only">The Table 250.66 row for this service conductor</caption>
+            <tbody>
+              <tr className="border-b border-cut-rule border-t-2 border-t-ink">
+                <th scope="row" className="py-2 pr-4 text-left font-normal">
+                  Copper grounding electrode conductor
+                </th>
+                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
+                  <Size s={r.gec.cu} />
+                </td>
+              </tr>
+              <tr className="border-b border-cut-rule">
+                <th scope="row" className="py-2 pr-4 text-left font-normal">
+                  Aluminum or copper-clad aluminum
+                </th>
+                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
+                  <Size s={r.gec.alCca} />
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={GND}>
-          <caption className="sr-only">The Table 250.66 row for this service conductor</caption>
-          <tbody>
-            <tr className="border-b border-cut-rule border-t-2 border-t-ink">
-              <th scope="row" className="py-2 pr-4 text-left font-normal">
-                Copper grounding electrode conductor
-              </th>
-              <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
-                <Size s={r.gec.cu} />
-              </td>
-            </tr>
-            <tr className="border-b border-cut-rule">
-              <th scope="row" className="py-2 pr-4 text-left font-normal">
-                Aluminum or copper-clad aluminum
-              </th>
-              <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
-                <Size s={r.gec.alCca} />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div className={BODY} data-src={GND}>
-        <p>
-          <strong>Table 250.66:</strong> the row is set by the largest ungrounded service-entrance conductor (or the equivalent area of a
-          parallel set), here <Size s={r.serviceSize} /> {MATERIAL_NAME[r.material]}; the row gives the electrode conductor in either
-          material.
-        </p>
-      </div>
-      <div className={NOTE} data-src={GND}>
-        <p>
-          The values are those of NFPA&apos;s 2020 grounding fact sheet. A conductor that runs only to a rod, pipe, plate or
-          concrete-encased electrode has rules of its own, which this calculator doesn&apos;t apply.{' '}
-          <Link href="/methodology#grounding" className={LINK}>
-            How these values are found
-          </Link>
-          .
-        </p>
+      <div className={RESULT_WORK}>
+        <div className={BODY} data-src={GND}>
+          <p>
+            <strong>Table 250.66:</strong> the row is set by the largest ungrounded service-entrance conductor (or the equivalent area of a
+            parallel set), here <Size s={r.serviceSize} /> {MATERIAL_NAME[r.material]}; the row gives the electrode conductor in either
+            material.
+          </p>
+        </div>
+        <div className={NOTE} data-src={GND}>
+          <p>
+            The values are those of NFPA&apos;s 2020 grounding fact sheet. A conductor that runs only to a rod, pipe, plate or
+            concrete-encased electrode has rules of its own, which this calculator doesn&apos;t apply.{' '}
+            <Link href="/methodology#grounding" className={LINK}>
+              How these values are found
+            </Link>
+            .
+          </p>
+        </div>
       </div>
       <ResultActions shareUrl={shareUrl} />
     </section>

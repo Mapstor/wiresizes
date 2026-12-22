@@ -69,6 +69,22 @@ describe('every calculator uses the shared moves', () => {
     }
   });
 
+  it('from 1024 px the answer and its working stand side by side (D-53)', () => {
+    const styles = read('src/components/look/styles.ts');
+    assert.match(styles, /export const RESULT_SPLIT =\s*'mt-10 border-t-2 border-ink pt-6 lg:grid lg:grid-cols-2/);
+    assert.match(styles, /export const RESULT_WORK = 'lg:row-span-2 /);
+    const split = tools.filter((f) => read(`src/components/calculators/${f}`).includes('className={RESULT_SPLIT}'));
+    const steps = tools.filter((f) => read(`src/components/calculators/${f}`).includes('className={RESULT_STEPS}'));
+    // the load calculator already lists its two methods side by side
+    assert.deepEqual(tools.filter((f) => !split.includes(f) && !steps.includes(f)), ['ResidentialLoadTool.tsx']);
+    for (const f of split) {
+      const src = read(`src/components/calculators/${f}`);
+      assert.equal(src.match(/className=\{RESULT_WORK\}/g)?.length, src.match(/className=\{RESULT_SPLIT\}/g)?.length, `${f}: one working column per answer`);
+      // the buttons are the grid's third child, so they land under the answer
+      assert.match(src, /<\/div>\n      <ResultActions shareUrl=\{shareUrl\} \/>\n    <\/section>/, f);
+    }
+  });
+
   it('a result leads back to its form without opening a keyboard', () => {
     const actions = read('src/components/look/ResultActions.tsx');
     assert.match(actions, /onClick=\{\(e\) => focusForm\(e\.currentTarget\)\}/);

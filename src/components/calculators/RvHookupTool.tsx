@@ -11,6 +11,7 @@ import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_STEPS, RESULT_STEPS_NOTE } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_HINT, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
 import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
@@ -324,7 +325,7 @@ function OutletResult({ inputs, r, headingRef, shareUrl }: { inputs: Inputs; r: 
         </span>
         , {METAL[inputs.material]}, <Val v={fieldNumber(inputs.length)} unit="ft" src="input" /> one way
       </h2>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:gap-x-14">
         <div className={PANEL}>
           <h3 className={PANEL_H}>Wire</h3>
           <p className={BIG} data-src={CALC}>
@@ -364,24 +365,30 @@ function OutletResult({ inputs, r, headingRef, shareUrl }: { inputs: Inputs; r: 
           <p className={SUB}>outdoors, NEC 210.8(F)</p>
         </div>
       </div>
-      <ol className={STEPS} data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className={NOTE} data-src={CALC}>
-        <Link href={wireSizeHref} className={LINK}>
-          Open this circuit in the wire size calculator
-        </Link>{' '}
-        for heat or bundling.{' '}
-        <Link href="/methodology#rv-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
-      <ResultActions shareUrl={shareUrl} />
+      <div className={RESULT_STEPS}>
+        <div>
+          <ol className={STEPS} data-src={CALC}>
+            {r.stepParts.map((parts, k) => (
+              <li key={k}>
+                <ValText parts={parts} />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={RESULT_STEPS_NOTE}>
+          <p className={NOTE} data-src={CALC}>
+            <Link href={wireSizeHref} className={LINK}>
+              Open this circuit in the wire size calculator
+            </Link>{' '}
+            for heat or bundling.{' '}
+            <Link href="/methodology#rv-method" className={LINK}>
+              How the calculator works
+            </Link>
+            .
+          </p>
+          <ResultActions shareUrl={shareUrl} />
+        </div>
+      </div>
     </section>
   );
 }
@@ -420,21 +427,27 @@ function ParkResult({ r, headingRef, shareUrl }: { r: RvParkRun; headingRef: Hea
       <p className="mt-6 max-w-[38rem] text-[17px] font-semibold leading-[1.6] text-ink" data-src={CALC}>
         {r.meets30 && r.meets50 ? 'The receptacle mix meets 551.71.' : 'The receptacle mix falls short of 551.71: see the last step.'}
       </p>
-      <ol className={STEPS} data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className={NOTE} data-src={RV}>
-        Not included: tent sites, a supply that serves two RVs, and the park&apos;s other buildings and pools, which 551.73 adds separately.{' '}
-        <Link href="/methodology#rv-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
-      <ResultActions shareUrl={shareUrl} />
+      <div className={RESULT_STEPS}>
+        <div>
+          <ol className={STEPS} data-src={CALC}>
+            {r.stepParts.map((parts, k) => (
+              <li key={k}>
+                <ValText parts={parts} />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={RESULT_STEPS_NOTE}>
+          <p className={NOTE} data-src={RV}>
+            Not included: tent sites, a supply that serves two RVs, and the park&apos;s other buildings and pools, which 551.73 adds separately.{' '}
+            <Link href="/methodology#rv-method" className={LINK}>
+              How the calculator works
+            </Link>
+            .
+          </p>
+          <ResultActions shareUrl={shareUrl} />
+        </div>
+      </div>
     </section>
   );
 }

@@ -11,6 +11,7 @@ import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_STEPS, RESULT_STEPS_NOTE } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_LABEL, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
 import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
@@ -360,55 +361,61 @@ function Result({
           </p>
         </div>
       </div>
-      <div className="mt-8 max-w-[44rem]">
-        <h3 className={PANEL_H}>The fill, allowance by allowance</h3>
-        <ul className="mt-3 border-t border-ink">
-          {r.lines.map((l, k) => (
-            <li key={k} className="border-b border-cut-rule py-3">
-              <div className="flex items-baseline justify-between gap-4">
-                <span className="text-[17px] text-ink">{l.what}</span>
-                <span className="shrink-0 font-mono text-[17px] text-ink" data-src={CALC}>
-                  <Val v={l.in3} unit="in³" src={CALC} format={in3Format(l.in3)} />
+      <div className={RESULT_STEPS}>
+        <div>
+          <div className="mt-8 max-w-[44rem]">
+            <h3 className={PANEL_H}>The fill, allowance by allowance</h3>
+            <ul className="mt-3 border-t border-ink">
+              {r.lines.map((l, k) => (
+                <li key={k} className="border-b border-cut-rule py-3">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-[17px] text-ink">{l.what}</span>
+                    <span className="shrink-0 font-mono text-[17px] text-ink" data-src={CALC}>
+                      <Val v={l.in3} unit="in³" src={CALC} format={in3Format(l.in3)} />
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[14px] leading-[1.5] text-[#555555]" data-src={SRC}>
+                    <Num v={l.allowances} src={l.rule === '(B)(1)' ? 'input' : CALC} /> × <Val v={l.perIn3} unit="in³" src={SRC} format={{ fixed: 2 }} /> ·
+                    314.16{l.rule} · {l.basis}
+                  </p>
+                </li>
+              ))}
+              <li className="flex items-baseline justify-between gap-4 border-b-2 border-ink py-3">
+                <span className="text-[17px] font-semibold text-ink">Fill</span>
+                <span className="shrink-0 font-mono text-[17px] font-semibold text-ink" data-src={CALC}>
+                  <Val v={r.fillIn3} unit="in³" src={CALC} format={in3Format(r.fillIn3)} />
                 </span>
-              </div>
-              <p className="mt-1 text-[14px] leading-[1.5] text-[#555555]" data-src={SRC}>
-                <Num v={l.allowances} src={l.rule === '(B)(1)' ? 'input' : CALC} /> × <Val v={l.perIn3} unit="in³" src={SRC} format={{ fixed: 2 }} /> ·
-                314.16{l.rule} · {l.basis}
-              </p>
-            </li>
-          ))}
-          <li className="flex items-baseline justify-between gap-4 border-b-2 border-ink py-3">
-            <span className="text-[17px] font-semibold text-ink">Fill</span>
-            <span className="shrink-0 font-mono text-[17px] font-semibold text-ink" data-src={CALC}>
-              <Val v={r.fillIn3} unit="in³" src={CALC} format={in3Format(r.fillIn3)} />
-            </span>
-          </li>
-        </ul>
-      </div>
-      <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.65] text-ink" data-src={CALC}>
-        <ValText parts={r.stepParts[r.stepParts.length - 1]} />
-      </p>
-      {r.smallestByKind.length > 0 && (
-        <div className="mt-6 max-w-[38rem]" data-src={SRC}>
-          <h3 className={PANEL_H}>Metal boxes from Table 314.16(A) with room for this fill</h3>
-          <ul className="mt-2 space-y-1 text-[17px] leading-[1.6] text-ink">
-            {r.smallestByKind.map(({ kind, box }) => (
-              <li key={kind}>
-                {KIND_GROUP[kind]}: {box.inches}
-                {box.kind === 'FS/FD box' ? ` ${box.kindLabel}` : ' in'}, <Val v={box.in3} unit="in³" src={SRC} format={{ fixed: 1 }} />
               </li>
-            ))}
-          </ul>
+            </ul>
+          </div>
         </div>
-      )}
-      <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={SRC}>
-        Terminal blocks are not counted here: each block takes one allowance for its largest conductor, 314.16(B)(6).{' '}
-        <Link href="/methodology#box-fill-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
-      <ResultActions shareUrl={shareUrl} />
+        <div className={RESULT_STEPS_NOTE}>
+          <p className="mt-6 max-w-[38rem] text-[17px] leading-[1.65] text-ink" data-src={CALC}>
+            <ValText parts={r.stepParts[r.stepParts.length - 1]} />
+          </p>
+          {r.smallestByKind.length > 0 && (
+            <div className="mt-6 max-w-[38rem]" data-src={SRC}>
+              <h3 className={PANEL_H}>Metal boxes from Table 314.16(A) with room for this fill</h3>
+              <ul className="mt-2 space-y-1 text-[17px] leading-[1.6] text-ink">
+                {r.smallestByKind.map(({ kind, box }) => (
+                  <li key={kind}>
+                    {KIND_GROUP[kind]}: {box.inches}
+                    {box.kind === 'FS/FD box' ? ` ${box.kindLabel}` : ' in'}, <Val v={box.in3} unit="in³" src={SRC} format={{ fixed: 1 }} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={SRC}>
+            Terminal blocks are not counted here: each block takes one allowance for its largest conductor, 314.16(B)(6).{' '}
+            <Link href="/methodology#box-fill-method" className={LINK}>
+              How the calculator works
+            </Link>
+            .
+          </p>
+          <ResultActions shareUrl={shareUrl} />
+        </div>
+      </div>
     </section>
   );
 }

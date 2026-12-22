@@ -12,6 +12,7 @@ import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_STEPS, RESULT_STEPS_NOTE } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_HINT, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
 import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
@@ -270,7 +271,7 @@ function Result({
         )}{' '}
         at <Val v={inputs.volts} unit="V" src="input" />
       </h2>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:gap-x-14">
         <div className="border-t border-cut-rule pt-4">
           <h3 className="font-display text-[17px] font-semibold text-ink">Feeder or service load, 220.54</h3>
           <p className={BIG} data-src={CALC}>
@@ -295,26 +296,32 @@ function Result({
           </p>
         </div>
       </div>
-      <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={EXC}>
-        The 2023 NEC requires GFCI protection for the branch circuit or outlet of a clothes dryer (210.8(D)).{' '}
-        <span data-src={L}>The 220.54 load is for a feeder or service calculation, not the dryer&apos;s own circuit.</span>{' '}
-        <Link href={wireSizeHref} className={LINK}>
-          Open this circuit in the wire size calculator
-        </Link>{' '}
-        for a long run or heat.{' '}
-        <Link href="/methodology#dryer-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
-      <ResultActions shareUrl={shareUrl} />
+      <div className={RESULT_STEPS}>
+        <div>
+          <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
+            {r.stepParts.map((parts, k) => (
+              <li key={k}>
+                <ValText parts={parts} />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={RESULT_STEPS_NOTE}>
+          <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={EXC}>
+            The 2023 NEC requires GFCI protection for the branch circuit or outlet of a clothes dryer (210.8(D)).{' '}
+            <span data-src={L}>The 220.54 load is for a feeder or service calculation, not the dryer&apos;s own circuit.</span>{' '}
+            <Link href={wireSizeHref} className={LINK}>
+              Open this circuit in the wire size calculator
+            </Link>{' '}
+            for a long run or heat.{' '}
+            <Link href="/methodology#dryer-method" className={LINK}>
+              How the calculator works
+            </Link>
+            .
+          </p>
+          <ResultActions shareUrl={shareUrl} />
+        </div>
+      </div>
     </section>
   );
 }

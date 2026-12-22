@@ -11,6 +11,7 @@ import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_STEPS, RESULT_STEPS_NOTE } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_HINT, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
 import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
@@ -256,7 +257,7 @@ function AcResult({ r, headingRef, shareUrl }: { r: AcRun; headingRef: HeadingRe
         MCA <Val v={r.input.mcaA} unit="A" src="input" />, MOCP <Val v={r.input.mocpA} unit="A" src="input" />,{' '}
         <Val v={r.input.lengthFt} unit="ft" src="input" /> one way at <Val v={r.input.volts} unit="V" src="input" />
       </h2>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:gap-x-14">
         <div className={PANEL}>
           <h3 className={PANEL_H}>Copper wire</h3>
           <p className={BIG} data-src={CALC}>
@@ -300,22 +301,28 @@ function AcResult({ r, headingRef, shareUrl }: { r: AcRun; headingRef: HeadingRe
           </p>
         </div>
       </div>
-      <ol className={STEPS} data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className={NOTE} data-src={MFR}>
-        Amana asks for time-delay fuses or HACR-type breakers of the size its sheet lists; Carrier&apos;s maximum is for a time-delay fuse or a
-        breaker.{' '}
-        <Link href="/methodology#ac-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
-      <ResultActions shareUrl={shareUrl} />
+      <div className={RESULT_STEPS}>
+        <div>
+          <ol className={STEPS} data-src={CALC}>
+            {r.stepParts.map((parts, k) => (
+              <li key={k}>
+                <ValText parts={parts} />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={RESULT_STEPS_NOTE}>
+          <p className={NOTE} data-src={MFR}>
+            Amana asks for time-delay fuses or HACR-type breakers of the size its sheet lists; Carrier&apos;s maximum is for a time-delay fuse or a
+            breaker.{' '}
+            <Link href="/methodology#ac-method" className={LINK}>
+              How the calculator works
+            </Link>
+            .
+          </p>
+          <ResultActions shareUrl={shareUrl} />
+        </div>
+      </div>
     </section>
   );
 }

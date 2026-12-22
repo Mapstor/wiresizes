@@ -11,6 +11,7 @@ import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
 import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
@@ -176,97 +177,101 @@ const TD = 'whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums';
 function Outcome({ r, headingRef, shareUrl }: { r: ServiceResult; headingRef: React.RefObject<HTMLHeadingElement | null>; shareUrl: () => string }) {
   const { lookup, drop } = r;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        <Val v={lookup.ratingA} unit="A" src="input" /> dwelling service, {MATERIAL_NAME[r.material]}
-      </h2>
-      <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={SVC}>
-        <Size s={r.size} />
-      </p>
-      <p className="mt-2 text-[17px] text-ink">
-        {MATERIAL_NAME[r.material]} service conductors, with {indefiniteArticle(r.gec.cu)} <Size s={r.gec.cu} /> copper electrode conductor
-      </p>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">Service conductors and grounding electrode conductor</caption>
-          <tbody>
-            <tr className={`${ROW} border-t-2 border-t-ink`}>
-              <th scope="row" className={TH}>
-                Service conductors, copper
-              </th>
-              <td className={TD} data-src={SVC}>
-                <Size s={lookup.cu} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Service conductors, aluminum or CCA
-              </th>
-              <td className={TD} data-src={SVC}>
-                <Size s={lookup.alCca} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Electrode conductor, copper
-              </th>
-              <td className={TD} data-src={GND}>
-                <Size s={r.gec.cu} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Electrode conductor, aluminum or CCA
-              </th>
-              <td className={TD} data-src={GND}>
-                <Size s={r.gec.alCca} />
-              </td>
-            </tr>
-            {drop && (
-              <tr className={ROW}>
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          <Val v={lookup.ratingA} unit="A" src="input" /> dwelling service, {MATERIAL_NAME[r.material]}
+        </h2>
+        <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={SVC}>
+          <Size s={r.size} />
+        </p>
+        <p className="mt-2 text-[17px] text-ink">
+          {MATERIAL_NAME[r.material]} service conductors, with {indefiniteArticle(r.gec.cu)} <Size s={r.gec.cu} /> copper electrode conductor
+        </p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">Service conductors and grounding electrode conductor</caption>
+            <tbody>
+              <tr className={`${ROW} border-t-2 border-t-ink`}>
                 <th scope="row" className={TH}>
-                  Voltage drop, <Val v={drop.lengthFt} unit="ft" src="input" /> at <Val v={drop.amps} unit="A" src="input" />
+                  Service conductors, copper
                 </th>
-                <td className={TD} data-src={VD}>
-                  <Val v={drop.result.vdPct} unit="%" src={VD} format={{ fixed: 2 }} />
+                <td className={TD} data-src={SVC}>
+                  <Size s={lookup.cu} />
                 </td>
               </tr>
-            )}
-          </tbody>
-        </table>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Service conductors, aluminum or CCA
+                </th>
+                <td className={TD} data-src={SVC}>
+                  <Size s={lookup.alCca} />
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Electrode conductor, copper
+                </th>
+                <td className={TD} data-src={GND}>
+                  <Size s={r.gec.cu} />
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Electrode conductor, aluminum or CCA
+                </th>
+                <td className={TD} data-src={GND}>
+                  <Size s={r.gec.alCca} />
+                </td>
+              </tr>
+              {drop && (
+                <tr className={ROW}>
+                  <th scope="row" className={TH}>
+                    Voltage drop, <Val v={drop.lengthFt} unit="ft" src="input" /> at <Val v={drop.amps} unit="A" src="input" />
+                  </th>
+                  <td className={TD} data-src={VD}>
+                    <Val v={drop.result.vdPct} unit="%" src={VD} format={{ fixed: 2 }} />
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
-        <p data-src={SVC}>
-          <strong>Table 310.12:</strong> the conductors need an ampacity of at least <Num v={SERVICE_AMPACITY_PERCENT} src={SVC} /> % of the
-          rating, here <Val v={r.minAmpacity} unit="A" src={CALC} />, and the table lists the size for each rating.
-        </p>
-        <p data-src={GND}>
-          <strong>Table 250.66:</strong> the electrode conductor for <Size s={r.size} /> {MATERIAL_NAME[r.material]} is <Size s={r.gec.cu} />{' '}
-          copper or <Size s={r.gec.alCca} /> aluminum.
-        </p>
-        {drop && (
-          <p data-src={VD}>
-            <strong>Voltage drop:</strong> <Val v={drop.amps} unit="A" src="input" /> over <Val v={drop.lengthFt} unit="ft" src="input" /> of{' '}
-            <Size s={r.size} /> {MATERIAL_NAME[r.material]} at <Val v={RESISTANCE_TEMP_C} unit="°C" src={VD} /> drops{' '}
-            <Val v={drop.result.vdVolts} unit="V" src={VD} format={{ fixed: 2 }} />, <Val v={drop.result.vdPct} unit="%" src={VD} format={{ fixed: 2 }} />{' '}
-            of <Val v={SERVICE_VOLTS} unit="V" src={SVC} />.
+      <div className={RESULT_WORK}>
+        <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
+          <p data-src={SVC}>
+            <strong>Table 310.12:</strong> the conductors need an ampacity of at least <Num v={SERVICE_AMPACITY_PERCENT} src={SVC} /> % of the
+            rating, here <Val v={r.minAmpacity} unit="A" src={CALC} />, and the table lists the size for each rating.
           </p>
-        )}
-      </div>
-      <div className="mt-8 max-w-[38rem] space-y-3 border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
-        <p data-src={SVC}>
-          Table 310.12 covers a 120/240 V single-phase service, or a feeder, that carries the entire load of one dwelling unit, with no
-          ampacity corrections. A feeder that carries part of the load, such as one to a subpanel, and any other service are sized from
-          Table 310.16; the{' '}
-          <Link href="/calculators/wire-size-calculator" className={LINK}>
-            wire size calculator
-          </Link>{' '}
-          does that. Electrode conductor values are those of NFPA&apos;s 2020 grounding fact sheet.{' '}
-          <Link href="/methodology#service-conductors" className={LINK}>
-            How these values are found
-          </Link>
-          .
-        </p>
+          <p data-src={GND}>
+            <strong>Table 250.66:</strong> the electrode conductor for <Size s={r.size} /> {MATERIAL_NAME[r.material]} is <Size s={r.gec.cu} />{' '}
+            copper or <Size s={r.gec.alCca} /> aluminum.
+          </p>
+          {drop && (
+            <p data-src={VD}>
+              <strong>Voltage drop:</strong> <Val v={drop.amps} unit="A" src="input" /> over <Val v={drop.lengthFt} unit="ft" src="input" /> of{' '}
+              <Size s={r.size} /> {MATERIAL_NAME[r.material]} at <Val v={RESISTANCE_TEMP_C} unit="°C" src={VD} /> drops{' '}
+              <Val v={drop.result.vdVolts} unit="V" src={VD} format={{ fixed: 2 }} />, <Val v={drop.result.vdPct} unit="%" src={VD} format={{ fixed: 2 }} />{' '}
+              of <Val v={SERVICE_VOLTS} unit="V" src={SVC} />.
+            </p>
+          )}
+        </div>
+        <div className="mt-8 max-w-[38rem] space-y-3 border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
+          <p data-src={SVC}>
+            Table 310.12 covers a 120/240 V single-phase service, or a feeder, that carries the entire load of one dwelling unit, with no
+            ampacity corrections. A feeder that carries part of the load, such as one to a subpanel, and any other service are sized from
+            Table 310.16; the{' '}
+            <Link href="/calculators/wire-size-calculator" className={LINK}>
+              wire size calculator
+            </Link>{' '}
+            does that. Electrode conductor values are those of NFPA&apos;s 2020 grounding fact sheet.{' '}
+            <Link href="/methodology#service-conductors" className={LINK}>
+              How these values are found
+            </Link>
+            .
+          </p>
+        </div>
       </div>
       <ResultActions shareUrl={shareUrl} />
     </section>

@@ -10,6 +10,7 @@ import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_STEPS, RESULT_STEPS_NOTE } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
 import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
@@ -218,7 +219,7 @@ function PumpResult({ inputs, r, headingRef, shareUrl }: { inputs: Inputs; r: We
         </span>
         , <Val v={fieldNumber(inputs.length)} unit="ft" src="input" /> of {inputs.cable === 'jacketed' ? 'jacketed cable' : 'single conductors'}
       </h2>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:gap-x-14">
         <div className={PANEL}>
           <h3 className={PANEL_H}>Copper wire</h3>
           <p className={BIG} data-src={CALC}>
@@ -254,22 +255,28 @@ function PumpResult({ inputs, r, headingRef, shareUrl }: { inputs: Inputs; r: We
           </p>
         </div>
       </div>
-      <ol className={STEPS} data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className={NOTE} data-src={MFR}>
-        Franklin Electric&apos;s tables for its 4-inch single-phase motors; other makers publish their own, and the motor&apos;s nameplate amps
-        decide. Lengths are copper at <Val v={CABLE_RULES.dropPct} unit="%" src={MFR} /> unless you pick <Val v={3} unit="%" src={MFR} />.{' '}
-        <Link href="/methodology#well-pump-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
-      <ResultActions shareUrl={shareUrl} />
+      <div className={RESULT_STEPS}>
+        <div>
+          <ol className={STEPS} data-src={CALC}>
+            {r.stepParts.map((parts, k) => (
+              <li key={k}>
+                <ValText parts={parts} />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={RESULT_STEPS_NOTE}>
+          <p className={NOTE} data-src={MFR}>
+            Franklin Electric&apos;s tables for its 4-inch single-phase motors; other makers publish their own, and the motor&apos;s nameplate amps
+            decide. Lengths are copper at <Val v={CABLE_RULES.dropPct} unit="%" src={MFR} /> unless you pick <Val v={3} unit="%" src={MFR} />.{' '}
+            <Link href="/methodology#well-pump-method" className={LINK}>
+              How the calculator works
+            </Link>
+            .
+          </p>
+          <ResultActions shareUrl={shareUrl} />
+        </div>
+      </div>
     </section>
   );
 }

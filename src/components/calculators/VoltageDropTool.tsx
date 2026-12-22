@@ -11,6 +11,7 @@ import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { RunBars } from '@/components/look/RunBars';
 import {
@@ -869,53 +870,61 @@ function CheckResult({
   const { sig, load } = figures(run);
   const exceeds = run.vdPct >= 100;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        <RunName run={run} />, <LengthText inputs={inputs} /> one way, <AmpsText inputs={inputs} amps={run.amps} /> on{' '}
-        <CircuitText inputs={inputs} />, at <TempText inputs={inputs} />
-      </h2>
-      {exceeds ? (
-        <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">{DROP_EXCEEDS_SUPPLY_MESSAGE}</p>
-      ) : (
-        <>
-          <p className={BIG}>
-            <Val v={run.vdPct} unit="%" src={CALC} format={sig} />
-          </p>
-          <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
-            <strong>
-              <Val v={run.vdVolts} unit="V" src={CALC} format={sig} />
-            </strong>{' '}
-            of the <Val v={run.volts} unit="V" src="input" /> supply is lost in the wire, so{' '}
-            <strong>
-              <Val v={run.loadVolts} unit="V" src={CALC} format={load} />
-            </strong>{' '}
-            reaches the load.
-          </p>
-          <ValuesTable run={run} inputs={inputs} />
-          <div className={PROSE}>
-            <HowWorkedOut run={run} inputs={inputs} />
-            {run.circuit !== 'dc' && <NoteLine run={run} />}
-            <p>
-              <strong>Heat:</strong> at this current the conductors turn <Val v={run.lossW} unit="W" src={CALC} format={sig} /> into heat, energy
-              paid for while the load runs.
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          <RunName run={run} />, <LengthText inputs={inputs} /> one way, <AmpsText inputs={inputs} amps={run.amps} /> on{' '}
+          <CircuitText inputs={inputs} />, at <TempText inputs={inputs} />
+        </h2>
+        {exceeds ? (
+          <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">{DROP_EXCEEDS_SUPPLY_MESSAGE}</p>
+        ) : (
+          <>
+            <p className={BIG}>
+              <Val v={run.vdPct} unit="%" src={CALC} format={sig} />
             </p>
-            <AmpacityLine run={run} />
-            <ParallelLine run={run} />
-            <p>The same run in the sizes around yours:</p>
-          </div>
-          <div className="mt-4 max-w-[40rem]">
-            <RunBars
-              rows={neighbours.map((n) => ({ size: n.size, value: n.vdPct, format: { sig: n.sig } }))}
-              chosen={run.size}
-              material={run.material}
-              src={CALC}
-              unit="%"
-              label="Voltage drop in percent in nearby sizes"
-            />
-          </div>
-        </>
-      )}
-      <Assumptions inputs={inputs} />
+            <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
+              <strong>
+                <Val v={run.vdVolts} unit="V" src={CALC} format={sig} />
+              </strong>{' '}
+              of the <Val v={run.volts} unit="V" src="input" /> supply is lost in the wire, so{' '}
+              <strong>
+                <Val v={run.loadVolts} unit="V" src={CALC} format={load} />
+              </strong>{' '}
+              reaches the load.
+            </p>
+            <ValuesTable run={run} inputs={inputs} />
+          </>
+        )}
+      </div>
+      <div className={RESULT_WORK}>
+        {!exceeds && (
+          <>
+            <div className={PROSE}>
+              <HowWorkedOut run={run} inputs={inputs} />
+              {run.circuit !== 'dc' && <NoteLine run={run} />}
+              <p>
+                <strong>Heat:</strong> at this current the conductors turn <Val v={run.lossW} unit="W" src={CALC} format={sig} /> into heat, energy
+                paid for while the load runs.
+              </p>
+              <AmpacityLine run={run} />
+              <ParallelLine run={run} />
+              <p>The same run in the sizes around yours:</p>
+            </div>
+            <div className="mt-4 max-w-[40rem]">
+              <RunBars
+                rows={neighbours.map((n) => ({ size: n.size, value: n.vdPct, format: { sig: n.sig } }))}
+                chosen={run.size}
+                material={run.material}
+                src={CALC}
+                unit="%"
+                label="Voltage drop in percent in nearby sizes"
+              />
+            </div>
+          </>
+        )}
+        <Assumptions inputs={inputs} />
+      </div>
       <ResultActions shareUrl={shareUrl} />
     </section>
   );
@@ -936,37 +945,43 @@ function FindResult({
   const amps = neighbours[0]?.amps ?? 0;
   const largest = neighbours[neighbours.length - 1];
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        Smallest {metal} size for a drop of at most <Val v={target} unit="%" src="input" />: <AmpsText inputs={inputs} amps={amps} /> on{' '}
-        <CircuitText inputs={inputs} />, <LengthText inputs={inputs} /> one way, at <TempText inputs={inputs} />
-        {inputs.sets > 1 && (
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          Smallest {metal} size for a drop of at most <Val v={target} unit="%" src="input" />: <AmpsText inputs={inputs} amps={amps} /> on{' '}
+          <CircuitText inputs={inputs} />, <LengthText inputs={inputs} /> one way, at <TempText inputs={inputs} />
+          {inputs.sets > 1 && (
+            <>
+              , <Num v={inputs.sets} src="input" /> sets in parallel
+            </>
+          )}
+        </h2>
+        {run && (
           <>
-            , <Num v={inputs.sets} src="input" /> sets in parallel
+            <p className={BIG}>
+              <span data-size={run.size}>{formatSize(run.size)}</span>
+            </p>
+            <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
+              It drops <Val v={run.vdVolts} unit="V" src={CALC} format={figures(run).sig} />,{' '}
+              <strong>
+                <Val v={run.vdPct} unit="%" src={CALC} format={figures(run).sig} />
+              </strong>{' '}
+              of the supply.{' '}
+              {search.smaller ? (
+                <>
+                  The next smaller size, <span data-size={search.smaller.size}>{formatSize(search.smaller.size)}</span>, drops{' '}
+                  <Val v={search.smaller.vdPct} unit="%" src={CALC} format={figures(search.smaller).sig} />, above your target.
+                </>
+              ) : (
+                <>It is the smallest size this calculator offers.</>
+              )}
+            </p>
+            <ValuesTable run={run} inputs={inputs} />
           </>
         )}
-      </h2>
-      {run ? (
-        <>
-          <p className={BIG}>
-            <span data-size={run.size}>{formatSize(run.size)}</span>
-          </p>
-          <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
-            It drops <Val v={run.vdVolts} unit="V" src={CALC} format={figures(run).sig} />,{' '}
-            <strong>
-              <Val v={run.vdPct} unit="%" src={CALC} format={figures(run).sig} />
-            </strong>{' '}
-            of the supply.{' '}
-            {search.smaller ? (
-              <>
-                The next smaller size, <span data-size={search.smaller.size}>{formatSize(search.smaller.size)}</span>, drops{' '}
-                <Val v={search.smaller.vdPct} unit="%" src={CALC} format={figures(search.smaller).sig} />, above your target.
-              </>
-            ) : (
-              <>It is the smallest size this calculator offers.</>
-            )}
-          </p>
-          <ValuesTable run={run} inputs={inputs} />
+      </div>
+      <div className={RESULT_WORK}>
+        {run ? (
           <div className={PROSE}>
             <HowWorkedOut run={run} inputs={inputs} />
             <AmpacityLine run={run} />
@@ -975,38 +990,38 @@ function FindResult({
               The sizes around it; the line marks your target, <Val v={target} unit="%" src="input" />:
             </p>
           </div>
-        </>
-      ) : (
-        <div className={PROSE}>
-          <p>
-            <strong>No size up to 2000 kcmil keeps the drop within your target.</strong>{' '}
-            {largest.vdPct >= 100 ? (
-              <>
-                Even <span data-size={largest.size}>{formatSize(largest.size)}</span> would drop more than the supply voltage.
-              </>
-            ) : (
-              <>
-                <span data-size={largest.size}>{formatSize(largest.size)}</span> drops{' '}
-                <Val v={largest.vdPct} unit="%" src={CALC} format={figures(largest).sig} />.
-              </>
-            )}{' '}
-            Run conductors in parallel, shorten the run or use a higher voltage.
-          </p>
-          <p>The largest sizes; the line marks your target:</p>
+        ) : (
+          <div className={PROSE}>
+            <p>
+              <strong>No size up to 2000 kcmil keeps the drop within your target.</strong>{' '}
+              {largest.vdPct >= 100 ? (
+                <>
+                  Even <span data-size={largest.size}>{formatSize(largest.size)}</span> would drop more than the supply voltage.
+                </>
+              ) : (
+                <>
+                  <span data-size={largest.size}>{formatSize(largest.size)}</span> drops{' '}
+                  <Val v={largest.vdPct} unit="%" src={CALC} format={figures(largest).sig} />.
+                </>
+              )}{' '}
+              Run conductors in parallel, shorten the run or use a higher voltage.
+            </p>
+            <p>The largest sizes; the line marks your target:</p>
+          </div>
+        )}
+        <div className="mt-4 max-w-[40rem]">
+          <RunBars
+            rows={neighbours.map((n) => ({ size: n.size, value: n.vdPct, format: { sig: n.sig } }))}
+            chosen={run?.size ?? ''}
+            material={inputs.material}
+            src={CALC}
+            unit="%"
+            label={`Voltage drop in percent in nearby sizes; your target is ${target} %`}
+            target={target}
+          />
         </div>
-      )}
-      <div className="mt-4 max-w-[40rem]">
-        <RunBars
-          rows={neighbours.map((n) => ({ size: n.size, value: n.vdPct, format: { sig: n.sig } }))}
-          chosen={run?.size ?? ''}
-          material={inputs.material}
-          src={CALC}
-          unit="%"
-          label={`Voltage drop in percent in nearby sizes; your target is ${target} %`}
-          target={target}
-        />
+        <Assumptions inputs={inputs} />
       </div>
-      <Assumptions inputs={inputs} />
       <ResultActions shareUrl={shareUrl} />
     </section>
   );

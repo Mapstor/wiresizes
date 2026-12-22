@@ -11,6 +11,7 @@ import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
 import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
@@ -257,76 +258,80 @@ const PANEL_H = 'font-display text-[17px] font-semibold text-ink';
 function Result({ r, headingRef, shareUrl }: { r: ConduitFillResult; headingRef: React.RefObject<HTMLHeadingElement | null>; shareUrl: () => string }) {
   const mark = r.mode === 'count' ? r.cell : r.smallest;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        <Size s={r.size} /> {r.typeLabel} in {racewayInSentence(r.raceway.name)}
-      </h2>
-      {r.mode === 'count' && r.cell && (
-        <>
-          <p className={BIG} data-src={SRC}>
-            <Num v={r.cell.max} src={SRC} />
-          </p>
-          <p className="mt-2 text-[17px] text-ink">
-            {r.cell.max === 1 ? 'conductor fits' : 'conductors fit'} in trade size {r.cell.trade.trade} ({r.cell.trade.metric})
-          </p>
-        </>
-      )}
-      {r.mode === 'size' &&
-        (r.smallest ? (
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          <Size s={r.size} /> {r.typeLabel} in {racewayInSentence(r.raceway.name)}
+        </h2>
+        {r.mode === 'count' && r.cell && (
           <>
-            <p className={BIG}>{r.smallest.trade.trade}</p>
-            <p className="mt-2 text-[17px] text-ink" data-src={SRC}>
-              trade size (metric {r.smallest.trade.metric}) for <Num v={r.conductors ?? 0} src="input" /> conductors; it holds up to{' '}
-              <Num v={r.smallest.max} src={SRC} />
+            <p className={BIG} data-src={SRC}>
+              <Num v={r.cell.max} src={SRC} />
+            </p>
+            <p className="mt-2 text-[17px] text-ink">
+              {r.cell.max === 1 ? 'conductor fits' : 'conductors fit'} in trade size {r.cell.trade.trade} ({r.cell.trade.metric})
             </p>
           </>
-        ) : (
-          <p className="mt-3 font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]" data-src={SRC}>
-            No trade size holds <Num v={r.conductors ?? 0} src="input" />.
-          </p>
-        ))}
-      <div className="mt-6 max-w-[38rem] overflow-x-auto">
-        <table className="w-full border-collapse text-[15px]" data-src={SRC}>
-          <caption className="sr-only">Annex C Table {r.table}: the most conductors in each trade size</caption>
-          <thead>
-            <tr className="border-b-2 border-ink">
-              <th scope="col" className="py-2 pr-4 text-left font-semibold">
-                Trade size (metric)
-              </th>
-              <th scope="col" className="py-2 pl-4 text-right font-semibold">
-                Most conductors
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.row.map((c) => (
-              <tr key={c.tradeIndex} className={mark && mark.tradeIndex === c.tradeIndex ? 'border-b border-cut-rule bg-[#f2ece4] font-semibold' : 'border-b border-cut-rule'}>
-                <th scope="row" className="py-2 pr-4 text-left font-normal">
-                  {c.trade.trade} ({c.trade.metric})
+        )}
+        {r.mode === 'size' &&
+          (r.smallest ? (
+            <>
+              <p className={BIG}>{r.smallest.trade.trade}</p>
+              <p className="mt-2 text-[17px] text-ink" data-src={SRC}>
+                trade size (metric {r.smallest.trade.metric}) for <Num v={r.conductors ?? 0} src="input" /> conductors; it holds up to{' '}
+                <Num v={r.smallest.max} src={SRC} />
+              </p>
+            </>
+          ) : (
+            <p className="mt-3 font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]" data-src={SRC}>
+              No trade size holds <Num v={r.conductors ?? 0} src="input" />.
+            </p>
+          ))}
+        <div className="mt-6 max-w-[38rem] overflow-x-auto">
+          <table className="w-full border-collapse text-[15px]" data-src={SRC}>
+            <caption className="sr-only">Annex C Table {r.table}: the most conductors in each trade size</caption>
+            <thead>
+              <tr className="border-b-2 border-ink">
+                <th scope="col" className="py-2 pr-4 text-left font-semibold">
+                  Trade size (metric)
                 </th>
-                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
-                  <Num v={c.max} src={SRC} />
-                </td>
+                <th scope="col" className="py-2 pl-4 text-right font-semibold">
+                  Most conductors
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {r.row.map((c) => (
+                <tr key={c.tradeIndex} className={mark && mark.tradeIndex === c.tradeIndex ? 'border-b border-cut-rule bg-[#f2ece4] font-semibold' : 'border-b border-cut-rule'}>
+                  <th scope="row" className="py-2 pr-4 text-left font-normal">
+                    {c.trade.trade} ({c.trade.metric})
+                  </th>
+                  <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">
+                    <Num v={c.max} src={SRC} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div className="mt-6 max-w-[38rem] space-y-3 text-[17px] leading-[1.65] text-ink">
-        {r.stepParts.map((p, k) => (
-          <p key={k} data-src={k === r.stepParts.length - 1 ? SRC : CALC}>
-            <ValText parts={p} />
-          </p>
-        ))}
+      <div className={RESULT_WORK}>
+        <div className="mt-6 max-w-[38rem] space-y-3 text-[17px] leading-[1.65] text-ink">
+          {r.stepParts.map((p, k) => (
+            <p key={k} data-src={k === r.stepParts.length - 1 ? SRC : CALC}>
+              <ValText parts={p} />
+            </p>
+          ))}
+        </div>
+        <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={SRC}>
+          A nipple of up to <Val v={FILL_NOTES.nippleMaxIn} unit="in" src={SRC} /> between boxes may be filled to{' '}
+          <Val v={FILL_NOTES.nipplePercent} unit="%" src={SRC} />, more than these counts allow.{' '}
+          <Link href="/methodology#conduit-fill-method" className={LINK}>
+            How the calculator works
+          </Link>
+          .
+        </p>
       </div>
-      <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={SRC}>
-        A nipple of up to <Val v={FILL_NOTES.nippleMaxIn} unit="in" src={SRC} /> between boxes may be filled to{' '}
-        <Val v={FILL_NOTES.nipplePercent} unit="%" src={SRC} />, more than these counts allow.{' '}
-        <Link href="/methodology#conduit-fill-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
       <ResultActions shareUrl={shareUrl} />
     </section>
   );

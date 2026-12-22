@@ -13,6 +13,7 @@ import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
 import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_HINT, Field, Segmented, TextInput, describedBy } from '@/components/look/Form';
 import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
@@ -253,95 +254,99 @@ function Result({
   const n = loadOf(inputs.noncontinuous);
   const below = r.below;
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        <Val v={c} unit="A" src="input" /> continuous and <Val v={n} unit="A" src="input" /> noncontinuous, {METAL[inputs.material]}
-      </h2>
-      <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={CALC}>
-        <Val v={r.breakerA} unit="A" src={CALC} />
-      </p>
-      <p className="mt-2 text-[17px] text-ink" data-src={CALC}>
-        breaker or fuse, on <Size s={r.size} /> {METAL_FULL[inputs.material]}
-        {r.egc ? (
-          <>
-            {' '}
-            with {indefiniteArticle(r.egc)} <Size s={r.egc} /> ground wire
-          </>
-        ) : null}
-      </p>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">Circuit breaker result</caption>
-          <tbody>
-            <tr className={`${ROW} border-t-2 border-t-ink`}>
-              <th scope="row" className={TH}>
-                Smallest rating the load allows
-              </th>
-              <td className={TD}>
-                <Val v={r.minOcpdA} unit="A" src={CALC} format={{ upTo: 2 }} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Next standard rating
-              </th>
-              <td className={TD}>
-                <Val v={r.breakerA} unit="A" src={CALC} />
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Wire for the rating, <Val v={r.columnC} unit="°C" src={CALC} /> column
-              </th>
-              <td className={TD}>
-                <Size s={r.size} /> (<Val v={r.ampacity} unit="A" src={CALC} />)
-              </td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Ground wire
-              </th>
-              <td className={TD}>{r.egc ? <Size s={r.egc} /> : '–'}</td>
-            </tr>
-            <tr className={ROW}>
-              <th scope="row" className={TH}>
-                Largest continuous load on it
-              </th>
-              <td className={TD}>
-                <Val v={r.maxContinuousA} unit="A" src={CALC} format={{ upTo: 1 }} />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      {below && (
-        <p className={`mt-5 ${NOTE}`} data-src={OCPD}>
-          NEC 240.4(B) also lets this <Val v={r.breakerA} unit="A" src={CALC} /> breaker or fuse protect <Size s={below.size} /> {METAL[inputs.material]},
-          good for <Val v={below.ampacity} unit="A" src={CALC} /> here, which still carries the{' '}
-          <Val v={r.minOcpdA} unit="A" src={CALC} format={{ upTo: 2 }} /> this load needs (NEC 210.19(A)), when the circuit does not supply more than
-          one receptacle for cord-and-plug-connected portable loads.
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          <Val v={c} unit="A" src="input" /> continuous and <Val v={n} unit="A" src="input" /> noncontinuous, {METAL[inputs.material]}
+        </h2>
+        <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]" data-src={CALC}>
+          <Val v={r.breakerA} unit="A" src={CALC} />
         </p>
-      )}
-      <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={CONT}>
-        The wire here carries the rating at <Val v={TABLE_AMBIENT.c} unit="°C" src="nec-310-16" /> with no more than three current-carrying conductors. For a long
-        run, heat or bundling, open{' '}
-        <Link href={wireSizeHref(inputs, r)} className={LINK}>
-          this circuit in the wire size calculator
-        </Link>
-        . A breaker and its assembly listed for <Val v={100} unit="%" src={CONT} /> operation are not covered: this sizes a standard one, at{' '}
-        <Val v={CONTINUOUS_LOAD_PERCENT} unit="%" src={CONT} /> of the continuous load.{' '}
-        <Link href="/methodology#breaker-method" className={LINK}>
-          How the calculator picks a breaker
-        </Link>
-        .
-      </p>
+        <p className="mt-2 text-[17px] text-ink" data-src={CALC}>
+          breaker or fuse, on <Size s={r.size} /> {METAL_FULL[inputs.material]}
+          {r.egc ? (
+            <>
+              {' '}
+              with {indefiniteArticle(r.egc)} <Size s={r.egc} /> ground wire
+            </>
+          ) : null}
+        </p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">Circuit breaker result</caption>
+            <tbody>
+              <tr className={`${ROW} border-t-2 border-t-ink`}>
+                <th scope="row" className={TH}>
+                  Smallest rating the load allows
+                </th>
+                <td className={TD}>
+                  <Val v={r.minOcpdA} unit="A" src={CALC} format={{ upTo: 2 }} />
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Next standard rating
+                </th>
+                <td className={TD}>
+                  <Val v={r.breakerA} unit="A" src={CALC} />
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Wire for the rating, <Val v={r.columnC} unit="°C" src={CALC} /> column
+                </th>
+                <td className={TD}>
+                  <Size s={r.size} /> (<Val v={r.ampacity} unit="A" src={CALC} />)
+                </td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Ground wire
+                </th>
+                <td className={TD}>{r.egc ? <Size s={r.egc} /> : '–'}</td>
+              </tr>
+              <tr className={ROW}>
+                <th scope="row" className={TH}>
+                  Largest continuous load on it
+                </th>
+                <td className={TD}>
+                  <Val v={r.maxContinuousA} unit="A" src={CALC} format={{ upTo: 1 }} />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        {below && (
+          <p className={`mt-5 ${NOTE}`} data-src={OCPD}>
+            NEC 240.4(B) also lets this <Val v={r.breakerA} unit="A" src={CALC} /> breaker or fuse protect <Size s={below.size} /> {METAL[inputs.material]},
+            good for <Val v={below.ampacity} unit="A" src={CALC} /> here, which still carries the{' '}
+            <Val v={r.minOcpdA} unit="A" src={CALC} format={{ upTo: 2 }} /> this load needs (NEC 210.19(A)), when the circuit does not supply more than
+            one receptacle for cord-and-plug-connected portable loads.
+          </p>
+        )}
+      </div>
+      <div className={RESULT_WORK}>
+        <ol className="mt-6 max-w-[38rem] list-decimal space-y-2 pl-6 text-[17px] leading-[1.65] text-ink" data-src={CALC}>
+          {r.stepParts.map((parts, k) => (
+            <li key={k}>
+              <ValText parts={parts} />
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]" data-src={CONT}>
+          The wire here carries the rating at <Val v={TABLE_AMBIENT.c} unit="°C" src="nec-310-16" /> with no more than three current-carrying conductors. For a long
+          run, heat or bundling, open{' '}
+          <Link href={wireSizeHref(inputs, r)} className={LINK}>
+            this circuit in the wire size calculator
+          </Link>
+          . A breaker and its assembly listed for <Val v={100} unit="%" src={CONT} /> operation are not covered: this sizes a standard one, at{' '}
+          <Val v={CONTINUOUS_LOAD_PERCENT} unit="%" src={CONT} /> of the continuous load.{' '}
+          <Link href="/methodology#breaker-method" className={LINK}>
+            How the calculator picks a breaker
+          </Link>
+          .
+        </p>
+      </div>
       <ResultActions shareUrl={shareUrl} />
     </section>
   );

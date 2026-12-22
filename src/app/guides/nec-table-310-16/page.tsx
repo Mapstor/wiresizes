@@ -527,7 +527,9 @@ export default function NecTable31016Page() {
             ))}
           </tbody>
         </DataTable>
-        <h3 className={H3}>Do the neutral and the ground wire count?</h3>
+        <h3 id="counting" className={clsx(H3, 'scroll-mt-24')}>
+          Do the neutral and the ground wire count?
+        </h3>
         <p className={P} data-src={COUNT}>
           The ground wire never does (310.15(F)). A neutral counts unless it carries only the unbalanced current of its own circuit (310.15(E)),
           so the neutral of a two-wire circuit is in the count and the neutral of a{' '}

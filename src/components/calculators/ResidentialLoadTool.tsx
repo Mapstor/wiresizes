@@ -363,7 +363,7 @@ function Result({
       <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
         Calculated load of {indefiniteArticle(fieldNumber(inputs.ft2))} <Val v={fieldNumber(inputs.ft2)} unit="ft²" src="input" /> dwelling, 120/240 V
       </h2>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:gap-x-14">
         <MethodCard title="Standard method" run={r.standard} />
         <MethodCard title="Optional method, 220.82" run={r.optional} />
       </div>
@@ -372,7 +372,7 @@ function Result({
         220.82 for a unit served by a single 120/240 V or 208Y/120 V 3-wire set of service or feeder conductors with an ampacity of{' '}
         <Val v={OPTIONAL_METHOD.minAmpacityA} unit="A" src={L} /> or more.
       </p>
-      <div className="lg:grid lg:grid-cols-2 lg:gap-x-10">
+      <div className="lg:grid lg:grid-cols-2 lg:gap-x-14">
         <Steps id="standard-steps" title="Standard method, step by step" run={r.standard} />
         <Steps id="optional-steps" title="Optional method, step by step" run={r.optional} />
       </div>

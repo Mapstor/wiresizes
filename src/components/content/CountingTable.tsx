@@ -29,7 +29,7 @@ const WORDS: Record<CountingRowId, ReactNode> = {
 
 export function CountingTable() {
   return (
-    <DataTable id="counting" variant="ruled" src={COUNTING_DOMAIN} caption="Does the wire count? 2023 NEC 310.15(C)(1), (E) and (F)">
+    <DataTable id="counting-table" variant="ruled" src={COUNTING_DOMAIN} caption="Does the wire count? 2023 NEC 310.15(C)(1), (E) and (F)">
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
