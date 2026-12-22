@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -125,7 +125,7 @@ export default function OhmsLawPage() {
               NIST&apos;s guide to the SI defines the volt as a watt per ampere and the ohm as a volt per ampere. From those two definitions come
               three ways to find each quantity:
             </p>
-            <DataTable id="ohms-formulas" variant="ruled" src={SI} caption="Each quantity from each pair of the others">
+            <DataTable id="ohms-formulas" variant="ruled" wrapLabels src={SI} caption="Each quantity from each pair of the others">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -150,7 +150,8 @@ export default function OhmsLawPage() {
                     </th>
                     {f.rows.map((r) => (
                       <td key={r} className={RTD}>
-                        {f.symbol} = {r}
+                        <span className="max-sm:hidden">{f.symbol} = </span>
+                        {r}
                       </td>
                     ))}
                   </tr>

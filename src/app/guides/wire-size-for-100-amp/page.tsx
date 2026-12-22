@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
@@ -93,9 +93,6 @@ if ([NEAR.cu60, NEAR.al60, NEAR.cu75, NEAR.al75].some((r) => r.vdPct > VOLTAGE_D
   throw new Error('100 A guide: the short-run answer no longer fits the data');
 if (NM_CABLE.maxColumnC !== G.low) throw new Error('100 A guide: 334.80 no longer holds NM cable to the 110.14(C)(1)(a) column');
 
-// phones: the comparison table's header widths and padding give way so its three columns fit 390 px
-const TIGHT_TH = 'max-sm:!min-w-0 max-sm:!px-2';
-const TIGHT_TD = 'max-sm:!px-2';
 /** A row header that names a use in words: the body face, wrapping. */
 const USE_TH = '!whitespace-normal !font-display !font-normal';
 
@@ -248,59 +245,59 @@ export default function WireSizeFor100AmpPage() {
             <DataTable id="by-use-100" variant="ruled" src={AMP} caption={`The conductors for a ${G.ratingA} A circuit, by use`}>
               <thead>
                 <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
                     Use
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Copper
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Aluminum
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={TERM}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={TERM}>
                     Feeder, <C v={G.low} /> terminals or NM cable
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={A60.cu.size} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={A60.al.size} />
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={TERM}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={TERM}>
                     Feeder, every termination listed and identified for <C v={G.high} />
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={A75.cu.size} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={A75.al.size} />
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={SVC}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={SVC}>
                     Dwelling service, Table 310.12
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={S.cu} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={S.alCca} />
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={GND}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={GND}>
                     Ground wire of the feeder, Table 250.122
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={EGC.table.cu} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={EGC.table.alCca} />
                   </td>
                 </tr>

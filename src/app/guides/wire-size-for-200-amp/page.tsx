@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
@@ -88,9 +88,6 @@ if (!AL.protection.nextSizeUp || CU.protection.nextSizeUp) throw new Error('200 
 const FIRST = RATING_ROWS[0];
 const LAST = RATING_ROWS[RATING_ROWS.length - 1];
 
-// phones: the comparison table's header widths and padding give way so its three columns fit 390 px
-const TIGHT_TH = 'max-sm:!min-w-0 max-sm:!px-2';
-const TIGHT_TD = 'max-sm:!px-2';
 /** A row header that names a use in words: the body face, wrapping. */
 const USE_TH = '!whitespace-normal !font-display !font-normal';
 
@@ -239,37 +236,37 @@ export default function WireSizeFor200AmpPage() {
             <DataTable id="two-tables-200" variant="ruled" src={AMP} caption={`The conductors for ${G.ratingA} A from each table`}>
               <thead>
                 <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
                     Use
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Copper
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Aluminum
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={SVC}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={SVC}>
                     Dwelling service, Table 310.12
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={CU.dwelling} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={AL.dwelling} />
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={AMP}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={AMP}>
                     Other feeder, Table 310.16
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={CU.feeder} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={AL.feeder} />
                   </td>
                 </tr>

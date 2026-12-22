@@ -1,9 +1,10 @@
 'use client';
 
 // The site header in the picked look (D-33, WSZ-025): the WireSizes wordmark in Archivo, the three section links
-// underlined in copper, a warm hairline below. Phones get the same links behind a menu button.
-import { useState } from 'react';
-import Link from 'next/link';
+// underlined in copper, a warm hairline below. Phones get the same links behind a menu button; a tap on the page or
+// Escape closes the menu (WSZ-049: a recorded visit tapped the page four times under an open menu).
+import { useEffect, useRef, useState } from 'react';
+import Link from '@/components/look/SiteLink';
 import { Menu, X } from 'lucide-react';
 
 const navigation = [
@@ -17,9 +18,29 @@ const NAV_LINK =
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setMobileMenuOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMobileMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-cut-rule bg-white">
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-cut-rule bg-white">
       <nav className="container" aria-label="Main navigation">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="font-display text-2xl font-extrabold tracking-tight text-ink transition-colors hover:text-cut-deep">
@@ -40,6 +61,7 @@ export function Header() {
           {/* Mobile menu button */}
           <div className="flex items-center md:hidden">
             <button
+              ref={menuButtonRef}
               type="button"
               className="rounded-md border border-cut-rule p-2 text-ink transition-colors hover:border-ink"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

@@ -4,15 +4,16 @@
 // dwelling unit's calculated load by both methods of NEC 2023 Article 220 from the same inputs, the standard method of
 // Part III and the optional method of 220.82, each with its steps, its current at 240 V and the smallest Table 310.12
 // service at or above it. Engine: dwellingLoadRun in src/lib/calculations/load-calc-2023.ts; its stepParts are the
-// steps shown. Results appear only after Calculate; a share link restores them.
+// steps shown. Results follow the inputs (D-50); a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam, parseNumberList } from '@/lib/calculations/fields';
 import { formatValue, indefiniteArticle } from '@/lib/calculations/format';
 import { DWELLING_VOLTS, ENGINE_ID, RANGE_MAX_KW, RANGE_OVER_KW, dwellingLoadRun, isDwellingError } from '@/lib/calculations/load-calc-2023';
@@ -187,6 +188,7 @@ export function ResidentialLoadTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -283,11 +285,7 @@ export function ResidentialLoadTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'error' in result && (
         <p role="alert" className="mt-8 max-w-[38rem] border-t-2 border-ink pt-6 text-[17px] font-semibold text-ink">
           {result.error}

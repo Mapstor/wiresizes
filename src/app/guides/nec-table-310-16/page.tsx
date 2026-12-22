@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -126,10 +126,10 @@ const materialName = (m: string) => (m === 'Cu' ? 'copper' : m === 'Al' ? 'alumi
 /** A 240.4(D) row's conditions in plain words; numbers from the data text (conditions240_4D). */
 function ConditionWords({ row }: { row: Row240_4D }) {
   const c = conditions240_4D(row);
-  if (!c) return <span className="text-cut-muted">None</span>;
+  if (!c) return null;
   return (
     <>
-      Continuous load no more than <Val v={c.continuousMaxA} unit="A" src={OCPD} />, and a breaker or fuse listed and marked for{' '}
+      a continuous load of no more than <Val v={c.continuousMaxA} unit="A" src={OCPD} />, and a breaker or fuse listed and marked for{' '}
       <Size s={row.size} /> {materialName(row.material)}
       {c.fuseClasses && <>, or Class {c.fuseClasses.slice(0, -1).join(', ')} or {c.fuseClasses[c.fuseClasses.length - 1]} fuses</>}
     </>
@@ -317,7 +317,7 @@ export default function NecTable31016Page() {
           </a>
           .
         </p>
-        <DataTable variant="ruled" id="ampacity-table" src={AMP} caption="2023 NEC Table 310.16, allowable ampacities in amperes">
+        <DataTable variant="ruled" dense id="ampacity-table" src={AMP} caption="2023 NEC Table 310.16, allowable ampacities in amperes">
           <thead>
             <tr>
               <th scope="col" rowSpan={2} className={clsx(RTH, RSTICKY_TH)}>
@@ -332,7 +332,7 @@ export default function NecTable31016Page() {
             </tr>
             <tr>
               {COLUMNS.map((c) => (
-                <th key={c} scope="col" className={RTH}>
+                <th key={c} scope="col" className={clsx(RTH, 'whitespace-nowrap')}>
                   {c.split('_')[1]} °C
                 </th>
               ))}
@@ -397,6 +397,13 @@ export default function NecTable31016Page() {
           <Val v={amp('4/0', 'al_75')} unit="A" src={AMP} /> in aluminum at 75 °C. The 2023 table lists <Size s="18" /> and <Size s="16" />{' '}
           copper only in the 90 °C column, and starts aluminum at <Size s="12" />.
         </p>
+        <p className={P} data-src={AMP}>
+          The table sizes a conductor for its current, whatever its length. On a long run, check the drop with the{' '}
+          <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+            voltage drop calculator
+          </Link>{' '}
+          before settling on a size.
+        </p>
       </section>
 
       <section aria-labelledby="ambient" className="space-y-4">
@@ -421,7 +428,7 @@ export default function NecTable31016Page() {
         >
           <AmbientChart />
         </Figure>
-        <DataTable variant="ruled" id="ambient-table" src={COR} caption="2023 NEC Table 310.15(B)(1)(1), correction factors based on 30 °C (86 °F)">
+        <DataTable variant="ruled" wrapLabels id="ambient-table" src={COR} caption="2023 NEC Table 310.15(B)(1)(1), correction factors based on 30 °C (86 °F)">
           <thead>
             <tr>
               <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -447,7 +454,7 @@ export default function NecTable31016Page() {
                 <th scope="row" className={RSTICKY_TD}>
                   {r.key}
                 </th>
-                <td className={RTD}>{r.ambientF}</td>
+                <td className={clsx(RTD, 'max-sm:!whitespace-normal')}>{r.ambientF}</td>
                 {[r.f_60, r.f_75, r.f_90].map((f, i) => (
                   <td key={i} className={RTD}>
                     {f === null ? <Dash label="not permitted" /> : <Num v={f} src={COR} format={{ fixed: 2 }} />}
@@ -466,7 +473,12 @@ export default function NecTable31016Page() {
         <p className={P} data-src={COR}>
           Table 310.16 assumes no more than three current-carrying conductors in a raceway or cable. With more, multiply by the percent below,
           after any ambient correction. This site has not yet verified the rules for which conductors count as current-carrying, such as
-          neutrals and equipment grounding conductors, so check them in the Code.
+          neutrals and equipment grounding conductors, so check them in the Code. How many wires a raceway holds is a
+          limit of its own: the{' '}
+          <Link href="/calculators/conduit-fill-calculator" className={LINK}>
+            conduit fill calculator
+          </Link>{' '}
+          gives it for each trade size.
         </p>
         <Figure
           caption={
@@ -557,8 +569,8 @@ export default function NecTable31016Page() {
           For the smallest sizes, 2023 NEC 240.4(D) caps the breaker or fuse rating below what the ampacity columns would allow. The cap
           applies after the ambient and conductor-count corrections. <Size s="14" /> copper, for instance, has{' '}
           <Val v={amp('14', 'cu_75')} unit="A" src={AMP} /> in the 75 °C column but may not be protected above{' '}
-          <AmpGuideLink a={unconditional('14', 'Cu') as number} className={LINK}><Val v={unconditional('14', 'Cu') as number} unit="A" src={OCPD} /></AmpGuideLink>. Three of the sizes come with conditions, shown in plain words
-          below.
+          <AmpGuideLink a={unconditional('14', 'Cu') as number} className={LINK}><Val v={unconditional('14', 'Cu') as number} unit="A" src={OCPD} /></AmpGuideLink>. Three of
+          the limits, marked *, come with conditions.
         </p>
         <DataTable variant="ruled" id="limits-table" src={OCPD} caption="2023 NEC 240.4(D), maximum overcurrent protection">
           <thead>
@@ -573,9 +585,6 @@ export default function NecTable31016Page() {
                 Maximum protection
               </th>
               <th scope="col" className={RTH}>
-                Conditions
-              </th>
-              <th scope="col" className={RTH}>
                 Item
               </th>
             </tr>
@@ -586,18 +595,33 @@ export default function NecTable31016Page() {
                 <th scope="row" className={RSTICKY_TD}>
                   <Size s={r.size} />
                 </th>
-                <td className={RTD}>{materialName(r.material)}</td>
+                <td className={clsx(RTD, '!font-display max-sm:!whitespace-normal')}>{materialName(r.material)}</td>
                 <td className={RTD}>
                   <Val v={r.max_ocpd_a} unit="A" src={OCPD} />
-                </td>
-                <td className={clsx(RTD, 'min-w-[16rem] whitespace-normal text-left font-display text-[15px]')}>
-                  <ConditionWords row={r} />
+                  <span aria-hidden="true" className={clsx('ml-1 text-cut-line', r.conditions === null && 'invisible')}>
+                    *
+                  </span>
+                  {r.conditions !== null && <span className="sr-only">with conditions</span>}
                 </td>
                 <td className={RTD}>{r.item}</td>
               </tr>
             ))}
           </tbody>
         </DataTable>
+        <ul className="max-w-[35rem] list-disc space-y-2 pl-6 text-[17px] leading-[1.65] text-ink marker:text-cut-line" data-src={OCPD}>
+          {ROWS_240_4_D.filter((r) => r.conditions !== null).map((r) => (
+            <li key={r.item}>
+              <Size s={r.size} /> {materialName(r.material)}, <Val v={r.max_ocpd_a} unit="A" src={OCPD} />: <ConditionWords row={r} />.
+            </li>
+          ))}
+        </ul>
+        <p className={P} data-src={OCPD}>
+          The{' '}
+          <Link href="/calculators/circuit-breaker-calculator" className={LINK}>
+            circuit breaker calculator
+          </Link>{' '}
+          keeps to these limits when it picks a breaker and wire for a load.
+        </p>
       </section>
 
       <section aria-labelledby="dwellings" className="space-y-4">

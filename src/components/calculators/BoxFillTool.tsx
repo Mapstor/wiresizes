@@ -3,16 +3,17 @@
 // The box fill calculator in the look (WSZ-009d; spec: research/page-specs-held.md "WSZ-009"; data gate BUILD since
 // WSZ-032): a box from Table 314.16(A) or the volume marked on it, the conductors as 314.16(B)(1) counts them, the
 // ground wires, devices, clamps and support fittings → the fill against the box volume, every allowance shown.
-// Engine: boxFill in src/lib/calculations/box-fill.ts. Results appear only after Calculate; a share link restores them.
+// Engine: boxFill in src/lib/calculations/box-fill.ts. Results follow the inputs (D-50); a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_LABEL, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { formatValue } from '@/lib/calculations/format';
 import { BOX_FILL_CALC, BOX_LIMITS, KIND_ORDER, boxFill, in3Format, isBoxFillError } from '@/lib/calculations/box-fill';
@@ -163,6 +164,7 @@ export function BoxFillTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -295,11 +297,7 @@ export function BoxFillTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'error' in result && (
         <p role="alert" className="mt-8 max-w-[38rem] border-t-2 border-ink pt-6 text-[17px] font-semibold text-ink">
           {result.error}

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 
 // Withdrawn calculators (research/wsz002-withdrawals.csv): the URL keeps answering 200 with a dated notice,
 // noindex/follow, until the tool is rebuilt from verified sources (WSZ-008 to WSZ-011).

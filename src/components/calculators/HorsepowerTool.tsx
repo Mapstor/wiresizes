@@ -5,15 +5,16 @@
 // induction) or 430.247 (DC), the cell the horsepower and the voltage column pick, never a formula (430.6(A)). Beside
 // it, the motor's rating in watts and the current of that power alone, as a comparison. No conductor, overload or
 // breaker output: Article 430's sizing rules are unverified (nec-430-motors GAP). Engine: motorRun in
-// src/lib/calculations/motor-flc.ts; its stepParts are the steps shown. Results appear only after Calculate; a share
+// src/lib/calculations/motor-flc.ts; its stepParts are the steps shown. Results follow the inputs (D-50); a share
 // link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, SelectInput } from '@/components/look/Form';
-import { focusResults, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam } from '@/lib/calculations/fields';
 import { formatValue, indefiniteArticle } from '@/lib/calculations/format';
 import {
@@ -87,6 +88,7 @@ export function HorsepowerTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -150,11 +152,7 @@ export function HorsepowerTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'error' in result && (
         <p role="alert" className="mt-8 max-w-[38rem] border-t-2 border-ink pt-6 text-[17px] font-semibold text-ink">
           {result.error}

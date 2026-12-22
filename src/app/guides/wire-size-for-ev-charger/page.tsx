@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -130,10 +130,6 @@ if (OUTDOOR_GFCI.maxA !== NEC_2026_OUTDOOR_GFCI.fromA || OUTDOOR_GFCI.maxVoltsTo
 }
 if (NEC_2026_OUTDOOR_GFCI.toA !== TOP.breakerA) throw new Error('EV guide page: the 2026 210.8(F) sentence no longer fits the 48 A circuit');
 
-// phones: the chart table's header widths and padding give way so its columns fit 390 px
-const TIGHT_TH = 'max-sm:!min-w-0 max-sm:!px-2';
-const TIGHT_TD = 'max-sm:!px-2';
-
 const TOC: ([string, string] | [string, string, string])[] = [
   ['chart', 'EV charger wire size chart'],
   ['breaker', `Why the breaker is ${EV_OCPD_PERCENT} % of the output`, EV],
@@ -163,22 +159,22 @@ function Ft({ v }: { v: number }) {
 /** The chart as a table: one row per charger output. */
 function ChartTable() {
   return (
-    <DataTable id="ev-chart" variant="ruled" src={SIZING} caption={`Level 2 charger circuits at ${EV_VOLTS} V, copper`}>
+    <DataTable id="ev-chart" variant="ruled" dense src={SIZING} caption={`Level 2 charger circuits at ${EV_VOLTS} V, copper`}>
       <thead>
         <tr>
-          <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+          <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
             Charger
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+          <th scope="col" className={RTH}>
             Breaker
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)} data-src={CABLE}>
+          <th scope="col" className={RTH} data-src={CABLE}>
             NM cable
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)} data-src={TERM}>
+          <th scope="col" className={RTH} data-src={TERM}>
             <C v={EV_HIGH} /> terminals
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+          <th scope="col" className={RTH}>
             Ground
           </th>
         </tr>
@@ -186,22 +182,22 @@ function ChartTable() {
       <tbody>
         {EV_ROWS.map((r: EvRow) => (
           <tr key={r.outputA}>
-            <th scope="row" className={clsx(RSTICKY_TD, TIGHT_TD)}>
+            <th scope="row" className={RSTICKY_TD}>
               <Out r={r} />
               <span className="block font-figures text-[13px] font-normal text-cut-muted">
                 <Val v={r.kw} unit="kW" src={MFR} />
               </span>
             </th>
-            <td className={clsx(RTD, TIGHT_TD)}>
+            <td className={RTD}>
               <A v={r.breakerA} />
             </td>
-            <td className={clsx(RTD, TIGHT_TD)}>
+            <td className={RTD}>
               <Size s={r.nm.size} />
             </td>
-            <td className={clsx(RTD, TIGHT_TD)}>
+            <td className={RTD}>
               <Size s={r.c75.size} />
             </td>
-            <td className={clsx(RTD, TIGHT_TD)} data-src={GND}>
+            <td className={RTD} data-src={GND}>
               <Size s={r.egc} />
             </td>
           </tr>
@@ -274,16 +270,16 @@ function MakersTable() {
     <DataTable id="ev-makers" variant="ruled" src={MFR} caption="What three makers’ instructions say">
       <thead>
         <tr>
-          <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+          <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
             Maker
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+          <th scope="col" className={RTH}>
             Largest wire
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH, '!text-left')}>
+          <th scope="col" className={clsx(RTH, '!text-left')}>
             Plug-in
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+          <th scope="col" className={RTH}>
             Breaker at <Out r={TOP} />
           </th>
         </tr>
@@ -291,16 +287,16 @@ function MakersTable() {
       <tbody>
         {rows.map(({ m, plug, top }) => (
           <tr key={m.id}>
-            <th scope="row" className={clsx(RSTICKY_TD, TIGHT_TD, '!whitespace-normal !font-display !font-normal')}>
+            <th scope="row" className={clsx(RSTICKY_TD, '!whitespace-normal !font-display !font-normal')}>
               <a href={m.url} className={LINK}>
                 {m.maker}
               </a>
             </th>
-            <td className={clsx(RTD, TIGHT_TD)}>
+            <td className={RTD}>
               <Size s={m.largestAwg} />
             </td>
-            <td className={clsx(RTD, TIGHT_TD, '!whitespace-normal !text-left !font-display')}>{plug}</td>
-            <td className={clsx(RTD, TIGHT_TD)}>{top ? <A v={top.breakerA} src={MFR} /> : null}</td>
+            <td className={clsx(RTD, '!whitespace-normal !text-left !font-display')}>{plug}</td>
+            <td className={RTD}>{top ? <A v={top.breakerA} src={MFR} /> : null}</td>
           </tr>
         ))}
       </tbody>
@@ -311,22 +307,22 @@ function MakersTable() {
 /** The voltage drop chart as a table. */
 function DropTable() {
   return (
-    <DataTable id="ev-drop" variant="ruled" src={VD} caption={`One-way length at which the full output drops ${VOLTAGE_DROP_NOTE.feederPct} %`}>
+    <DataTable id="ev-drop" variant="ruled" dense src={VD} caption={`One-way length at which the full output drops ${VOLTAGE_DROP_NOTE.feederPct} %`}>
       <thead>
         <tr>
-          <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+          <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
             Charger
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)} data-src={TERM}>
+          <th scope="col" className={RTH} data-src={TERM}>
             <C v={EV_HIGH} /> size
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+          <th scope="col" className={RTH}>
             Length
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)} data-src={CABLE}>
+          <th scope="col" className={RTH} data-src={CABLE}>
             NM size
           </th>
-          <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+          <th scope="col" className={RTH}>
             Length
           </th>
         </tr>
@@ -334,19 +330,19 @@ function DropTable() {
       <tbody>
         {EV_ROWS.map((r) => (
           <tr key={r.outputA}>
-            <th scope="row" className={clsx(RSTICKY_TD, TIGHT_TD)}>
+            <th scope="row" className={RSTICKY_TD}>
               <Out r={r} />
             </th>
-            <td className={clsx(RTD, TIGHT_TD)}>
+            <td className={RTD}>
               <Size s={r.c75.size} />
             </td>
-            <td className={clsx(RTD, TIGHT_TD)}>
+            <td className={RTD}>
               <Ft v={r.noteFt.c75} />
             </td>
-            <td className={clsx(RTD, TIGHT_TD)}>
+            <td className={RTD}>
               <Size s={r.nm.size} />
             </td>
-            <td className={clsx(RTD, TIGHT_TD)}>
+            <td className={RTD}>
               <Ft v={r.noteFt.nm} />
             </td>
           </tr>

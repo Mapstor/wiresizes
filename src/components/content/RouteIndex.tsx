@@ -1,6 +1,6 @@
 // The homepage's and the hubs' lists of pages, from the route list (src/lib/routes.ts, D-26), so a page added there or
 // dropped from it changes every list at once. Names carry data-name (D-20). Server component, no client JS.
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { LOOK_H2 } from '@/components/look/styles';
 import { sectionGroups } from '@/lib/routes';
 import type { Section } from '@/lib/routes';

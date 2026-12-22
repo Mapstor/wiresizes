@@ -5,15 +5,16 @@
 // 310.15(B)(1)(1), the row whose printed range holds the temperature) and the count of current-carrying conductors adjusts
 // it (Table 310.15(C)(1)). The corrected ampacity is then shown against each termination column 110.14(C) allows, and the
 // 240.4(D) limit beside it. NM and UF cable stay in the 60 °C column (engine rule nm-cable). Engine: ampacityRun in
-// src/lib/calculations/ampacity.ts. Results appear only after Calculate; a share link restores them.
+// src/lib/calculations/ampacity.ts. Results follow the inputs (D-50); a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { formatValue } from '@/lib/calculations/format';
 import {
@@ -119,6 +120,7 @@ export function AmpacityTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -244,11 +246,7 @@ export function AmpacityTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Outcome r={result.r} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );

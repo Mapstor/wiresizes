@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -322,7 +322,7 @@ export default function GroundWirePage() {
               2020 grounding fact sheet. A conductor that runs only to a rod, pipe, plate or concrete-encased electrode has rules of its own,
               which this page doesn&apos;t cover.
             </p>
-            <DataTable id="table-250-66-rows" variant="ruled" src={GND} caption="NEC Table 250.66, grounding electrode conductors (sizes in AWG or kcmil)">
+            <DataTable id="table-250-66-rows" variant="ruled" wrapLabels src={GND} caption="NEC Table 250.66, grounding electrode conductors (sizes in AWG or kcmil)">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -345,7 +345,7 @@ export default function GroundWirePage() {
                     <th scope="row" className={RSTICKY_TD}>
                       {r.service_cu}
                     </th>
-                    <td className={RTD}>{r.service_al_cca}</td>
+                    <td className={clsx(RTD, 'max-sm:!whitespace-normal')}>{r.service_al_cca}</td>
                     <td className={RTD}>
                       <Size s={r.gec_cu} />
                     </td>
@@ -369,7 +369,7 @@ export default function GroundWirePage() {
               other case: its ground wire comes from Table 250.122, <Size s={EGC_200.table.cu} /> copper or <Size s={EGC_200.table.alCca} />{' '}
               aluminum.
             </p>
-            <DataTable id="service-ground" variant="ruled" src={LOOKUP} caption="Dwelling services: conductors (Table 310.12) and electrode conductor (Table 250.66)">
+            <DataTable id="service-ground" variant="ruled" dense src={LOOKUP} caption="Dwelling services: conductors (Table 310.12) and electrode conductor (Table 250.66)">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>

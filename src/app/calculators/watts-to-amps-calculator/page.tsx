@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -177,7 +177,7 @@ export default function WattsToAmpsPage() {
             <p className={P} data-src={CALC}>
               The current of a single-phase load at power factor <Num v={1} src={CALC} />, such as a heater, at four voltages.
             </p>
-            <DataTable id="watts-table" variant="ruled" src={CALC} caption="Amps by watts, single-phase, power factor 1">
+            <DataTable id="watts-table" variant="ruled" dense src={CALC} caption="Amps by watts, single-phase, power factor 1">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -198,7 +198,7 @@ export default function WattsToAmpsPage() {
                     </th>
                     {TABLE_VOLTS.map((v) => (
                       <td key={v} className={RTD}>
-                        <Val v={W(w, v).amps} unit="A" src={CALC} format={SIG} />
+                        <Val v={W(w, v).amps} unit="A" src={CALC} format={SIG} unitFromSm />
                       </td>
                     ))}
                   </tr>

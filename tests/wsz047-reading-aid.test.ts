@@ -78,7 +78,7 @@ describe('the AWG spiral leads to the chart', () => {
     const src = read('src/components/look/ReadingAid.tsx');
     assert.ok(src.includes('#awg-table > tbody > tr > th [data-size="${CSS.escape(key)}"]'));
     const page = read('src/app/guides/awg-wire-size-chart/page.tsx');
-    assert.match(page, /<DataTable id="awg-table"/);
+    assert.match(page, /<DataTable\s+id="awg-table"/);
     assert.match(page, /<th scope="row" className=\{RSTICKY_TD\}>\s*<span data-size=\{key\}>/);
   });
 });

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -114,8 +114,8 @@ const webAppData = { name: 'Residential Load Calculator', url: URL, description:
 
 const amps = (v: number) => <Val v={v} unit="A" src={CALC} format={{ upTo: 2 }} />;
 // the load table holds words, so it keeps the body type and wraps
-const TEXT_TH = 'sticky left-0 z-10 min-w-[8.5rem] max-w-[11rem] border-b border-cut-rule bg-white px-3.5 py-2 text-left align-top text-[15px] font-semibold leading-[1.45] text-ink';
-const TEXT_TD = 'min-w-[13rem] border-b border-cut-rule px-3.5 py-2 text-left align-top text-[15px] leading-[1.45] text-ink';
+const TEXT_TH = 'sticky left-0 z-10 max-w-[11rem] border-b border-cut-rule bg-white px-3.5 py-2 text-left align-top text-[15px] font-semibold leading-[1.45] text-ink max-sm:pl-0 max-sm:pr-1.5 max-sm:text-[14px] sm:min-w-[8.5rem]';
+const TEXT_TD = 'border-b border-cut-rule px-3.5 py-2 text-left align-top text-[15px] leading-[1.45] text-ink max-sm:px-1.5 max-sm:text-[14px] sm:min-w-[13rem]';
 const vaOf = (v: number) => <Val v={v} unit="VA" src={CALC} format={{ upTo: 1 }} />;
 
 function StepList({ run, id }: { run: DwellingMethodRun; id: string }) {

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -130,7 +130,7 @@ function C({ v }: { v: number }) {
 
 function MakersTable() {
   return (
-    <DataTable id="wd-manuals" variant="ruled" src={MFR} caption="What six welders’ manuals give for a 240 V circuit (Lincoln: 230 V)">
+    <DataTable id="wd-manuals" variant="ruled" dense src={MFR} caption="What six welders’ manuals give for a 240 V circuit (Lincoln: 230 V)">
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -153,13 +153,13 @@ function MakersTable() {
       <tbody>
         {WELDERS.map((w) => (
           <tr key={w.id}>
-            <th scope="row" className={clsx(RSTICKY_TD, '!min-w-[8.5rem] !whitespace-normal !font-display !font-normal')} data-src={MFR}>
+            <th scope="row" className={clsx(RSTICKY_TD, 'sm:!min-w-[8.5rem] !whitespace-normal !font-display !font-normal')} data-src={MFR}>
               {w.brand} {w.model}
             </th>
             <td className={RTD}>
               <Size s={w.minConductor} />
             </td>
-            <td className={clsx(RTD, '!min-w-[9rem] !whitespace-normal !font-display')} data-src={MFR}>
+            <td className={clsx(RTD, 'sm:!min-w-[9rem] !whitespace-normal !font-display')} data-src={MFR}>
               {w.fuseTimeDelayA !== null && w.fuseNormalA !== null ? (
                 <>
                   <A v={w.fuseTimeDelayA} /> time-delay, <A v={w.fuseNormalA} /> normal
@@ -168,7 +168,7 @@ function MakersTable() {
                 <A v={manualOcpd(w)} />
               )}
             </td>
-            <td className={clsx(RTD, '!min-w-[8rem] !whitespace-normal !font-display')} data-src={MFR}>
+            <td className={clsx(RTD, 'sm:!min-w-[8rem] !whitespace-normal !font-display')} data-src={MFR}>
               {w.i1maxA !== null ? (
                 <>
                   I1max <A v={w.i1maxA} />
@@ -181,7 +181,7 @@ function MakersTable() {
                 'not given'
               )}
             </td>
-            <td className={clsx(RTD, '!min-w-[7rem] !whitespace-normal !font-display')} data-src={MFR}>
+            <td className={clsx(RTD, 'sm:!min-w-[7rem] !whitespace-normal !font-display')} data-src={MFR}>
               {w.maxLengthFt !== null ? (
                 <Val v={w.maxLengthFt} unit="ft" src={MFR} />
               ) : w.longRun ? (
@@ -226,7 +226,7 @@ function PresetTable() {
       <tbody>
         {PRESET_ROWS.map((r) => (
           <tr key={r.welder.id}>
-            <th scope="row" className={clsx(RSTICKY_TD, '!min-w-[8.5rem] !whitespace-normal !font-display !font-normal')} data-src={MFR}>
+            <th scope="row" className={clsx(RSTICKY_TD, 'sm:!min-w-[8.5rem] !whitespace-normal !font-display !font-normal')} data-src={MFR}>
               {r.welder.brand} {r.welder.model}
             </th>
             <td className={RTD}>

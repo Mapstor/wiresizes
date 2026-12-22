@@ -3,7 +3,7 @@
 // heading (#sources); the date is the route's modified date in src/data/page-dates.json (D-17). One small muted line:
 // the page passes the text and link classes of the surface it sits on. data-byline marks it for check-structure 20.
 // A client component (GuideClient.tsx) gets it as a prop from its server page.tsx, so it is in the server HTML.
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { AUTHOR_CREDENTIAL, AUTHOR_NAME } from '@/lib/identity';
 import { formatDate, pageDates } from '@/lib/page-dates';

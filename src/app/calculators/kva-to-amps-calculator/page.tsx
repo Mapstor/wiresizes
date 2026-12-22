@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -211,7 +211,7 @@ export default function KvaToAmpsPage() {
               The current at the rated kVA, in amperes, for single-phase at <Val v={240} unit="V" src={VOLTS} /> and three-phase at four
               line-to-line voltages.
             </p>
-            <DataTable id="kva-table" variant="ruled" src={CALC} caption="Amps by kVA and voltage">
+            <DataTable id="kva-table" variant="ruled" dense src={CALC} caption="Amps by kVA and voltage">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -232,7 +232,7 @@ export default function KvaToAmpsPage() {
                     </th>
                     {TABLE_COLS.map((c) => (
                       <td key={c.key} className={RTD}>
-                        <Val v={ampsOf(s, c.volts, c.phases)} unit="A" src={CALC} format={SIG} />
+                        <Val v={ampsOf(s, c.volts, c.phases)} unit="A" src={CALC} format={SIG} unitFromSm />
                       </td>
                     ))}
                   </tr>

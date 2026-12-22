@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -134,7 +134,7 @@ function BreakerTable() {
 
 function MakerTable() {
   return (
-    <DataTable id="ht-makers" variant="ruled" src={SPAS} caption="What three hot tub makers ask for (2026 manuals)">
+    <DataTable id="ht-makers" variant="ruled" dense src={SPAS} caption="What three hot tub makers ask for (2026 manuals)">
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -154,10 +154,10 @@ function MakerTable() {
       <tbody>
         {SPA_MAKERS.map((m) => (
           <tr key={`${m.maker}-${m.model}`}>
-            <th scope="row" className={clsx(RSTICKY_TD, '!min-w-[8rem] !whitespace-normal !font-display !font-normal')} data-src={SPAS}>
+            <th scope="row" className={clsx(RSTICKY_TD, 'sm:!min-w-[8rem] !whitespace-normal !font-display !font-normal')} data-src={SPAS}>
               {m.maker} {m.model}
             </th>
-            <td className={clsx(RTD, '!whitespace-nowrap')} data-src={SPAS}>
+            <td className={clsx(RTD, 'sm:!whitespace-nowrap max-sm:!whitespace-normal')} data-src={SPAS}>
               <Val v={m.volts_printed} unit="V" src={SPAS} />,{' '}
               {m.breaker_a.map((a, k) => (
                 <span key={a}>
@@ -166,10 +166,10 @@ function MakerTable() {
                 </span>
               ))}
             </td>
-            <td className={clsx(RTD, '!min-w-[12rem] !whitespace-normal !text-left !font-display')} data-src={SPAS}>
+            <td className={clsx(RTD, 'sm:!min-w-[12rem] !whitespace-normal !text-left !font-display')} data-src={SPAS}>
               {m.gfci}
             </td>
-            <td className={clsx(RTD, '!min-w-[14rem] !whitespace-normal !text-left !font-display')} data-src={SPAS}>
+            <td className={clsx(RTD, 'sm:!min-w-[14rem] !whitespace-normal !text-left !font-display')} data-src={SPAS}>
               {m.conductors}
               {m.copper_only ? '; copper only' : ''}
             </td>

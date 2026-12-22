@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -108,14 +108,14 @@ function FlcTable({ phase, id, caption, maxWidth }: { phase: ToolPhase; id: stri
   const { rows } = flcTable(table);
   const columns = voltageColumns(phase);
   return (
-    <DataTable id={id} variant="ruled" src={FLC} caption={caption} className={maxWidth}>
+    <DataTable id={id} variant="ruled" dense src={FLC} caption={caption} className={maxWidth}>
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
             hp
           </th>
           {columns.map((c) => (
-            <th key={c.column} scope="col" className={clsx(RTH, '!min-w-[4.5em]')}>
+            <th key={c.column} scope="col" className={clsx(RTH, 'sm:!min-w-[4.5em]')}>
               <Val v={c.volts} unit="V" src={FLC} />
             </th>
           ))}

@@ -2,13 +2,14 @@
 
 // The wire resistance calculator in the look (WSZ-006; spec: research/page-specs.md "WSZ-006"). Every number comes
 // from the resistance engine (src/lib/calculations/resistance.ts): NIST Handbook 100 copper resistances at 20 °C, EC-H19
-// aluminum from Handbook 109's resistivity, R(T) = R20 × (1 + α(T − 20 °C)). Results appear only after Calculate and
+// aluminum from Handbook 109's resistivity, R(T) = R20 × (1 + α(T − 20 °C)). Results follow the inputs (D-50) and
 // explain each number; a share link restores the inputs and the result.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Val } from '@/components/content/Val';
 import { Num } from '@/components/content/Num';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { RunBars } from '@/components/look/RunBars';
 import {
   BUTTON_PRIMARY,
@@ -21,7 +22,7 @@ import {
   TextInput,
   describedBy,
 } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { areaRatio } from '@/lib/calculations/awg-geometry';
 import { formatSize, isKcmil } from '@/lib/verified/awg';
@@ -188,6 +189,7 @@ export function WireResistanceTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
@@ -424,11 +426,7 @@ export function WireResistanceTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Result result={result} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );

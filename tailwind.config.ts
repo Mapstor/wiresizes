@@ -1,5 +1,8 @@
 import type { Config } from 'tailwindcss'
 
+const ARCHIVO = ['var(--font-archivo)', '"Archivo on Arial"', '"Archivo on Roboto"', 'Arial', 'sans-serif'];
+const AZERET = ['var(--font-azeret)', '"Azeret on Courier"', 'ui-monospace', 'monospace'];
+
 const config: Config = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -66,11 +69,12 @@ const config: Config = {
       },
       // The look the owner picked on 2026-11-13 (DEVLOG D-33): white ground, ink, cut copper; Archivo for text and
       // headings, Azeret Mono for table numbers. Pages move to it in three steps (page-looks skill).
+      // The variables come from src/app/fonts.ts, the "on Arial" faces from globals.css (WSZ-049, D-51).
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
-        display: ['Archivo', 'Arial', 'sans-serif'],
-        figures: ['"Azeret Mono"', 'ui-monospace', 'monospace'],
+        sans: ARCHIVO,
+        display: ARCHIVO,
+        mono: AZERET,
+        figures: AZERET,
       },
       fontSize: {
         'display': ['3rem', { lineHeight: '1.1', fontWeight: '700' }],

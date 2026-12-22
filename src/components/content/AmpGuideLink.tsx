@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import type { ReactNode } from 'react';
 import { ampGuideHref } from '@/lib/amp-guide-links';
 

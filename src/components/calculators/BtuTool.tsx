@@ -2,15 +2,16 @@
 
 // The BTU to watts calculator in the look (WSZ-007d; spec: research/page-specs.md "WSZ-007"; D-35): Btu per hour, watts or
 // tons of refrigeration in, the other two out, from the conversions engine (src/lib/calculations/conversions.ts) on NIST
-// SP 811's factors: 1 Btu_IT/h = 0.2930711 W and 1 ton of refrigeration = 12,000 Btu_IT/h = 3,516.853 W. Results appear
-// only after Calculate; a share link restores them.
+// SP 811's factors: 1 Btu_IT/h = 0.2930711 W and 1 ton of refrigeration = 12,000 Btu_IT/h = 3,516.853 W. Results follow
+// the inputs (D-50); a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import {
   BTU_PER_H_PER_TON,
@@ -74,6 +75,7 @@ export function BtuTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -129,11 +131,7 @@ export function BtuTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Outcome inputs={result.inputs} out={result.out} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );

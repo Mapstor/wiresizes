@@ -62,10 +62,10 @@ describe('page dates', () => {
 
   it('the legal pages carry the day of their last body-text change; every other route its own', () => {
     // WSZ-007d changed the address on all four to info@wiresizes.com (the owner, 2026-11-15); WSZ-045 added
-    // Microsoft Clarity to /privacy (2026-12-16)
+    // Microsoft Clarity to /privacy (2026-12-16), and WSZ-049 the calculators' answers to its Analytics line
     const legal: Record<string, string> = {
       '/contact': '2026-11-15',
-      '/privacy': '2026-12-16',
+      '/privacy': '2026-12-22',
       '/terms': '2026-11-15',
       '/disclaimer': '2026-11-15',
     };

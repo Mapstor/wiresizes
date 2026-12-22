@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -212,7 +212,7 @@ export default function KilowattsToAmpsPage() {
               <Val v={EX_3.kw ?? 0} unit="kW" src={CALC} /> × <Num v={perKw(3, EX_3.volts, EX_3.pf ?? 1)} src={CALC} format={SIG} /> ={' '}
               {amps(EX_3)} at <Val v={EX_3.volts} unit="V" src={VOLTS} /> three-phase, power factor <Num v={EX_3.pf ?? 0} src={CALC} />.
             </p>
-            <DataTable id="per-kw-table" variant="ruled" src={CALC} caption="Amps per kW, by voltage and power factor">
+            <DataTable id="per-kw-table" variant="ruled" dense wrapLabels src={CALC} caption="Amps per kW, by voltage and power factor">
               <thead>
                 <tr>
                   <th scope="col" className={clsx(RTH, RSTICKY_TH)}>

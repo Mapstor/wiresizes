@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
@@ -96,9 +96,6 @@ const HVAC = 'nec-440-hvac';
 const RES = 'conductor-resistance-20c';
 const VD = 'calc:voltage-drop';
 
-// phones: the three-column tables' header widths and padding give way so they fit 390 px
-const TIGHT_TH = 'max-sm:!min-w-0 max-sm:!px-2';
-const TIGHT_TD = 'max-sm:!px-2';
 /** A row header that names a use in words: the body face, wrapping. */
 const USE_TH = '!whitespace-normal !font-display !font-normal';
 /** A cell of words: the body face, wrapping, left-aligned. */
@@ -299,48 +296,48 @@ export default function WireSizeFor50AmpPage() {
             <DataTable id="by-wiring-50" variant="ruled" src={AMP} caption={`Wire for a ${G.ratingA} A breaker, by wiring method`}>
               <thead>
                 <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
                     Wiring
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Copper
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Aluminum
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={TERM}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={TERM}>
                     NM cable, or terminals rated <C v={G.low} />
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={NM.cu.size} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={NM.al.size} />
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={TERM}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={TERM}>
                     Single conductors, every termination listed and identified for <C v={G.high} />
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={C75.cu.size} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={C75.al.size} />
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH, TIGHT_TD)} data-src={GND}>
+                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={GND}>
                     Ground wire, Table 250.122
                   </th>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={EGC.cu} />
                   </td>
-                  <td className={clsx(RTD, TIGHT_TD)}>
+                  <td className={RTD}>
                     <Size s={EGC.al} />
                   </td>
                 </tr>
@@ -385,13 +382,13 @@ export default function WireSizeFor50AmpPage() {
             <DataTable id="outlets-50" variant="ruled" src={NEMA} caption={`The ${G.ratingA} A receptacles`}>
               <thead>
                 <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
                     Receptacle
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Volts
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH, '!text-left')}>
+                  <th scope="col" className={clsx(RTH, '!text-left')}>
                     Wires
                   </th>
                 </tr>
@@ -399,11 +396,11 @@ export default function WireSizeFor50AmpPage() {
               <tbody>
                 {OUTLET_ROWS.map((o) => (
                   <tr key={o.config}>
-                    <th scope="row" className={clsx(RSTICKY_TD, TIGHT_TD)}>
+                    <th scope="row" className={RSTICKY_TD}>
                       {o.config}
                     </th>
-                    <td className={clsx(RTD, TIGHT_TD)}>{o.volts} V</td>
-                    <td className={clsx(RTD, TIGHT_TD, WORDS_TD)}>
+                    <td className={RTD}>{o.volts} V</td>
+                    <td className={clsx(RTD, WORDS_TD)}>
                       {o.wires}: two hots{o.neutral ? ', a neutral' : ''}
                       {o.grounding ? ' and a ground' : ', no ground'}
                     </td>

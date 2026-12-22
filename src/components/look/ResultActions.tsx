@@ -1,10 +1,12 @@
 'use client';
 
-// Copy link and Print under a calculator's result in the look (DESIGN.md "Calculator"; D-11): the link goes through
-// useShareLink, so a refused clipboard opens a read-only field with the link selected instead of failing, and "Link
-// copied" is announced in a status line. No dialog, ever.
+// Change the inputs, Copy link and Print under a calculator's result in the look (DESIGN.md "Calculator"; D-11): the first
+// takes the reader back up to the form, which a phone has scrolled away (WSZ-049). The link goes through useShareLink, so a
+// refused clipboard opens a read-only field with the link selected instead of failing, and "Link copied" is announced in a
+// status line. No dialog, ever.
 import { useId } from 'react';
 import { BUTTON_SECONDARY } from '@/components/look/Form';
+import { focusForm } from '@/lib/hooks/useCalculatorForm';
 import { COPY_LINK_LABEL, useShareLink } from '@/lib/hooks/useShareLink';
 
 export function ResultActions({ shareUrl }: { shareUrl: () => string }) {
@@ -13,6 +15,9 @@ export function ResultActions({ shareUrl }: { shareUrl: () => string }) {
   return (
     <div className="mt-6 print:hidden">
       <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={(e) => focusForm(e.currentTarget)} className={BUTTON_SECONDARY}>
+          Change the inputs
+        </button>
         <button type="button" onClick={share} className={BUTTON_SECONDARY}>
           Copy link to this result
         </button>

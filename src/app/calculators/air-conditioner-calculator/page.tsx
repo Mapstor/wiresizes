@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -128,6 +128,7 @@ function UnitTable() {
     <DataTable
       id="ac-units"
       variant="ruled"
+      dense
       src={CALC}
       caption="Copper wire and ground wire for Carrier and Amana air conditioners, from the MCA and MOCP in their 2025 product data"
     >

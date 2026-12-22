@@ -3,17 +3,18 @@
 // The three-phase calculator in the look (WSZ-006d; spec: research/page-specs.md "WSZ-006"; D-35). Every number comes
 // from the power engine's three-phase path (src/lib/calculations/power.ts, threePhase): the line-to-line voltage plus any
 // two of real power, apparent power, line current and power factor give the rest through S = √3 × V × I, P = S × PF and
-// Q = √(S² − P²); a target power factor adds the capacitor kVAR that reaches it at the same real power. Results appear
-// only after Calculate and explain each number; a share link restores them.
+// Q = √(S² − P²); a target power factor adds the capacitor kVAR that reaches it at the same real power. Results follow
+// the inputs (D-50) and explain each number; a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { ValueBars } from '@/components/look/ValueBars';
 import type { ValueBarRow } from '@/components/look/ValueBars';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, FIELD_HINT, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { POWER_FACTOR_INVALID_MESSAGE, THREE_PHASE_VOLTS, powerFactorValid } from '@/lib/calculations/inputs';
 import { ENGINE_ID, SQRT3, TP_KNOWN, TP_SIG, TP_VOLTS_MAX, TP_VOLTS_MIN, TP_WYE_SYSTEMS, isTpError, threePhase } from '@/lib/calculations/power';
@@ -151,6 +152,7 @@ export function ThreePhaseTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
@@ -304,11 +306,7 @@ export function ThreePhaseTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Result result={result} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );

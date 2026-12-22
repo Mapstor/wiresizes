@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -187,7 +187,7 @@ function SizeTable({ material }: { material: 'cu' | 'al' }) {
 function CoverTable() {
   const head = ['Buried directly', 'Nonmetallic conduit', 'RMC or IMC'];
   return (
-    <DataTable id="garage-cover" variant="ruled" src={BURY} caption="Minimum cover, NEC Table 300.5(A)">
+    <DataTable id="garage-cover" variant="ruled" dense src={BURY} caption="Minimum cover, NEC Table 300.5(A)">
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH, '!whitespace-normal')}>
@@ -203,7 +203,7 @@ function CoverTable() {
       <tbody>
         {COVER_ROWS.map((row) => (
           <tr key={row.place}>
-            <th scope="row" className={clsx(RSTICKY_TD, '!min-w-[9rem] max-w-[14rem] !whitespace-normal !font-display !font-normal')} data-src={BURY}>
+            <th scope="row" className={clsx(RSTICKY_TD, 'sm:!min-w-[9rem] max-w-[14rem] !whitespace-normal !font-display !font-normal')} data-src={BURY}>
               {row.label}
             </th>
             {row.covers.map((c) => (
@@ -223,7 +223,7 @@ function CoverTable() {
 
 function DropTable() {
   return (
-    <DataTable id="garage-drop" variant="ruled" src={CALC} caption={`One-way length at which the full rating drops ${VOLTAGE_DROP_NOTE.feederPct} %`}>
+    <DataTable id="garage-drop" variant="ruled" dense src={CALC} caption={`One-way length at which the full rating drops ${VOLTAGE_DROP_NOTE.feederPct} %`}>
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH)}>

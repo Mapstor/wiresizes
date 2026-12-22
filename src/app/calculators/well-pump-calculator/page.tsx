@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -87,11 +87,11 @@ function Hp({ hp }: { hp: PumpHp }) {
     </span>
   );
 }
-function Ft({ v, src = MFR }: { v: number; src?: string }) {
-  return <Val v={v} unit="ft" src={src} format={{ upTo: 0 }} />;
+function Ft({ v, src = MFR, unitFromSm }: { v: number; src?: string; unitFromSm?: boolean }) {
+  return <Val v={v} unit="ft" src={src} format={{ upTo: 0 }} unitFromSm={unitFromSm} />;
 }
-function A({ v, fixed }: { v: number; fixed?: boolean }) {
-  return <Val v={v} unit="A" src={MFR} format={fixed ? { fixed: 1 } : undefined} />;
+function A({ v, fixed, unitFromSm }: { v: number; fixed?: boolean; unitFromSm?: boolean }) {
+  return <Val v={v} unit="A" src={MFR} format={fixed ? { fixed: 1 } : undefined} unitFromSm={unitFromSm} />;
 }
 
 function CableTable() {
@@ -99,6 +99,8 @@ function CableTable() {
     <DataTable
       id="wp-cable"
       variant="ruled"
+      dense
+      wrapLabels
       src={MFR}
       caption="Longest copper cable run, ft, at a 5 % drop: Franklin 4-inch single-phase motors, 75 °C cable (shaded cells marked †)"
     >
@@ -108,7 +110,7 @@ function CableTable() {
             Motor
           </th>
           {TABLE_SIZES.map((s) => (
-            <th key={s} scope="col" className={clsx(RTH, 'max-sm:!min-w-0')}>
+            <th key={s} scope="col" className={clsx(RTH, 'max-sm:[&_span]:!whitespace-normal')}>
               <Size s={s} />
             </th>
           ))}
@@ -117,7 +119,7 @@ function CableTable() {
       <tbody>
         {TABLE_ROWS.map((r) => (
           <tr key={`${r.volts}-${r.hp}`}>
-            <th scope="row" className={clsx(RSTICKY_TD, '!whitespace-nowrap')} data-src={MFR}>
+            <th scope="row" className={RSTICKY_TD} data-src={MFR}>
               <Hp hp={r.hp} />, <Val v={r.volts} unit="V" src={MFR} />
             </th>
             {TABLE_SIZES.map((s) => {
@@ -125,7 +127,7 @@ function CableTable() {
               const shaded = r.shaded.includes(s);
               return (
                 <td key={s} className={clsx(RTD, shaded && 'bg-[#e8eef3]')}>
-                  {ft === null ? '–' : ft === 0 ? <span data-src={MFR}>none</span> : <Ft v={ft} />}
+                  {ft === null ? '–' : ft === 0 ? <span data-src={MFR}>none</span> : <Ft v={ft} unitFromSm />}
                   {shaded ? ' †' : ''}
                 </td>
               );
@@ -139,7 +141,7 @@ function CableTable() {
 
 function BreakerTable() {
   return (
-    <DataTable id="wp-breakers" variant="ruled" src={MFR} caption="Largest per the NEC / typical on submersibles, amps (Franklin AIM, 4-inch single-phase)">
+    <DataTable id="wp-breakers" variant="ruled" dense src={MFR} caption="Largest per the NEC / typical on submersibles, amps (Franklin AIM, 4-inch single-phase)">
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -159,17 +161,17 @@ function BreakerTable() {
       <tbody>
         {FUSE_ROWS.map((f) => (
           <tr key={f.model}>
-            <th scope="row" className={clsx(RSTICKY_TD, '!whitespace-nowrap')} data-src={MFR}>
+            <th scope="row" className={clsx(RSTICKY_TD, 'sm:!whitespace-nowrap max-sm:!whitespace-normal')} data-src={MFR}>
               <Hp hp={f.hp} />, <Val v={f.volts} unit="V" src={MFR} />, {f.wires}-wire
             </th>
             <td className={RTD}>
-              <A v={f.max_nec.breaker} /> / <A v={f.typical.breaker} />
+              <A v={f.max_nec.breaker} unitFromSm /> / <A v={f.typical.breaker} unitFromSm />
             </td>
             <td className={RTD}>
-              <A v={f.max_nec.dual_element_fuse} /> / <A v={f.typical.dual_element_fuse} />
+              <A v={f.max_nec.dual_element_fuse} unitFromSm /> / <A v={f.typical.dual_element_fuse} unitFromSm />
             </td>
             <td className={RTD}>
-              <A v={f.max_nec.fuse} /> / <A v={f.typical.fuse} />
+              <A v={f.max_nec.fuse} unitFromSm /> / <A v={f.typical.fuse} unitFromSm />
             </td>
           </tr>
         ))}
@@ -180,7 +182,7 @@ function BreakerTable() {
 
 function AmpsTable() {
   return (
-    <DataTable id="wp-amps" variant="ruled" src={MFR} caption="Line amps of Franklin's standard 4-inch single-phase motors">
+    <DataTable id="wp-amps" variant="ruled" wrapLabels src={MFR} caption="Line amps of Franklin's standard 4-inch single-phase motors">
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
@@ -200,7 +202,7 @@ function AmpsTable() {
       <tbody>
         {MOTOR_ROWS.map((m) => (
           <tr key={m.model}>
-            <th scope="row" className={clsx(RSTICKY_TD, '!whitespace-nowrap')} data-src={MFR}>
+            <th scope="row" className={RSTICKY_TD} data-src={MFR}>
               <Hp hp={m.hp} />, <Val v={m.volts} unit="V" src={MFR} />, {m.wires}-wire
             </th>
             <td className={RTD}>

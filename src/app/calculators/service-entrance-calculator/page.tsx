@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -99,10 +99,6 @@ function egc(ocpdA: number): EgcResult {
 }
 const EGC_150 = egc(150);
 
-// phones: the four columns fit 390 px without the default header width and padding
-const TIGHT_TH = 'max-sm:!min-w-0 max-sm:!px-2';
-const TIGHT_TD = 'max-sm:!px-2';
-
 const TOC: ([string, string] | [string, string, string])[] = [
   ['table-310-12', 'Table 310.12, with electrode conductors'],
   ['eighty-three', '83 % of the rating', SVC],
@@ -189,19 +185,19 @@ export default function ServiceEntrancePage() {
             >
               <ServiceStepChart />
             </Figure>
-            <DataTable id="service-rows" variant="ruled" src={CALC} caption="NEC Table 310.12 conductors and their Table 250.66 electrode conductor">
+            <DataTable id="service-rows" variant="ruled" dense src={CALC} caption="NEC Table 310.12 conductors and their Table 250.66 electrode conductor">
               <thead>
                 <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
                     Rating
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Copper
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Aluminum
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     GEC, Cu
                   </th>
                 </tr>
@@ -209,16 +205,16 @@ export default function ServiceEntrancePage() {
               <tbody>
                 {ROWS.map((s) => (
                   <tr key={s.ratingA}>
-                    <th scope="row" className={clsx(RSTICKY_TD, TIGHT_TD)}>
+                    <th scope="row" className={RSTICKY_TD}>
                       <Val v={s.ratingA} unit="A" src={SVC} />
                     </th>
-                    <td className={clsx(RTD, TIGHT_TD)}>
+                    <td className={RTD}>
                       <Size s={s.cu} />
                     </td>
-                    <td className={clsx(RTD, TIGHT_TD)}>
+                    <td className={RTD}>
                       <Size s={s.alCca} />
                     </td>
-                    <td className={clsx(RTD, TIGHT_TD)}>
+                    <td className={RTD}>
                       <Size s={s.gecForCuService.cu} />
                     </td>
                   </tr>

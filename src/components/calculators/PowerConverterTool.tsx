@@ -4,17 +4,18 @@
 // research/page-specs.md "WSZ-007"; D-35). Every number comes from the power engine's converter path
 // (src/lib/calculations/power.ts: convertToAmps, convertFromAmps, ampsAtVolts, ampsFromResistance): three-phase loads run
 // through the three-phase calculator's own path, single-phase loads through S = V × I and P = S × PF, DC through P = V × I
-// (power factor 1), and a resistance through Ohm's law. Results appear only after Calculate and explain each
+// (power factor 1), and a resistance through Ohm's law. Results follow the inputs (D-50) and explain each
 // number; a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { ValueBars } from '@/components/look/ValueBars';
 import type { ValueBarRow } from '@/components/look/ValueBars';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { POWER_FACTOR_INVALID_MESSAGE, SINGLE_PHASE_VOLTS, THREE_PHASE_VOLTS, powerFactorValid } from '@/lib/calculations/inputs';
 import {
@@ -191,6 +192,7 @@ export function PowerConverterTool({ mode }: { mode: ConverterMode }) {
     setInputs(next);
     setResult(compute(mode, next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS[mode], (i) => compute(mode, i), setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
@@ -336,11 +338,7 @@ export function PowerConverterTool({ mode }: { mode: ConverterMode }) {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'ohm' in result && <OhmOutcome r={result.ohm} headingRef={headingRef} shareUrl={shareUrl} />}
       {result && 'conv' in result && (
         <ConvOutcome mode={mode} dc={result.inputs.phases === 'dc'} r={result.conv} headingRef={headingRef} shareUrl={shareUrl} />

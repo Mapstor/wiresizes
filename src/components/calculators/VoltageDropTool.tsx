@@ -3,14 +3,15 @@
 // The voltage drop calculator in the look (WSZ-006b; spec: research/page-specs.md "WSZ-006"; D-35). Every number comes
 // from the voltage drop engine's calculator path (src/lib/calculations/voltage-drop.ts: dropRun, sizeForTarget):
 // VD = k × I × R × L ÷ 1000 with R(T) from NIST's tables (resistance.ts), k = 2 for DC and single-phase and √3 for
-// three-phase, the sets in parallel dividing R. A load in watts becomes amperes through the power engine. Results appear
-// only after Calculate and explain each number; a share link restores the inputs and the result.
+// three-phase, the sets in parallel dividing R. A load in watts becomes amperes through the power engine. Results follow
+// the inputs (D-50) and explain each number; a share link restores the inputs and the result.
 import { useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { RunBars } from '@/components/look/RunBars';
 import {
   BUTTON_PRIMARY,
@@ -23,7 +24,7 @@ import {
   TextInput,
   describedBy,
 } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { decimalsAtSig } from '@/lib/calculations/format';
 import { POWER_FACTOR_INVALID_MESSAGE, THREE_PHASE_VOLTS, powerFactorValid, voltsAfterPhaseChange } from '@/lib/calculations/inputs';
@@ -287,6 +288,7 @@ export function VoltageDropTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
@@ -647,11 +649,7 @@ export function VoltageDropTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result?.mode === 'check' && <CheckResult result={result} headingRef={headingRef} shareUrl={shareUrl} />}
       {result?.mode === 'find' && <FindResult result={result} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>

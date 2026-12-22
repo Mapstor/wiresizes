@@ -1,6 +1,6 @@
 // The site footer in the picked look (D-33, WSZ-025): white with ink type and copper-underlined links, the same
 // groups, site pages, trademark notice and disclaimer as before.
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { CookieSettingsButton } from '@/components/analytics/Consent';
 
 const footerLinks = {

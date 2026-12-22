@@ -36,15 +36,112 @@ export function useFieldErrors() {
   return { touch, visible, shown, revealAll, reset };
 }
 
+/** How much of a result has to show without scrolling, from the rule above its title: the title and its first answers. */
+const ANSWER_PX = 360;
+/** Below this width the result takes the whole screen; from it up, the form stays in sight beside the answer. */
+const PHONE_MAX_PX = 767;
+
 /**
- * Calculate with valid inputs: focus the results heading (tabIndex -1) and bring it into view, smoothly unless the
- * reader prefers reduced motion ('instant', because 'auto' would follow the page's scroll-behavior: smooth).
+ * How far the page has to move so that the answer shows (WSZ-049): 0 while the result's first ANSWER_PX already fit
+ * between the sticky site header and the bottom of the window. A phone brings the result to the top of the screen; a wider
+ * window moves only as far as the answer needs, so the form stays in view for the next try.
+ * Before this, the page moved until the result's title line showed at the bottom edge, with every number below it.
  */
+export function scrollToAnswer(view: { sectionTop: number; sectionHeight: number; header: number; width: number; height: number }): number {
+  const { sectionTop, sectionHeight, header, width, height } = view;
+  const need = Math.min(sectionHeight, ANSWER_PX, height - header);
+  if (sectionTop >= header && sectionTop + need <= height) return 0;
+  const toTop = sectionTop - header;
+  if (width <= PHONE_MAX_PX || toTop <= 0) return toTop;
+  return Math.min(toTop, sectionTop + need - height);
+}
+
+function siteHeaderHeight(): number {
+  return document.querySelector('body header')?.getBoundingClientRect().height ?? 0;
+}
+
+/** Smooth unless the reader prefers reduced motion ('instant', because 'auto' would follow the page's smooth setting). */
+function moveBy(top: number) {
+  if (Math.abs(top) < 1) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollBy({ top, behavior: reduceMotion ? 'instant' : 'smooth' });
+}
+
+/** Pages whose calculator has given an answer in this visit. */
+const answered = new Set<string>();
+
+/** The first answer a visit gets from a calculator, as one event for the analytics that run (Consent.tsx); no inputs. */
+function reportAnswer() {
+  const page = window.location.pathname;
+  if (answered.has(page)) return;
+  answered.add(page);
+  window.gtag?.('event', 'calculator_answer');
+  window.clarity?.('event', 'calculator_answer');
+}
+
+/** How long the form rests before the answer follows it: with the paint, inside the half second in which a move of the page
+    still counts as the visitor's own. */
+const LIVE_MS = 250;
+/** How long the form may stay incomplete, a number being retyped, before the old answer is marked as old. */
+const STALE_MS = 1200;
+
+/**
+ * The answer follows the inputs (WSZ-049, D-50): a moment after a change it is worked out again and drawn under the form,
+ * and neither the page nor the focus moves; Calculate brings it into view. In the recordings of December 16 to 22 a quarter
+ * of the visitors who touched a calculator never pressed Calculate and left without an answer.
+ * `start` is the untouched form, the tool's DEFAULTS object itself: the page opens, and Reset leaves it, with no answer.
+ * Returns whether the answer on the page is for older inputs because the form is not complete.
+ */
+export function useLiveAnswer<I, R>(inputs: I, start: I, compute: (inputs: I) => R | null, setResult: (result: R) => void): boolean {
+  const [stale, setStale] = useState(false);
+  const latest = useRef({ compute, setResult });
+
+  useEffect(() => {
+    latest.current = { compute, setResult };
+  });
+
+  useEffect(() => {
+    if (inputs === start) return;
+    let timer = window.setTimeout(() => {
+      const next = latest.current.compute(inputs);
+      if (next === null) {
+        timer = window.setTimeout(() => setStale(true), STALE_MS);
+        return;
+      }
+      setStale(false);
+      latest.current.setResult(next);
+      reportAnswer();
+    }, LIVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [inputs, start]);
+
+  return stale;
+}
+
+/** Calculate with valid inputs: focus the results heading (tabIndex -1) and bring the answer under it into view. */
 export function focusResults(heading: HTMLElement | null) {
   if (!heading) return;
+  reportAnswer();
   heading.focus({ preventScroll: true });
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  heading.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'instant' : 'smooth' });
+  const section = (heading.closest('section') ?? heading).getBoundingClientRect();
+  moveBy(
+    scrollToAnswer({
+      sectionTop: section.top,
+      sectionHeight: section.height,
+      header: siteHeaderHeight(),
+      width: window.innerWidth,
+      height: window.innerHeight,
+    }),
+  );
+}
+
+/** "Change the inputs" under a result: back to the form's first field, without opening a phone's keyboard. */
+export function focusForm(from: HTMLElement | null) {
+  const form = from?.closest('main')?.querySelector('form');
+  if (!form) return;
+  form.tabIndex = -1;
+  form.focus({ preventScroll: true });
+  moveBy(form.getBoundingClientRect().top - siteHeaderHeight() - 16);
 }
 
 /**
@@ -70,7 +167,8 @@ export function useUrlState(query: string, apply: (params: URLSearchParams) => v
     // debounced: Safari limits how often a page may call the History API
     const timer = window.setTimeout(() => {
       const { pathname, hash } = window.location;
-      window.history.replaceState(window.history.state, '', `${pathname}${query ? `?${query}` : ''}${hash}`);
+      // the native method: Google Analytics and Clarity wrap the one on window.history and count every new address as a page
+      History.prototype.replaceState.call(window.history, window.history.state, '', `${pathname}${query ? `?${query}` : ''}${hash}`);
     }, 300);
     return () => window.clearTimeout(timer);
   }, [query]);

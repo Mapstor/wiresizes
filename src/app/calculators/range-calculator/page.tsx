@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -256,26 +256,34 @@ export default function RangeCalculatorPage() {
               <Val v={COLD} unit="°C" src={TERM} /> column for NM cable and when not sure, the <Val v={WARM} unit="°C" src={TERM} /> column for single
               conductors on terminals listed for it, with the 240.4(D) limits and the Table 250.122 ground wire.
             </p>
-            <DataTable id="wire-table" variant="ruled" src={CALC} caption="Wire for a range circuit">
+            <DataTable id="wire-table" variant="ruled" dense src={CALC} caption="Wire for a range circuit">
               <thead>
                 <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
+                  <th scope="col" rowSpan={2} className={clsx(RTH, RSTICKY_TH)}>
                     Circuit
                   </th>
-                  <th scope="col" className={RTH}>
-                    Copper, NM cable
+                  <th scope="colgroup" colSpan={2} className={clsx(RTH, 'text-center')}>
+                    Copper
                   </th>
-                  <th scope="col" className={RTH}>
-                    Copper, <Val v={WARM} unit="°C" src={TERM} />
+                  <th scope="colgroup" colSpan={2} className={clsx(RTH, 'text-center')}>
+                    Aluminum
                   </th>
-                  <th scope="col" className={RTH}>
-                    Aluminum, <Val v={COLD} unit="°C" src={TERM} />
-                  </th>
-                  <th scope="col" className={RTH}>
-                    Aluminum, <Val v={WARM} unit="°C" src={TERM} />
-                  </th>
-                  <th scope="col" className={RTH}>
+                  <th scope="col" rowSpan={2} className={RTH}>
                     Ground, copper
+                  </th>
+                </tr>
+                <tr>
+                  <th scope="col" className={RTH}>
+                    NM cable
+                  </th>
+                  <th scope="col" className={RTH}>
+                    <Val v={WARM} unit="°C" src={TERM} />
+                  </th>
+                  <th scope="col" className={RTH}>
+                    <Val v={COLD} unit="°C" src={TERM} />
+                  </th>
+                  <th scope="col" className={RTH}>
+                    <Val v={WARM} unit="°C" src={TERM} />
                   </th>
                 </tr>
               </thead>

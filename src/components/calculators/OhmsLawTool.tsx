@@ -2,14 +2,15 @@
 
 // The Ohm's law calculator in the look (WSZ-007d; spec: research/page-specs.md "WSZ-007"; D-35): any two of volts, amps,
 // ohms and watts give the other two, from the Ohm's law engine (src/lib/calculations/ohms-law.ts, solvePair) on the SI
-// definitions of NIST SP 330 Table 4 (V = W/A, Ω = V/A). Results appear only after Calculate and show the formula behind
+// definitions of NIST SP 330 Table 4 (V = W/A, Ω = V/A). Results follow the inputs (D-50) and show the formula behind
 // each value; a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { ENGINE_ID, OHMS_PAIRS, OHMS_VALUE_MAX, solvePair } from '@/lib/calculations/ohms-law';
 import type { OhmsLawQuantity, OhmsLawValues, OhmsPair } from '@/lib/calculations/ohms-law';
@@ -88,6 +89,7 @@ export function OhmsLawTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
@@ -163,11 +165,7 @@ export function OhmsLawTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Outcome inputs={result.inputs} v={result.values} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );

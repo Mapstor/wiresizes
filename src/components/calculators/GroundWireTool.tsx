@@ -4,15 +4,16 @@
 // visibly apart, because the old page mixed them up. Equipment grounding conductor: the breaker or fuse rating and the
 // material give the Table 250.122 size, and with "upsized" the 250.122(B) area ratio. Grounding electrode conductor:
 // the largest service-entrance conductor and its material give the Table 250.66 row. Engine:
-// src/lib/calculations/grounding.ts. Results appear only after Calculate; a share link restores them.
+// src/lib/calculations/grounding.ts. Results follow the inputs (D-50); a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, Segmented, SelectInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam } from '@/lib/calculations/fields';
 import { formatValue, indefiniteArticle } from '@/lib/calculations/format';
 import { ENGINE_ID, GROUND_WIRE_DEFAULTS, GROUND_WIRE_RATINGS, GROUND_WIRE_SIZES, egcFor, gecFor, isEgcError } from '@/lib/calculations/grounding';
@@ -131,6 +132,7 @@ export function GroundWireTool({ capCases = [] }: { capCases?: EgcCapCase[] }) {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -263,11 +265,7 @@ export function GroundWireTool({ capCases = [] }: { capCases?: EgcCapCase[] }) {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result?.mode === 'egc' && (
         <EgcOutcome
           r={result.r}
