@@ -11,6 +11,8 @@ import type { LightWiring, WiringResult } from '@/lib/calculations/lighting-run'
 const CALC = `calc:${ENGINE_ID}`;
 const INK = '#111111';
 const V2 = { fixed: LIGHT_DECIMALS };
+/** Phones name the unit in the column's head, so the four columns fit a 320 px screen. */
+const CELL = 'align-middle !text-[15px] max-sm:!text-[14px]';
 
 export const WIRING_NAMES: Record<LightWiring, { name: string; how: string }> = {
   run: { name: 'One run', how: 'past every light in turn' },
@@ -64,20 +66,20 @@ export function LightWiringTable({
   const lights = results[0].volts.length;
   return (
     <div className={className}>
-      <DataTable id={id} variant="ruled" src={CALC} caption={caption} dense>
+      <DataTable id={id} variant="ruled" src={CALC} caption={caption}>
         <thead>
           <tr>
             <th scope="col" className={clsx(RTH, '!text-left')}>
               Wiring
             </th>
             <th scope="col" className={clsx(RTH, '!min-w-0')}>
-              Lowest light
+              Lowest light<span className="sm:hidden">, V</span>
             </th>
             <th scope="col" className={clsx(RTH, '!min-w-0')}>
-              Best to worst
+              Best to worst<span className="sm:hidden">, V</span>
             </th>
             <th scope="col" className={clsx(RTH, '!min-w-0')}>
-              Cable
+              Cable<span className="sm:hidden">, ft</span>
             </th>
           </tr>
         </thead>
@@ -93,14 +95,14 @@ export function LightWiringTable({
                   </span>
                 </span>
               </th>
-              <td className={clsx(RTD, 'align-middle !text-[15px] font-semibold')}>
-                <Val v={Math.max(0, r.lowestV)} unit="V" src={CALC} format={V2} />
+              <td className={clsx(RTD, CELL, 'font-semibold')}>
+                <Val v={Math.max(0, r.lowestV)} unit="V" src={CALC} format={V2} unitFromSm />
               </td>
-              <td className={clsx(RTD, 'align-middle !text-[15px]')}>
-                <Val v={r.highestV - Math.max(0, r.lowestV)} unit="V" src={CALC} format={V2} />
+              <td className={clsx(RTD, CELL)}>
+                <Val v={r.highestV - Math.max(0, r.lowestV)} unit="V" src={CALC} format={V2} unitFromSm />
               </td>
-              <td className={clsx(RTD, 'align-middle !text-[15px]')}>
-                <Val v={r.cableFt} unit="ft" src={CALC} format={{ upTo: 1 }} />
+              <td className={clsx(RTD, CELL)}>
+                <Val v={r.cableFt} unit="ft" src={CALC} format={{ upTo: 1 }} unitFromSm />
               </td>
             </tr>
           ))}
