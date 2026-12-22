@@ -51,10 +51,13 @@ describe('page dates', () => {
     '/guides/wire-size-for-125-amp': '2026-11-21',
     '/guides/voltage-drop-chart': '2026-12-22',
     '/guides/nec-voltage-drop': '2026-12-22',
+    '/guides/voltage-drop-formula': '2026-12-22',
+    '/guides/three-phase-voltage-drop': '2026-12-22',
+    '/guides/copper-vs-aluminum-wire': '2026-12-22',
   };
 
   it('every route was published on 2026-02-22, or on the day it was added, and modified on or after it', () => {
-    assert.equal(Object.keys(DATES).length, 56);
+    assert.equal(Object.keys(DATES).length, 59);
     for (const [route, { published, modified }] of Object.entries(DATES)) {
       assert.equal(published, ADDED_LATER[route] ?? '2026-02-22', route);
       assert.match(modified, /^\d{4}-\d{2}-\d{2}$/, route);

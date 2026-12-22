@@ -65,6 +65,9 @@ const TABLE_310_16 = '/guides/nec-table-310-16';
 const EDITIONS = '/guides/nec-code-compliance';
 const DROP_CHART = '/guides/voltage-drop-chart';
 const NEC_DROP = '/guides/nec-voltage-drop';
+const DROP_FORMULA = '/guides/voltage-drop-formula';
+const THREE_PHASE_DROP = '/guides/three-phase-voltage-drop';
+const METALS = '/guides/copper-vs-aluminum-wire';
 // The homepage lists the three sources of its wire size table under Sources (WSZ-005b); it and the two hubs also list
 // the two sources of the NEC edition line (WSZ-005c)
 const HOME = '/';
@@ -82,13 +85,13 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'resistance',
     domain: 'conductor-resistance-20c',
     title: 'Conductor resistance and voltage drop',
-    citedOn: [WIRE_SIZE, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125],
+    citedOn: [WIRE_SIZE, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, DROP_FORMULA, METALS],
   },
   {
     id: 'ac-dc-impedance',
     domain: 'nec-ch9-t8-t9',
     title: 'Resistance, reactance and voltage drop from NEC Chapter 9',
-    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS],
   },
   {
     id: 'stranded-resistance',
@@ -100,7 +103,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'ampacity',
     domain: 'nec-310-16',
     title: 'Ampacity',
-    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP],
+    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS],
   },
   {
     id: 'corrections',
@@ -118,13 +121,13 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'terminals',
     domain: 'nec-110-14c',
     title: 'Terminal temperatures',
-    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, TABLE_310_16, VOLTAGE_DROP, DROP_CHART],
+    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, TABLE_310_16, VOLTAGE_DROP, DROP_CHART, DROP_FORMULA, THREE_PHASE_DROP, METALS],
   },
   {
     id: 'small-conductors',
     domain: 'nec-240-4-d',
     title: 'Small-conductor limits',
-    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, AWG_CHART, TABLE_310_16, HOME, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, VOLTAGE_DROP, DROP_CHART],
+    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, AWG_CHART, TABLE_310_16, HOME, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, VOLTAGE_DROP, DROP_CHART, DROP_FORMULA, THREE_PHASE_DROP, METALS],
   },
   {
     id: 'breaker-ratings',
@@ -136,19 +139,43 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'continuous-loads',
     domain: 'nec-continuous-load',
     title: 'Continuous loads and the voltage-drop note',
-    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, VOLTAGE_DROP, LOW_VOLTAGE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP],
+    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, VOLTAGE_DROP, LOW_VOLTAGE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS],
   },
   {
     id: 'voltage-drop-notes',
     domain: 'nec-210-19-note',
     title: 'The voltage-drop note for branch circuits',
-    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP],
   },
   {
     id: 'voltage-drop-rules',
     domain: 'nec-2017-vd-rules',
     title: 'Voltage-drop limits in the 2017 NEC',
-    citedOn: [VOLTAGE_DROP, NEC_DROP],
+    citedOn: [VOLTAGE_DROP, NEC_DROP, THREE_PHASE_DROP],
+  },
+  {
+    id: 'aluminum-rules',
+    domain: 'nec-2017-aluminum',
+    title: 'Rules for aluminum conductors in the 2017 NEC',
+    citedOn: [METALS],
+  },
+  {
+    id: 'aluminum-older-homes',
+    domain: 'cpsc-aluminum-wiring',
+    title: 'Aluminum wiring in older homes',
+    citedOn: [METALS],
+  },
+  {
+    id: 'copper-price',
+    domain: 'usgs-copper-price',
+    title: 'The price of copper',
+    citedOn: [METALS],
+  },
+  {
+    id: 'aluminum-price',
+    domain: 'usgs-aluminum-price',
+    title: 'The price of aluminum',
+    citedOn: [METALS],
   },
   {
     id: 'chicago-voltage-drop',
@@ -184,7 +211,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'service-conductors',
     domain: 'nec-310-12',
     title: 'Dwelling services and feeders',
-    citedOn: [WIRE_SIZE, SERVICE_ENTRANCE, RESIDENTIAL_LOAD, GROUND_WIRE, TABLE_310_16, SINGLE_VS_THREE, GUIDE_200, GUIDE_100, GUIDE_50, GUIDE_60, GUIDE_125],
+    citedOn: [WIRE_SIZE, SERVICE_ENTRANCE, RESIDENTIAL_LOAD, GROUND_WIRE, TABLE_310_16, SINGLE_VS_THREE, GUIDE_200, GUIDE_100, GUIDE_50, GUIDE_60, GUIDE_125, METALS],
   },
   {
     id: 'separate-buildings',
@@ -322,31 +349,37 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'rule-excerpts',
     domain: 'nec-2023-rule-excerpts',
     title: 'Other NEC 2023 sections',
-    citedOn: [RANGE, DRYER, HP_TO_AMPS, GUIDE_EV, RV_HOOKUP],
+    citedOn: [RANGE, DRYER, HP_TO_AMPS, GUIDE_EV, RV_HOOKUP, METALS],
   },
   {
     id: 'motor-currents',
     domain: 'nec-430-flc',
     title: 'Motor full-load currents',
-    citedOn: [HP_TO_AMPS],
+    citedOn: [HP_TO_AMPS, THREE_PHASE_DROP],
+  },
+  {
+    id: 'motor-conductors',
+    domain: 'nec-2017-430-22',
+    title: 'Conductors to a motor, 2017 NEC 430.22',
+    citedOn: [THREE_PHASE_DROP],
   },
   {
     id: 'power-terms',
     domain: 'eia-power-glossary',
     title: 'Real, reactive and apparent power',
-    citedOn: [VOLTAGE_DROP, THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, OHMS_LAW, HP_TO_AMPS, POWER_CALCS],
+    citedOn: [VOLTAGE_DROP, THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, OHMS_LAW, HP_TO_AMPS, POWER_CALCS, DROP_FORMULA, THREE_PHASE_DROP],
   },
   {
     id: 'three-phase-power',
     domain: 'doe-motor-load-efficiency',
     title: 'Three-phase power',
-    citedOn: [VOLTAGE_DROP, THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, HP_TO_AMPS, POWER_CALCS],
+    citedOn: [VOLTAGE_DROP, THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, HP_TO_AMPS, POWER_CALCS, THREE_PHASE_DROP],
   },
   {
     id: 'line-voltages',
     domain: 'mit-polyphase-networks',
     title: 'Line-to-line and line-to-neutral voltage',
-    citedOn: [THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, POWER_CALCS],
+    citedOn: [THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, POWER_CALCS, THREE_PHASE_DROP],
   },
   {
     id: 'power-factor-correction',
@@ -358,7 +391,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'circuits',
     domain: 'doe-electrical-science',
     title: 'Current, voltage and power in a circuit',
-    citedOn: [VOLTAGE_DROP, DROP_CHART],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, DROP_FORMULA],
   },
   {
     id: 'motor-voltage',
@@ -382,13 +415,13 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'nominal-voltages',
     domain: 'us-nominal-voltages',
     title: 'Nominal system voltages',
-    citedOn: [WIRE_SIZE, VOLTAGE_DROP, THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, HP_TO_AMPS, POWER_CALCS, NEC_DROP],
+    citedOn: [WIRE_SIZE, VOLTAGE_DROP, THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, HP_TO_AMPS, POWER_CALCS, NEC_DROP, THREE_PHASE_DROP],
   },
   {
     id: 'conversions',
     domain: 'nist-sp811-conversions',
     title: 'Unit conversions',
-    citedOn: ['/calculators/btu-to-watts-calculator', HP_TO_AMPS, AIR_CONDITIONER],
+    citedOn: ['/calculators/btu-to-watts-calculator', HP_TO_AMPS, AIR_CONDITIONER, METALS],
   },
   {
     id: 'metric-sizes',
@@ -412,7 +445,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'nec-2026',
     domain: 'nec-2026-edition',
     title: 'Changes in the 2026 NEC',
-    citedOn: [EDITIONS, TABLE_310_16, RESIDENTIAL_LOAD, GUIDE_EV],
+    citedOn: [EDITIONS, TABLE_310_16, RESIDENTIAL_LOAD, GUIDE_EV, METALS],
   },
 ];
 

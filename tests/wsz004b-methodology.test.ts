@@ -58,6 +58,10 @@ describe('METHODOLOGY_SECTIONS', () => {
       // WSZ-050: the ampacity check of the voltage drop calculator and the first row of the chart's size table
       '/calculators/voltage-drop-calculator',
       '/guides/voltage-drop-chart',
+      // WSZ-052: the smallest sizes of the formula and three-phase guides, the breaker limits of the metals guide
+      '/guides/voltage-drop-formula',
+      '/guides/three-phase-voltage-drop',
+      '/guides/copper-vs-aluminum-wire',
     ]);
   });
 
@@ -85,6 +89,10 @@ describe('METHODOLOGY_SECTIONS', () => {
       // WSZ-050: the voltage drop chart and the NEC voltage drop guide quote the feeder note
       '/guides/voltage-drop-chart',
       '/guides/nec-voltage-drop',
+      // WSZ-052: the 3 % the worked examples aim for
+      '/guides/voltage-drop-formula',
+      '/guides/three-phase-voltage-drop',
+      '/guides/copper-vs-aluminum-wire',
     ]);
   });
 

@@ -1,0 +1,27 @@
+{
+  "id": "nec-2017-rules",
+  "title": "NFPA 70-2017: rules the voltage drop guides name with their edition (430.22 for a motor's conductors; 110.14, 310.106, 404.14(C) and 406.3(C) for aluminum)",
+  "edition": "2017",
+  "status": "verified",
+  "retrieved": "2026-12-22",
+  "evidence": "research/sources/round9/WSZ-052-nec-2017-rules.md",
+  "motor_conductor": {
+    "domain": "nec-2017-430-22",
+    "ref": "430.22",
+    "page": "70-302",
+    "pct_of_flc": 125,
+    "applies_to": "a single motor in continuous duty, its full-load current from 430.6(A)(1)"
+  },
+  "min_size": { "domain": "nec-2017-aluminum", "ref": "Table 310.106(A)", "page": "70-170", "volts_to": 2000, "copper": "14", "aluminum": "12" },
+  "alloy": {
+    "domain": "nec-2017-aluminum",
+    "ref": "310.106(B)",
+    "page": "70-170",
+    "series": "AA-8000",
+    "solid_sizes": ["12", "10", "8"],
+    "stranded_from": "8",
+    "stranded_to": "1000"
+  },
+  "terminals": { "domain": "nec-2017-aluminum", "ref": "110.14", "page": "70-45" },
+  "devices": { "domain": "nec-2017-aluminum", "refs": ["404.14(C)", "406.3(C)"], "page": "70-257", "rated_to_a": 20, "marking": "CO/ALR" }
+}

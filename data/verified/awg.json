@@ -43,6 +43,7 @@
   "aluminum_ECH19_resistivity_ohm_cmil_per_ft_20C": 17.002,
   "aluminum_ECH19_alpha_per_C_20C": 0.00403,
   "aluminum_ECH19_pct_IACS": 61.0,
+  "aluminum_ECH19_density_g_cm3": 2.703,
   "mm2_per_cmil": 0.0005067074790974977
  },
  "basis_notes": [

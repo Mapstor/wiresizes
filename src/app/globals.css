@@ -415,6 +415,56 @@
   }
 }
 
+/* The size slider and its conductors on the copper and aluminum guide (WSZ-052): an ink track with an ink handle, 44 px
+   high to the touch. The conductors change size, and the bars their length, in 0.35 s. */
+.gauge-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  height: 44px;
+  margin-bottom: -4px;
+  background: transparent;
+  cursor: grab;
+}
+.gauge-range:active {
+  cursor: grabbing;
+}
+.gauge-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: #111111;
+}
+.gauge-range::-moz-range-track {
+  height: 2px;
+  background: #111111;
+}
+.gauge-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 30px;
+  margin-top: -14px;
+  border: 0;
+  border-radius: 3px;
+  background: #111111;
+  box-shadow: 0 0 0 4px #ffffff;
+}
+.gauge-range::-moz-range-thumb {
+  width: 22px;
+  height: 30px;
+  border: 0;
+  border-radius: 3px;
+  background: #111111;
+  box-shadow: 0 0 0 4px #ffffff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swap-scale {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .swap-bar {
+    transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
 /* Charts in the look (WSZ-028, DESIGN.md "Charts"). Marks grow, draw or appear as the chart scrolls into view, where
    the browser supports scroll-driven animations; elsewhere, and under reduced motion, they show finished. A chart with
    a phone version swaps the two by visibility and size at 768 px (640 px for .swap-sm-*), never by display, as the
@@ -502,6 +552,17 @@
   }
 }
 
+@keyframes viz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* A result drawn by a calculator (the wire resistance calculator's bars): the bars grow once, on a timer, since the
    result appears where the reader is already looking (WSZ-006). */
 @media (prefers-reduced-motion: no-preference) {
@@ -518,6 +579,11 @@
 
   .viz-fade-once {
     animation: viz-fade 0.35s linear 0.75s both;
+  }
+
+  /* The formula board (WSZ-052): its terms come in one after the other as the page opens, each a delay of its own. */
+  .viz-term {
+    animation: viz-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 

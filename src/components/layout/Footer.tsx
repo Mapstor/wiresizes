@@ -52,10 +52,13 @@ const footerLinks = {
     { name: 'NEC Table 310.16', href: '/guides/nec-table-310-16' },
     { name: 'Voltage Drop Chart', href: '/guides/voltage-drop-chart' },
     { name: 'NEC Voltage Drop', href: '/guides/nec-voltage-drop' },
+    { name: 'Copper vs Aluminum Wire', href: '/guides/copper-vs-aluminum-wire' },
     { name: 'View All Guides', href: '/guides', isViewAll: true },
   ],
   resources: [
     { name: 'NEC Edition by State', href: '/guides/nec-code-compliance' },
+    { name: 'Voltage Drop Formula', href: '/guides/voltage-drop-formula' },
+    { name: 'Three-Phase Voltage Drop', href: '/guides/three-phase-voltage-drop' },
     { name: 'Power Calculations', href: '/guides/electrical-power-calculations' },
     { name: 'Single vs Three Phase', href: '/guides/single-vs-three-phase' },
     { name: 'Power Factor Explained', href: '/guides/power-factor-explained' },
