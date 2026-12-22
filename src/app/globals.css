@@ -472,6 +472,40 @@
    the browser supports scroll-driven animations; elsewhere, and under reduced motion, they show finished. A chart with
    a phone version swaps the two by visibility and size at 768 px (640 px for .swap-sm-*), never by display, as the
    spiral does: Chrome stopped painting animated drawings hidden by a display rule (WSZ-025). */
+/* A drawing 720 units wide in a column that is not (WSZ-053): with .fit-text on its wrapper, the text grows as the column
+   narrows, so it reads at 13 px or more down to 512 px, the column beside a form on a 1024 px screen. Labels that fit only
+   at the full width are .fit-spare. Without container units the drawing keeps its own sizes. */
+.fit-text {
+  container-type: inline-size;
+}
+
+.fit-text .swap-md-wide :is(text, tspan)[font-size='13'] {
+  font-size: max(13px, 31.4px - 2.55cqw);
+}
+
+.fit-text .swap-md-wide :is(text, tspan):is([font-size='13.5'], [font-size='14']) {
+  font-size: max(14px, 32.2px - 2.55cqw);
+}
+
+.fit-text .swap-md-wide :is(text, tspan)[font-size='15'] {
+  font-size: max(15px, 32.8px - 2.55cqw);
+}
+
+.fit-text .swap-md-wide :is(text, tspan):is([font-size='16'], [font-size='17']) {
+  font-size: max(16.5px, 30.9px - 1.92cqw);
+}
+
+/* the phone drawings that are 300 units wide: 13 px on a 320 px screen */
+.fit-text .swap-md-narrow :is(text, tspan):is([font-size='13'], [font-size='13.5']) {
+  font-size: 13.6px;
+}
+
+@container (max-width: 690px) {
+  .fit-spare {
+    visibility: hidden;
+  }
+}
+
 .swap-md-narrow,
 .swap-sm-narrow {
   visibility: hidden;
@@ -555,6 +589,30 @@
   }
 }
 
+@keyframes night-flow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes stairs-charge {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  6%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
 @keyframes viz-rise {
   from {
     opacity: 0;
@@ -587,6 +645,44 @@
   /* The formula board (WSZ-052): its terms come in one after the other as the page opens, each a delay of its own. */
   .viz-term {
     animation: viz-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* The lighting run at night (WSZ-053, NightRun.tsx): the lights come on one after the other as the drawing appears, then
+     follow every change to their new height; the glints on the cable run faster where it carries more current. */
+  .night-pop {
+    transform-box: fill-box;
+    animation: viz-fade 0.45s ease-out both;
+  }
+
+  .night-light,
+  .night-level {
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .night-glow {
+    transition: opacity 0.35s ease-out;
+  }
+
+  .night-cable,
+  .night-flow {
+    transition: d 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .night-flow {
+    animation: night-flow linear infinite;
+  }
+
+  /* The resistor calculator's stair (CircuitDrawings.tsx): a charge follows the current down it. */
+  .stairs-charge {
+    animation: stairs-charge 5s linear infinite;
+  }
+}
+
+/* The glints and the charge show movement only: without it they would read as marks on the drawing. */
+@media (prefers-reduced-motion: reduce) {
+  .night-flow,
+  .stairs-charge {
+    display: none;
   }
 }
 

@@ -177,7 +177,11 @@ export default function OhmsLawPage() {
             <p className={P} data-src={CALC}>
               A load that needs <Num v={LED.milliamps} src={CALC} /> mA at {plain(LED.load, 'V')}, from a {plain(LED.supply, 'V')} supply: the resistor
               takes the other {V(RESISTOR.voltage)}. R = V ÷ I = {V(RESISTOR.voltage)} ÷ {I(RESISTOR.current)} = {R(RESISTOR.resistance)}, and it
-              turns P = V × I = {W(RESISTOR.power)} into heat. Pick a resistor rated above that power.
+              turns P = V × I = {W(RESISTOR.power)} into heat. Pick a resistor rated above that power. The{' '}
+              <Link href="/calculators/resistor-voltage-drop-calculator" className={LINK}>
+                resistor voltage drop calculator
+              </Link>{' '}
+              adds the standard values next to it, and takes up to ten resistors in series or parallel.
             </p>
             <h3 className={H3} data-src={CALC}>
               {plain(TWELVE.voltage, 'V')} across {plain(TWELVE.resistance, 'Ω')}

@@ -86,7 +86,7 @@ function Plot({ narrow }: { narrow: boolean }) {
                 strokeWidth={2}
               />
               <text
-                x={x(yr) - (yr === PRICE_YEARS[0] ? 4 : 0)}
+                x={x(yr) + (yr === PRICE_YEARS[0] ? 3 : 0)}
                 y={y(metalCentsPerLb(s.material, yr)) - 12}
                 textAnchor={yr === PRICE_YEARS[0] ? 'start' : 'middle'}
                 fontSize={13} fontWeight={yr === PRICE_YEAR ? 700 : 500} fill={INK} style={HALO}>
@@ -114,9 +114,9 @@ function Plot({ narrow }: { narrow: boolean }) {
 /** Average United States prices of the two metals, cents per pound, 2021 to 2025. */
 export function MetalPriceChart() {
   return (
-    <>
+    <div className="fit-text">
       <Plot narrow={false} />
       <Plot narrow />
-    </>
+    </div>
   );
 }

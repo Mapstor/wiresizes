@@ -21,6 +21,11 @@ export const LOOK_P = 'max-w-[35rem] text-[17px] leading-[1.65] text-ink';
 export const LOOK_LEAD = 'max-w-[38rem] text-[18px] leading-[1.6] text-ink sm:text-[19.5px]';
 export const LOOK_LIST = 'max-w-[35rem] list-disc space-y-2 pl-6 text-[17px] leading-[1.65] text-ink marker:text-cut-line';
 export const LOOK_CAPTION = 'text-[15px] leading-[1.55] text-cut-caption';
+/** Short paragraphs or questions two abreast from 768 px, so a wide screen isn't half empty; one column on phones. */
+export const LOOK_PAIR = 'grid gap-x-12 gap-y-5 md:grid-cols-2';
+/** A bulleted list whose points stand two abreast from 768 px. */
+export const LOOK_LIST_PAIR =
+  'list-disc space-y-2 pl-6 text-[17px] leading-[1.65] text-ink marker:text-cut-line md:grid md:grid-cols-2 md:gap-x-16 md:gap-y-4 md:space-y-0';
 /** Every link: ink text, a 2 px copper underline 3 px below the baseline, deep copper on hover. */
 export const LOOK_LINK = 'text-ink underline decoration-cut-line decoration-2 underline-offset-[3px] hover:text-cut-deep';
 /** "Source: …" under a table or drawing. */

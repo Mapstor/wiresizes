@@ -119,10 +119,10 @@ function ShortcutPlot({ narrow }: { narrow: boolean }) {
 /** How far resistance × power factor falls short, percent, by copper size, in PVC and in steel conduit. */
 export function ShortcutChart() {
   return (
-    <>
+    <div className="fit-text">
       <ShortcutPlot narrow={false} />
       <ShortcutPlot narrow />
-    </>
+    </div>
   );
 }
 
@@ -193,7 +193,7 @@ function PhaseDrops({ narrow }: { narrow: boolean }) {
       </text>
       {/* the two drops and the drop between their ends */}
       <path d={`M${ox + arc},${oy}A${arc},${arc} 0 0 0 ${arcEnd.x.toFixed(1)},${arcEnd.y.toFixed(1)}`} fill="none" stroke={MUTED} strokeWidth={1.25} />
-      <text x={ox + 24} y={oy - 28} fontSize={13} fill={MUTED} style={HALO}>
+      <text x={ox + 25} y={oy - 20} fontSize={13} fill={MUTED} style={HALO}>
         <Num v={120} src={CALC} svg />°
       </text>
       <line x1={ox} y1={oy} x2={a.x - 8} y2={a.y} stroke={COPPER} strokeWidth={5} pathLength={1} className="viz-draw" />
@@ -206,7 +206,7 @@ function PhaseDrops({ narrow }: { narrow: boolean }) {
       </text>
       <text x={(ox + b.x) / 2 - 12} y={(oy + b.y) / 2 + 4} textAnchor="end" fontSize={13} fill={INK}>
         line B,
-        <tspan x={(ox + b.x) / 2 - 12} dy={17}>
+        <tspan x={(ox + b.x) / 2 - 12} dy="1.3em">
           <Val v={FEEDER_LINE_V} unit="V" src={CALC} format={SIG} svg />
         </tspan>
       </text>
@@ -225,10 +225,10 @@ function PhaseDrops({ narrow }: { narrow: boolean }) {
 /** A three-phase feeder: the drop along each line, and the drop between two lines as the distance between two arrows. */
 export function PhaseDropsDiagram() {
   return (
-    <>
+    <div className="fit-text">
       <PhaseDrops narrow={false} />
       <PhaseDrops narrow />
-    </>
+    </div>
   );
 }
 

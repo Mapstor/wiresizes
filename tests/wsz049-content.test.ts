@@ -248,6 +248,6 @@ describe('the byline (D-52)', () => {
       assert.ok(src.lastIndexOf('<Sources') < at, `${file}: after the sources`);
       assert.match(src.slice(at), /^<Byline route=\{\w+\} className=\{LOOK_BYLINE\} linkClassName=\{LOOK_BYLINE_LINK\} \/>\s*<\/LookGuideBody>/, file);
     }
-    assert.equal(n, 50); // 45 at WSZ-049, the two voltage drop guides since WSZ-050, three more since WSZ-052
+    assert.equal(n, 52); // 45 at WSZ-049, the two voltage drop guides since WSZ-050, three more since WSZ-052, two calculators since WSZ-053
   });
 });

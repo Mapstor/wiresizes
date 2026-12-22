@@ -95,6 +95,8 @@ describe('METHODOLOGY_SECTIONS', () => {
       '/guides/voltage-drop-formula',
       '/guides/three-phase-voltage-drop',
       '/guides/copper-vs-aluminum-wire',
+      // WSZ-053: the notes' 5 %, beside an article that sets no drop
+      '/calculators/landscape-lighting-voltage-drop-calculator',
     ]);
   });
 

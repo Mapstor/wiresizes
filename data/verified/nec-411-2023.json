@@ -1,0 +1,12 @@
+{
+  "id": "nec-411-2023",
+  "title": "NEC 2023, Article 411 Low-Voltage Lighting: the voltage limits (411.3), the power supply's output circuits (411.4) and the branch circuit (411.8)",
+  "edition": "2023",
+  "status": "verified",
+  "retrieved": "2026-12-22",
+  "evidence": "research/sources/round9/WSZ-053-nec-411-and-circuits.md",
+  "domain": "nec-411",
+  "voltage_limits": { "ref": "411.3", "ac_v": 30, "dc_v": 60, "wet_ac_v": 15, "wet_dc_v": 30 },
+  "output_circuits": { "ref": "411.4", "max_a": 25 },
+  "branch_circuit": { "ref": "411.8", "max_a": 20 }
+}

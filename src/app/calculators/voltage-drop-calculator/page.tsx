@@ -593,6 +593,13 @@ export default function VoltageDropCalculatorPage() {
               together, which lowers their reactance, so PVC is the nearest column and errs slightly high.
             </p>
             <p className={P}>
+              <strong>Loads along the run.</strong> The whole load is taken to be at the far end. A row of lights on one cable loses less: the{' '}
+              <Link href="/calculators/landscape-lighting-voltage-drop-calculator" className={LINK}>
+                landscape lighting calculator
+              </Link>{' '}
+              gives the voltage at each of them.
+            </p>
+            <p className={P}>
               <strong>Starting current.</strong> A motor draws far more current while it starts than while it runs, and the drop grows with it. Enter
               the starting current to see that drop.
             </p>

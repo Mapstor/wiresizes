@@ -29,6 +29,8 @@ import { NOMINAL_SINGLE_PHASE, NOMINAL_THREE_PHASE, assertNominal } from '@/lib/
 import { CITED_PAGE_NAMES, METHODOLOGY_EXTRA_SECTIONS, METHODOLOGY_ROUTE, METHODOLOGY_SECTIONS } from '@/lib/methodology';
 import type { MethodologySection } from '@/lib/methodology';
 import { AWG_CONSTANTS, AWG_DEFINITION, awgRow, kcmilRow } from '@/lib/verified/awg';
+import { E24, E24_TOLERANCES_PCT } from '@/lib/verified/e-series';
+import { LIGHTING_RULES } from '@/lib/verified/nec-411';
 import { NEXT_SIZE_UP_MAX_A, ROWS_240_4_D } from '@/lib/verified/nec-240-4-d';
 import { ALUMINUM_PRICE_DOMAIN, COPPER_PRICE_DOMAIN, PRICE_YEAR, metalCentsPerLb } from '@/lib/verified/metal-prices';
 import { MOTOR_UNDERVOLTAGE, MOTOR_VOLTAGE_DOMAIN } from '@/lib/verified/motor-voltage';
@@ -1540,6 +1542,39 @@ export default function MethodologyPage() {
           <SourceFacts s={section('abyc-e11')} />
         </SourceSection>
 
+        <SourceSection domain="nec-411">
+          <p data-src={LIGHTING_RULES.domain}>
+            Article 411 covers low-voltage lighting. It holds the operating voltage to <Val v={LIGHTING_RULES.acV} unit="V" src="nec-411" /> AC or{' '}
+            <Val v={LIGHTING_RULES.dcV} unit="V" src="nec-411" /> DC, and to <Val v={LIGHTING_RULES.wetAcV} unit="V" src="nec-411" /> AC or{' '}
+            <Val v={LIGHTING_RULES.wetDcV} unit="V" src="nec-411" /> DC where wet contact is likely (411.3); has the output circuits of the power supply
+            rated for at most <Val v={LIGHTING_RULES.outputA} unit="A" src="nec-411" /> (411.4); and feeds the system from a branch circuit of at most{' '}
+            <Val v={LIGHTING_RULES.branchA} unit="A" src="nec-411" /> (411.8). Public inputs for the 2026 edition, filed in 2023, reprint the 2023 text of the whole
+            article. It sets no limit on voltage drop.
+          </p>
+          <SourceFacts s={section('nec-411')} />
+          <p>
+            The landscape lighting calculator takes one light&apos;s current as its watts over the system voltage and keeps it fixed. Each stretch of cable
+            carries the current of the lights beyond it and loses that current times the resistance of both conductors, stranded copper at{' '}
+            <Val v={TABLE_8_TEMP_C} unit="°C" src="nec-ch9-t8-t9" /> from Chapter 9 Table 8; a light&apos;s voltage is the supply less the stretches before it.
+            The five ways to wire the lights use the same sums; in a loop each light&apos;s current divides over the two paths, more of it on the shorter one. A size also has to
+            carry the current: the <Val v={60} unit="°C" src="nec-310-16" /> column of Table 310.16 from <Size s="14" /> up, and 240.4(D)&apos;s figures for
+            continuous loads on <Size s="18" /> and <Size s="16" />.
+          </p>
+          <Formulas
+            src="calc:lighting-run"
+            rows={[
+              ['Current of a light', 'I = W ÷ V'],
+              ['A stretch that feeds n lights', 'VD = n × I × 2 × R × L ÷ 1,000'],
+              ['The last light', 'VD = I × 2 × R ÷ 1,000 × (d1 + d2 + … + dn)'],
+            ]}
+          />
+          <Limits>
+            <li>Every light on a cable is taken as equal; for a mix, enter the largest for an answer on the safe side.</li>
+            <li>LED drivers that hold their watts draw more as the voltage falls; the result names the voltage they would leave.</li>
+            <li>The resistance of splices and connectors is not included.</li>
+          </Limits>
+        </SourceSection>
+
         <SourceSection domain="nec-250-grounding">
           <p>
             NFPA&apos;s 2020 grounding fact sheet, Using the Tables in Article 250 of the NEC, prints two tables the
@@ -2173,9 +2208,45 @@ export default function MethodologyPage() {
           <p data-src="doe-electrical-science">
             The Department of Energy&apos;s Fundamentals Handbook on electrical science gives the laws the pages rest on: voltage is current times
             resistance, power is current times voltage, the current is the same at every point of a series circuit, and the voltage drops around a
-            circuit add up to the voltage applied.
+            circuit add up to the voltage applied. In a parallel circuit every branch has the same voltage, the branch currents add up, and the resistors
+            together have less resistance than the smallest of them.
           </p>
           <SourceFacts s={section('doe-electrical-science')} />
+          <Formulas
+            src="calc:resistor-circuits"
+            rows={[
+              ['Series', 'R = R1 + R2 + …, I = V ÷ R, drop = I × R1'],
+              ['Parallel', '1 ÷ R = 1 ÷ R1 + 1 ÷ R2 + …, I1 = V ÷ R1'],
+              ['Divider', 'output = V × R2 ÷ (R1 + R2)'],
+              ['Dropping resistor', 'R = (supply − load voltage) ÷ load current'],
+              ['Heat', 'P = V × I'],
+            ]}
+          />
+          <p>
+            The{' '}
+            <Link href="/calculators/resistor-voltage-drop-calculator" className={LINK}>
+              resistor calculator
+            </Link>{' '}
+            works these out for ideal wires and shows three significant figures, volts from <Val v={1} unit="V" src="calc:resistor-circuits" /> up with two
+            decimals.
+          </p>
+        </SourceSection>
+
+        <SourceSection domain="doe-test-instruments">
+          <p data-src="doe-test-instruments">
+            The fourth volume of the same handbook says how meters are connected, a voltmeter in parallel with what it measures and an ammeter in series
+            with the circuit, and works out how much a voltmeter&apos;s own resistance lowers its reading.
+          </p>
+          <SourceFacts s={section('doe-test-instruments')} />
+        </SourceSection>
+
+        <SourceSection domain="e-series">
+          <p data-src="e-series">
+            Resistors are made in the values of a few standard series. Vishay&apos;s table lists the E24 series, the one for resistors of{' '}
+            <Val v={E24_TOLERANCES_PCT[0]} unit="%" src="e-series" /> and <Val v={E24_TOLERANCES_PCT[1]} unit="%" src="e-series" /> tolerance, with{' '}
+            <Num v={E24.length} src="e-series" /> values in each power of ten; the resistor calculator names the two next to its answer.
+          </p>
+          <SourceFacts s={section('e-series')} />
         </SourceSection>
 
         <SourceSection domain="doe-motor-voltage">

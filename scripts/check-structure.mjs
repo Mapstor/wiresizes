@@ -323,8 +323,8 @@ function mainLinks(page) {
   const failures = [];
   // 16 since WSZ-009c brought the circuit breaker calculator back from its WSZ-002 withdrawal, 17 since WSZ-010a the
   // residential load calculator, 18 since WSZ-010b the range calculator, 19 since WSZ-010c the dryer calculator, 20 since
-  // WSZ-011 the horsepower to amps calculator, 21 since WSZ-008f the garage subpanel calculator, 22 since WSZ-009d the box fill calculator, 23 since WSZ-011b the RV hookup calculator, 24 since WSZ-011c the well pump calculator, 25 since WSZ-011d the hot tub calculator, 26 since WSZ-011e the air conditioner calculator, 27 since WSZ-011f the welder calculator, 28 since WSZ-039 the conduit fill calculator
-  if (LIVE_CALCULATORS.length !== 28) failures.push(`${LIVE_CALCULATORS.length} live calculator pages, expected 28`);
+  // WSZ-011 the horsepower to amps calculator, 21 since WSZ-008f the garage subpanel calculator, 22 since WSZ-009d the box fill calculator, 23 since WSZ-011b the RV hookup calculator, 24 since WSZ-011c the well pump calculator, 25 since WSZ-011d the hot tub calculator, 26 since WSZ-011e the air conditioner calculator, 27 since WSZ-011f the welder calculator, 28 since WSZ-039 the conduit fill calculator, 30 since WSZ-053 the landscape lighting and resistor calculators
+  if (LIVE_CALCULATORS.length !== 30) failures.push(`${LIVE_CALCULATORS.length} live calculator pages, expected 30`);
   for (const route of LIVE_CALCULATORS) {
     const page = pageByRoute.get(route);
     const controls = page.events.filter((e) => e.type === 'open' && (e.name === 'input' || e.name === 'select') && inMain(e));
@@ -351,7 +351,7 @@ function mainLinks(page) {
   expectLinks('/calculators', LIVE_CALCULATORS);
   expectLinks('/guides', LIVE_GUIDES);
   for (const route of LIVE_GUIDES) expectLinks(route, LIVE_GUIDES);
-  check('inside <main>, / links to all 28 live calculators and all 22 live guides, /calculators to the calculators, /guides to the guides, and each guide to every other guide', failures, `${2 + 1 + LIVE_GUIDES.length} pages`);
+  check('inside <main>, / links to all 30 live calculators and all 22 live guides, /calculators to the calculators, /guides to the guides, and each guide to every other guide', failures, `${2 + 1 + LIVE_GUIDES.length} pages`);
 }
 
 // 13. Internal links on live pages and the 404 page reach a built page or route, and their #fragments exist
@@ -712,7 +712,7 @@ const usDate = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.sli
     }
   }
   check(
-    'exactly the 28 live calculators, the 22 live guides and /methodology render one byline (name → /about, Updated = page-dates.json modified), the last line of the page',
+    'exactly the 30 live calculators, the 22 live guides and /methodology render one byline (name → /about, Updated = page-dates.json modified), the last line of the page',
     failures,
     `${bylines} bylines`,
   );

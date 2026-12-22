@@ -164,3 +164,7 @@ Article 338,article,2023,Service-entrance cable: Types SE and USE,nec-338-se-cab
 110.14,section,2017,"Terminals identified for the conductor material; no dissimilar metals in contact unless the device is identified for it",nec-2017-aluminum,verified,"2017 edition: name the edition; 110.14(C) has rows of its own"
 404.14(C),section,2017,"Switches rated 20 A or less connected directly to aluminum: marked CO/ALR",nec-2017-aluminum,verified,"2017 edition: name the edition"
 406.3(C),section,2017,"Receptacles rated 20 A or less connected directly to aluminum: marked CO/ALR",nec-2017-aluminum,verified,"2017 edition: name the edition"
+411.3,section,2023,"Low-voltage lighting: highest operating voltages, and where wet contact is likely",nec-411,verified,
+411.4,section,2023,Low-voltage lighting: output circuits of the power supply rated for at most 25 A,nec-411,verified,
+411.8,section,2023,Low-voltage lighting: branch circuit of at most 20 A,nec-411,verified,
+Article 411,article,2023,Low-Voltage Lighting,nec-411,verified,Read whole as public inputs 2262 and 2263 reprint it: no voltage-drop limit in it

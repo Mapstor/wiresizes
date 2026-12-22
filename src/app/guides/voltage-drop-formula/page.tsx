@@ -620,7 +620,11 @@ export default function VoltageDropFormulaPage() {
               <h3 className={H3}>Can I use it for the voltage drop across a resistor?</h3>
               <p className={P} data-src={PHYSICS}>
                 Use V = I × R for that. The <Num v={2} src={CALC} />, the length and the ÷ 1,000 are only there because a wire&apos;s resistance is listed
-                per 1,000 ft.
+                per 1,000 ft. The{' '}
+                <Link href="/calculators/resistor-voltage-drop-calculator" className={LINK}>
+                  resistor voltage drop calculator
+                </Link>{' '}
+                works out every drop in a series or parallel circuit.
               </p>
             </div>
           </section>
