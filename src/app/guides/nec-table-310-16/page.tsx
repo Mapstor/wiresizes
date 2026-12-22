@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { DatasetSchema } from '@/components/seo/DatasetSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { CountingTable } from '@/components/content/CountingTable';
 import { EditionSummary } from '@/components/content/EditionSummary';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
@@ -35,6 +36,7 @@ import { BUNDLED, FOR_LOAD, HOT, HOT_AND_BUNDLED, LARGE, LARGE_BREAKER_A, LOAD_A
 import { calculateAmpacity } from '@/lib/calculations/ampacity';
 import { minimumServiceAmpacity } from '@/lib/calculations/service-lookup';
 import { articleDates, formatDate } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
 import { conditions240_4D, max240_4D, ROWS_240_4_D } from '@/lib/verified/nec-240-4-d';
 import type { Row240_4D } from '@/lib/verified/nec-240-4-d';
@@ -72,9 +74,9 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: URL,
-    images: ['/opengraph-image'],
+    images: shareImages(ROUTE),
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/twitter-image'] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const AMP = 'nec-310-16';
@@ -371,6 +373,7 @@ export default function NecTable31016Page() {
             ))}
           </tbody>
         </DataTable>
+        <ChartPicture id="wire-ampacity-chart-nec-table-310-16" />
         <Figure
           caption={
             <>

@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
@@ -32,6 +33,7 @@ import {
 } from '@/components/look/styles';
 import { BOX_FILL_CALC, KIND_ORDER } from '@/lib/calculations/box-fill';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import {
   DEEP_SQUARE_BOX,
   EXAMPLE_12,
@@ -62,8 +64,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const BOX = BOX_FILL_DOMAIN;
@@ -312,6 +314,7 @@ export default function BoxFillCalculatorPage() {
               fittings, devices or ground wires. With any of them, add the allowances, as the calculator does.
             </p>
             <MetalBoxTable />
+            <ChartPicture id="box-fill-chart-nec-314-16" />
           </section>
 
           <section aria-labelledby="marked" className="space-y-5">

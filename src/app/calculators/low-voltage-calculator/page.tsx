@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
@@ -36,7 +37,9 @@ import { COPPER_K20, ENGINE_ID, LV_SIG, dcSizing, lowVoltageSize } from '@/lib/c
 import type { LvResult } from '@/lib/calculations/dc-sizing';
 import type { DcSizingResult } from '@/lib/calculations/dc-sizing';
 import { COPPER_ALPHA } from '@/lib/calculations/resistance';
+import { LV_AMPS, LV_FEET } from '@/lib/chart-pictures';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { areaCmil } from '@/lib/verified/awg';
 import type { SizeKey } from '@/lib/verified/awg';
 import { VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
@@ -63,9 +66,9 @@ export const metadata: Metadata = {
     url: URL,
     title: TITLE,
     description: DESCRIPTION,
-    images: ['/opengraph-image'],
+    images: shareImages(ROUTE),
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const RES = 'conductor-resistance-20c';
@@ -89,9 +92,9 @@ const EX_SHORT = sized(12, 360, 1, 3, 75);
 const K75 = EX_75.k;
 const [D12, D24, D48] = DISC_ROWS;
 
-/** The 12 V chart: currents down, one-way lengths across, the size the calculator would give at 3 % and 75 °C. */
-const CHART_AMPS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50];
-const CHART_FT = [5, 10, 15, 20, 25, 30, 40, 50];
+/** The 12 V chart: currents down, one-way lengths across (the picture's too), the size the calculator would give at 3 % and 75 °C. */
+const CHART_AMPS = LV_AMPS;
+const CHART_FT = LV_FEET;
 const CHART_TARGET = VOLTAGE_DROP_NOTE.feederPct;
 function chartSize(amps: number, lengthFt: number): SizeKey | null {
   return lowVoltageSize({ volts: 12, amps, lengthFt, dropPct: CHART_TARGET, tempC: 75 })?.resultSize ?? null;
@@ -299,6 +302,7 @@ export default function LowVoltageCalculatorPage() {
             >
               <LowVoltageBars />
             </Figure>
+            <ChartPicture id="12-volt-wire-size-chart" />
           </section>
 
           <section aria-labelledby="governs" className="space-y-4">

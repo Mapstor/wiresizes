@@ -3,6 +3,7 @@ import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { SerName } from '@/components/content/SerCables';
@@ -36,6 +37,7 @@ import type { AmpGuide } from '@/lib/amp-guide';
 import { GUIDE_125, LOW_VOLTS } from '@/lib/amp-guides';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { SER_DOMAIN, serForFeeder, serForService } from '@/lib/ser-cable';
 import { CONDUIT_FILL_DOMAIN, serviceConduit, tradeFor } from '@/lib/service-conduit';
 import { utility, utilityRow } from '@/lib/verified/utility-service-conduit';
@@ -104,8 +106,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'article', locale: 'en_US', siteName: 'WireSizes.com', title: TITLE, description: DESCRIPTION, url: URL, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/twitter-image'] },
+  openGraph: { type: 'article', locale: 'en_US', siteName: 'WireSizes.com', title: TITLE, description: DESCRIPTION, url: URL, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const SVC = 'nec-310-12';
@@ -291,6 +293,7 @@ export default function WireSizeFor125AmpPage() {
                 </tr>
               </tbody>
             </DataTable>
+            <ChartPicture id="125-amp-wire-size-chart" />
           </section>
 
           <section aria-labelledby="smaller" className="space-y-4">

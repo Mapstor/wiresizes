@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
@@ -34,6 +35,7 @@ import type { ToolPhase } from '@/lib/calculations/motor-flc';
 import { W_PER_ELECTRICAL_HP } from '@/lib/calculations/conversions';
 import { articleDates } from '@/lib/page-dates';
 import { DC_10, EXAMPLE, EXAMPLE_115, FIVE_208, FIVE_460, RATIO_ROWS, THREE_1, THREE_500, THREE_HALF } from '@/lib/hp-page';
+import { shareImages } from '@/lib/page-picture';
 import { flcTable } from '@/lib/verified/nec-430-440-2023';
 
 // /calculators/horsepower-to-amps-calculator (WSZ-011; spec: research/page-specs-held.md "WSZ-011"; data gate BUILD on
@@ -52,8 +54,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const FLC = 'nec-430-flc';
@@ -261,6 +263,7 @@ export default function HorsepowerToAmpsPage() {
               </Link>
               .
             </p>
+            <ChartPicture id="motor-full-load-amps-chart" />
           </section>
 
           <section aria-labelledby="dc" className="space-y-5">

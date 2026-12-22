@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
@@ -39,6 +40,7 @@ import { ENGINE_ID, SERVICE_RATINGS, SERVICE_VOLTS, isServiceError, serviceEntra
 import type { ServiceLookupResult, ServiceResult } from '@/lib/calculations/service-lookup';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { SER_DOMAIN, serForService, twoConductorName } from '@/lib/ser-cable';
 import { CONDUIT_FILL_DOMAIN, SERVICE_RACEWAYS, serviceConduit, tradeFor } from '@/lib/service-conduit';
 import { NEUTRAL_REF, SERVICE_AMPACITY_PERCENT } from '@/lib/verified/nec-310-12';
@@ -64,8 +66,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const SVC = 'nec-310-12';
@@ -262,6 +264,7 @@ export default function ServiceEntrancePage() {
               </Link>{' '}
               shows both.
             </p>
+            <ChartPicture id="service-wire-size-chart-nec-table-310-12" />
           </section>
 
           <section aria-labelledby="eighty-three" className="space-y-4">
@@ -352,6 +355,7 @@ export default function ServiceEntrancePage() {
                 sizes a buried feeder.
               </li>
             </ul>
+            <ChartPicture id="ser-cable-size-chart" />
           </section>
 
           <section aria-labelledby="voltage-drop" className="space-y-5">

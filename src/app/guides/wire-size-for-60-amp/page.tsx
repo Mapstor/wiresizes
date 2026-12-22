@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/look/SiteLink';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { Figure } from '@/components/content/Figure';
 import { SerName } from '@/components/content/SerCables';
 import { Trade } from '@/components/content/ServiceConduit';
@@ -32,6 +33,7 @@ import { AMP_VOLTS, DROP_50_LENGTHS, wireSizeLink } from '@/lib/amp-guide';
 import { GUIDE_60, LOW_VOLTS } from '@/lib/amp-guides';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { SER_CABLES, SER_DOMAIN, serForFeeder } from '@/lib/ser-cable';
 import { CONDUIT_FILL_DOMAIN, circuitConduit } from '@/lib/service-conduit';
 import { NEXT_SIZE_UP_MAX_A } from '@/lib/verified/nec-240-4-d';
@@ -65,8 +67,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'article', locale: 'en_US', siteName: 'WireSizes.com', title: TITLE, description: DESCRIPTION, url: URL, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/twitter-image'] },
+  openGraph: { type: 'article', locale: 'en_US', siteName: 'WireSizes.com', title: TITLE, description: DESCRIPTION, url: URL, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const AMP = 'nec-310-16';
@@ -186,6 +188,7 @@ export default function WireSizeFor60AmpPage() {
                 <A v={C75.cu.ampacity} src={AMP} /> and none of this applies.
               </span>
             </p>
+            <ChartPicture id="60-amp-wire-size-chart" />
           </section>
 
           <section aria-labelledby="subpanel" className="space-y-4">

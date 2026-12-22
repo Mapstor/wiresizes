@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // WSZ-002 gate: structural checks on the Next.js build output (checks 11–15 added in WSZ-014, 16 in WSZ-015, 17–23 in
-// WSZ-004a, 24 in WSZ-004b). Node built-ins only.
+// WSZ-004a, 24 in WSZ-004b, 25 in WSZ-054). Node built-ins only.
 // Run after `rm -rf .next && npm run build`. Prints a PASS/FAIL line per check and exits 1 on any FAIL.
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -943,6 +943,71 @@ const usDate = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.sli
     '/methodology has one section per source domain that live pages list under Sources, citing exactly those pages',
     failures,
     `${sections.size} sections, ${cited.size} domains cited by ${new Set([...cited.values()].flatMap((s) => [...s])).size} pages`,
+  );
+}
+
+// 25. Chart pictures (WSZ-054, D-58): each stands once on its own page, an <img> with its size and alt text, and nothing
+//     stands only in the picture: every value of its tables is in the page's text. The sitemap lists them all and the
+//     page's structured data has an ImageObject for each. The sharing tags and the Article name the page's drawing
+//     (public/drawings), which has no text in it; every other page has the site's card.
+{
+  const pictures = Object.entries(JSON.parse(readFileSync(join(repoRoot, 'src', 'data', 'chart-pictures.json'), 'utf8')));
+  const failures = [];
+  const sitemap = bodyFile('/sitemap.xml') ? readFileSync(bodyFile('/sitemap.xml'), 'utf8') : '';
+  const first = new Map();
+  let values = 0;
+  for (const [id, m] of pictures) {
+    const src = `/charts/${id}.png`;
+    const page = pageByRoute.get(m.route);
+    if (!page) {
+      failures.push(`${id}: its page ${m.route} was not prerendered`);
+      continue;
+    }
+    if (m.drawing) first.set(m.route, `/drawings/${m.drawing.name}.png`);
+    const imgs = page.events.filter((e) => e.type === 'open' && e.name === 'img' && e.attrs.src === src);
+    if (imgs.length !== 1) failures.push(`${m.route}: ${imgs.length} images of ${src}, expected 1`);
+    for (const { attrs } of imgs) {
+      if (Number(attrs.width) !== m.width || Number(attrs.height) !== m.height) failures.push(`${m.route}: ${src} is ${attrs.width} × ${attrs.height}, the file is ${m.width} × ${m.height}`);
+      if (!attrs.alt || attrs.alt.length < 60) failures.push(`${m.route}: ${src} has no full alt text`);
+    }
+    if (!existsSync(join(repoRoot, 'public', 'charts', `${id}.png`))) failures.push(`${id}: no file public${src}`);
+    if (!sitemap.includes(`<image:loc>${SITE_ORIGIN}${src}</image:loc>`)) failures.push(`sitemap.xml does not list ${src}`);
+    const nodes = jsonLdNodes(page).filter(({ node, types }) => types.includes('ImageObject') && node.contentUrl === `${SITE_ORIGIN}${src}`);
+    if (nodes.length !== 1) failures.push(`${m.route}: ${nodes.length} ImageObject entries for ${src}, expected 1`);
+    // the page's own text, without the picture's figure
+    let text = '';
+    for (const e of page.events) {
+      if (e.type === 'text') {
+        if (!e.ancestors.some((a) => a.name === 'figure' && 'data-chart-picture' in a.attrs)) text += e.value;
+      } else text += ' ';
+    }
+    const words = ` ${text.replace(/[\u00a0\u202f\s]+/g, ' ')} `;
+    const missing = m.values.filter((v) => {
+      const at = v.replace(/[\u00a0\u202f\s]+/g, ' ');
+      values++;
+      return !new RegExp(`(?<![\\d.,/-])${at.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\d/]|[.,-]\\d)`).test(words);
+    });
+    if (missing.length > 0) failures.push(`${m.route}: ${src} prints ${missing.slice(0, 12).join(', ')}${missing.length > 12 ? ` and ${missing.length - 12} more` : ''}, which the page's text does not`);
+  }
+  for (const src of first.values()) if (!existsSync(join(repoRoot, 'public', src))) failures.push(`no file public${src}`);
+  for (const page of livePages.filter((p) => p.route !== '/_global-error')) {
+    const want = first.has(page.route) ? `${SITE_ORIGIN}${first.get(page.route)}` : null;
+    const metas = page.events.filter((e) => e.type === 'open' && e.name === 'meta');
+    for (const key of ['og:image', 'twitter:image']) {
+      const urls = metas.filter((e) => (e.attrs.property ?? e.attrs.name) === key).map((e) => e.attrs.content);
+      const drawn = urls.filter((u) => /\/(charts|drawings)\//.test(u));
+      if (want ? urls.length !== 1 || urls[0] !== want : urls.length !== 1 || drawn.length > 0) failures.push(`${page.route}: ${key} is ${urls.join(', ') || 'missing'}, expected ${want ?? 'the site card'}`);
+    }
+    for (const { node, types } of jsonLdNodes(page)) {
+      if (!types.includes('Article') || !want) continue;
+      if (node.image?.url !== want) failures.push(`${page.route}: Article image ${node.image?.url}, expected ${want}`);
+      if (!node.image?.['@id'] || node.mainEntityOfPage?.primaryImageOfPage?.['@id'] !== node.image['@id']) failures.push(`${page.route}: primaryImageOfPage does not name the Article's image`);
+    }
+  }
+  check(
+    "each chart picture stands once on its page with its size and alt text, in the sitemap and the structured data, and the page's text holds every value it prints; sharing tags and structured data name the page's drawing",
+    failures,
+    `${pictures.length} pictures, ${values} values, ${first.size} drawings`,
   );
 }
 
