@@ -23,7 +23,7 @@ import {
 } from '../src/lib/calculations/fill-areas';
 import { MIXED_RACEWAYS, PULL_KINDS, isPullError, pullSize, pullSizes } from '../src/lib/calculations/pull-size';
 import type { PullResult, PullWires } from '../src/lib/calculations/pull-size';
-import { conduitFill, isConduitFillError } from '../src/lib/calculations/conduit-fill';
+import { annexCCount, conduitFill, isConduitFillError } from '../src/lib/calculations/conduit-fill';
 import { digDepth, runCover, tapeInches } from '../src/lib/calculations/burial-depth';
 import type { RunCircuit, RunMethod, RunPlace } from '../src/lib/calculations/burial-depth';
 import { COVER_TABLE, RUN_PLACES, TRENCH_ROWS } from '../src/lib/burial-page';
@@ -39,6 +39,7 @@ import { conduitDiameters } from '../src/lib/verified/conduit-dimensions';
 import { CONDUCTOR_TYPES, RACEWAYS, TRADE_SIZES, annexCRows, racewayTradeIndexes } from '../src/lib/verified/nec-annex-c';
 import { TABLE_4_RACEWAYS, emtInsideDiameter, table4Area } from '../src/lib/verified/nec-ch9-table4';
 import { RENUMBERED, SAME_AMPACITIES } from '../src/lib/verified/nec-2017-table';
+import { buryCover } from '../src/lib/verified/nec-300-5';
 import { POOL_UNDERGROUND } from '../src/lib/verified/nec-680-11';
 import { NM_CABLES, NM_DOMAIN } from '../src/lib/verified/nm-cable-southwire';
 
@@ -449,6 +450,21 @@ describe('every list the pages belong to', () => {
       assert.deepEqual(row?.data_sources_all.split(';').sort(), domains, `${route}: page map`);
       for (const d of domains) assert.equal(registry.find((r) => r.domain === d)?.status, 'verified', d);
     }
+  });
+});
+
+describe('llms.txt', () => {
+  it('names every live calculator and guide, so no new page is forgotten there', () => {
+    const text = read('../public/llms.txt');
+    for (const r of ROUTES) assert.ok(text.includes(`(https://wiresizes.com${r.path})`), r.path);
+  });
+  it('says what the conduit pages do now', () => {
+    const text = read('../public/llms.txt');
+    assert.doesNotMatch(text, /different sizes are not calculated/);
+    const { fit, most } = WORKING.find((w) => w.size === '12')!;
+    assert.ok(text.includes(`(${fit} THHN wires of 12 AWG in 3/4 EMT, ${annexCCount('pvc-40', 'thhn', '12', '3/4')} in Schedule 40 PVC, ${annexCCount('pvc-80', 'thhn', '12', '3/4')} in Schedule 80)`));
+    assert.ok(text.includes(`(${most} of those ${fit} at 20 A)`));
+    assert.ok(text.includes(`${buryCover('nonmetallic', 'general').cover.inches} in for PVC conduit and EMT, ${buryCover('rmc', 'general').cover.inches} in for rigid metal conduit and IMC, ${buryCover('direct', 'general').cover.inches} in for cable`));
   });
 });
 
