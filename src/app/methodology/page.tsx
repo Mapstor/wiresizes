@@ -1601,7 +1601,9 @@ export default function MethodologyPage() {
           <p>
             The 2023 values were read from NFPA&apos;s First Draft of the 2026 edition, which carries the 2023 table as
             its base text; the revisions in that draft changed only its wording. The service entrance calculator looks
-            up the row for the rating you choose and never interpolates between rows.
+            up the row for the rating you choose and never interpolates between rows. That the neutral may be smaller than
+            the hots, 310.12(D), was read in First Revision 8374 of the 2023 cycle, which passed ballot, and in a 2026
+            public input that reprints it.
           </p>
           <Limits>
             <li>
@@ -1743,6 +1745,34 @@ export default function MethodologyPage() {
             single-family house, in gray Schedule 40 PVC, whatever the run.
           </p>
           <SourceFacts s={section('utility-pse-1218')} />
+        </SourceSection>
+
+        <SourceSection domain="nec-338-se-cable">
+          <p>
+            Article 338 of the NEC (2023) covers service-entrance cable. The site uses six of its rules: what the bare conductor of Type SE
+            cable may do in a feeder (338.10(B)(2)), how the cable is installed indoors and when insulation around it lowers its ampacity
+            (338.10(B)(4)(a)), and that it may not run underground (338.12). They are read from public inputs to the 2026 edition that reprint
+            the 2023 text, and checked against the First Revisions that NFPA&apos;s panel passed for 2023; no later revision of that cycle
+            touched the article.
+          </p>
+          <SourceFacts s={section('nec-338-se-cable')} />
+          <Limits>
+            <li>The rules for the service conductors themselves, for cable run outdoors and for bending it are not shown.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="mfr-southwire-ser">
+          <p>
+            Southwire&apos;s specification 10041 (updated February 12, 2026) lists its aluminum Style SER cables with the size of the insulated
+            conductors, the bare ground and the ampacity it takes from the 2023 Table 310.16. The site shows the ten cables with an insulated
+            neutral. Each ampacity is compared with Table 310.16 and each ground with Table 250.122 when the site is built, and a difference
+            stops the build. The breaker for a subpanel feeder comes from Table 240.6(A) and 240.4(B), the whole-dwelling rating from Table
+            310.12.
+          </p>
+          <SourceFacts s={section('mfr-southwire-ser')} />
+          <Limits>
+            <li>One maker&apos;s list. Other makers may use a different ground for the same size, so read the cable you buy.</li>
+          </Limits>
         </SourceSection>
 
         <SourceSection domain="nec-551-rv-demand">

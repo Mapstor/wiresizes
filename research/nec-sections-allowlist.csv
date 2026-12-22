@@ -150,6 +150,14 @@ Article 630,article,2023,Electric welders,nec-630-welders,verified,"Location onl
 695.7(B),section,2017,Fire pump running: 5 % at the controller load terminals at 115 % of full-load current,nec-2017-vd-rules,verified,Name the 2017 edition; a requirement
 Article 647,article,2017,Sensitive electronic equipment,nec-2017-vd-rules,verified,
 Article 695,article,2017,Fire pumps,nec-2017-vd-rules,verified,
+338.10(B)(2),section,2023,In a feeder or branch circuit the uninsulated conductor of SE cable is used only for equipment grounding,nec-338-se-cable,verified,
+338.10(B)(4),section,2023,SE cable in branch circuits and feeders: installation methods,nec-338-se-cable,verified,
+338.10(B)(4)(a),section,2023,SE cable indoors: Part II of Article 334 except 334.80; bundling in insulation; 10 AWG and smaller at 60 °C in insulation,nec-338-se-cable,verified,
+338.12(A)(2),section,2023,"SE cable not used underground, with or without a raceway",nec-338-se-cable,verified,
+338.10(B),section,2023,SE cable in branch circuits and feeders,nec-338-se-cable,verified,
+338.12,section,2023,Uses not permitted of SE and USE cable,nec-338-se-cable,verified,
+310.12(D),section,2023,"Dwelling services and feeders: the neutral may be smaller than the hots where it meets 220.61 and 230.42 (service) or 215.2 (feeder)",nec-310-12,verified,
+Article 338,article,2023,Service-entrance cable: Types SE and USE,nec-338-se-cable,verified,
 430.22,section,2017,"Conductors to a single motor in continuous duty: ampacity of at least 125 % of its full-load current",nec-2017-430-22,verified,"2017 edition: name the edition"
 310.106(B),section,2017,"Aluminum conductors: AA-8000 series alloy, solid 12 to 8 AWG and stranded 8 AWG to 1000 kcmil",nec-2017-aluminum,verified,"2017 edition: name the edition (310.3(B) since 2020, not read)"
 110.14,section,2017,"Terminals identified for the conductor material; no dissimilar metals in contact unless the device is identified for it",nec-2017-aluminum,verified,"2017 edition: name the edition; 110.14(C) has rows of its own"

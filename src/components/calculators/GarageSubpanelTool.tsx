@@ -72,7 +72,9 @@ function errorsOf(i: Inputs): Errors {
   const rating = Number(i.rating);
   if (i.load.trim() !== '') {
     const a = fieldNumber(i.load);
-    if (!(a > 0 && a <= rating)) e.load = `Enter up to ${formatValue(rating)} A, or leave it empty.`;
+    const fits = GARAGE_RATINGS.find((r) => r >= a);
+    if (!(a > 0) || fits === undefined) e.load = `Enter up to ${formatValue(Math.max(...GARAGE_RATINGS))} A, or leave it empty.`;
+    else if (a > rating) e.load = `${formatValue(a)} A needs ${indefiniteArticle(fits)} ${formatValue(fits)} A feeder or larger.`;
   }
   const ft = fieldNumber(i.length);
   if (!(ft >= LENGTH_MIN_FT && ft <= LENGTH_MAX_FT)) e.length = `Enter ${formatValue(LENGTH_MIN_FT)} to ${formatValue(LENGTH_MAX_FT)} ft.`;

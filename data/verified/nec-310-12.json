@@ -16,9 +16,21 @@
   ],
   "notes": [
     "Applies to 120/240 V single-phase dwelling services and the main power feeder; a subpanel feeder that is not the main power feeder uses 310.16.",
-    "310.12(C)/(D) 2023 wording not seen.",
+    "310.12(C) and (D) read 2026-12-22 (WSZ-051): see neutral.",
     "Re-checked 2026-10-20: 11/11 rows match NFPA's 2026 First Draft (FR-7943, labelled 'Table 310.12(A)'), the North Carolina State Fire Marshal's reproduction of the 2011 dwelling table, and a 2020 exam-prep reproduction. Scope: 120/240 V single-phase services and main power feeders of a one-family dwelling or an individual dwelling unit, 100–400 A."
   ],
+  "neutral": {
+    "ref": "310.12(D)",
+    "rule": "The grounded conductor may be sized smaller than the ungrounded conductors if the requirements of 220.61 and 230.42 for service conductors, or of 215.2 and 220.61 for feeder conductors, are met.",
+    "edition": "NFPA 70-2023",
+    "evidence": [
+      "First Revision 8374-NFPA 70-2021 on 310.12(D), passed 14 to 0 (70_A2022_NEC_P06_FD_BallotFinal.pdf, pdf pages 100 and 101), changes only the informational notes; the 2023 cycle's Second Draft ballot has no Second Revision of 310.12.",
+      "Public Inputs 1038 and 884-NFPA 70-2023 of the 2026 cycle reprint the same 2023 sentence unmarked (70_A2025_NEC_P06_PISubmittals.pdf, pdf pages 100 and 102)."
+    ],
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2022_NEC_P06_FD_BallotFinal.pdf#page=100",
+    "retrieved": "2026-12-22",
+    "status": "VERIFIED-2023"
+  },
   "rows": [
     {
       "rating_a": 100.0,

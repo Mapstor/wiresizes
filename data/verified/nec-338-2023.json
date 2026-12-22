@@ -1,0 +1,64 @@
+{
+  "id": "nec-338-se-cable",
+  "title": "Service-entrance cable in feeders and underground: NEC 2023, 338.10(B)(2), 338.10(B)(4)(a) and 338.12",
+  "status": "VERIFIED-2023",
+  "retrieved": "2026-12-22",
+  "source": {
+    "publisher": "NFPA",
+    "document": "NFPA 70 2026-cycle (A2025) CMP-6 Public Input report: Public Inputs 2664 (Section 338.10) and 2665 (Section 338.12), which reprint the 2023 text",
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P06_PISubmittals.pdf#page=304",
+    "pdf_pages": [304, 305, 307, 308],
+    "sha256_first_16": "e6628cbc3d60429c",
+    "bytes": 21018703
+  },
+  "why_2023": [
+    "Public Input 2664-NFPA 70-2023 (filed August 24, 2023 by the Correlating Committee's Usability Task Group) reprints the whole of 338.10 of the 2023 edition; 338.10(B)(2) carries no marks (pdf page 304; the heading is at the foot of 303). The three items of 338.10(B)(4)(a) print there as retyped text with shifted numbers, so their words and numbers are read from First Revision 8604.",
+    "Public Input 2665-NFPA 70-2023 (same group, same day; pdf page 307) and Public Input 1042-NFPA 70-2023 (filed June 12, 2023; pdf page 308) reprint 338.12(A) with the same item (2).",
+    "The 2023 cycle's First Draft agrees: First Revision 8604-NFPA 70-2021 on 338.10(B)(4) and First Revision 8458-NFPA 70-2021 on 338.12(A), both passed 14 to 0 (70_A2022_NEC_P06_FD_BallotFinal.pdf, pdf pages 174 and 176, sha256 3fe1e159cf7fdab8). The cycle's Second Draft ballot has no Second Revision of Article 338.",
+    "The 2020 edition's Second Draft has the same three items in 338.10(B)(4)(a) (70_NEC_P06_A2020_SD_prelimSR.pdf, Second Revision 7678)."
+  ],
+  "rules": [
+    {
+      "id": "bare-conductor",
+      "ref": "338.10(B)(2)",
+      "rule": "In a branch circuit or feeder, Type SE cable may be used where the insulated conductors carry the circuit and the uninsulated conductor is used only for equipment grounding. (An exception covers existing installations.)"
+    },
+    {
+      "id": "no-334-80",
+      "ref": "338.10(B)(4)(a)(1)",
+      "rule": "Type SE cable used for interior wiring follows the installation requirements of Part II of Article 334, excluding 334.80, the section that holds NM cable to the ampacity of a 60 °C conductor.",
+      "excluded_section": "334.80"
+    },
+    {
+      "id": "bundled-in-insulation",
+      "ref": "338.10(B)(4)(a)(2)",
+      "rule": "Where more than two Type SE cables with two or more current-carrying conductors each are in contact with thermal insulation, caulk or sealing foam without spacing between them, each conductor's ampacity is adjusted by Table 310.15(C)(1).",
+      "more_than_cables": 2
+    },
+    {
+      "id": "small-in-insulation",
+      "ref": "338.10(B)(4)(a)(3)",
+      "rule": "With ungrounded conductors of 10 AWG and smaller in contact with thermal insulation, the ampacity is that of a 60 °C conductor; the full rating may start adjustment and correction.",
+      "max_size": "10",
+      "column_c": 60
+    },
+    {
+      "id": "underground",
+      "ref": "338.12(A)(2)",
+      "rule": "Type SE cable may not be used underground, with or without a raceway.",
+      "allowed": false
+    },
+    {
+      "id": "use-indoors",
+      "ref": "338.12(B)(1)",
+      "rule": "Type USE cable may not be used for interior wiring.",
+      "allowed": false
+    }
+  ],
+  "quote_segments": [
+    "circuit wiring and the uninsulated conductor is used only for equipment grounding purposes.",
+    "shall comply with the installation requirements of Part II of Article 334",
+    "Underground with or without a raceway"
+  ],
+  "not_covered": "338.10(A) (service-entrance conductors, Article 230), the exception to 338.10(B)(2), 338.10(B)(4)(b) (exterior installations), 338.12(A)(1) and (3) and 338.24 (bending radius) are in the same pages and are not shown on the site."
+}

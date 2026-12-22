@@ -58,6 +58,8 @@ describe('METHODOLOGY_SECTIONS', () => {
       // WSZ-050: the ampacity check of the voltage drop calculator and the first row of the chart's size table
       '/calculators/voltage-drop-calculator',
       '/guides/voltage-drop-chart',
+      // the terminals of an SER feeder (WSZ-051)
+      '/calculators/service-entrance-calculator',
       // WSZ-052: the smallest sizes of the formula and three-phase guides, the breaker limits of the metals guide
       '/guides/voltage-drop-formula',
       '/guides/three-phase-voltage-drop',
