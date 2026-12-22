@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -211,7 +211,6 @@ export default function WireSizeCalculatorPage() {
             The smallest copper or aluminum wire for a breaker or fuse, held to the terminals and 240.4(D), then sized up for the voltage drop
             over the run.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -312,7 +311,11 @@ export default function WireSizeCalculatorPage() {
               from <Size s={R20.Cu.egc} /> to <Size s={LONG_RUN.egc as SizeKey} />.
             </p>
             <p className={P} data-src={CONT}>
-              The target is yours. An informational note in the 2023 NEC (215.2(A)) ties a feeder drop of up to{' '}
+              The target is yours. An{' '}
+              <Link href="/guides/nec-voltage-drop" className={LINK}>
+                informational note in the 2023 NEC
+              </Link>{' '}
+              (215.2(A)) ties a feeder drop of up to{' '}
               <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={CONT} />, and <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={CONT} /> for feeder and
               branch circuit together, to reasonable efficiency: advice, not a rule. The{' '}
               <Link href="/calculators/voltage-drop-calculator" className={LINK}>
@@ -445,6 +448,21 @@ export default function WireSizeCalculatorPage() {
               </p>
             </div>
             <div className="space-y-1.5">
+              <h3 className={H3}>What if I know the load, not the breaker?</h3>
+              <p className={P} data-src={CONT}>
+                Find the breaker first. The{' '}
+                <Link href="/calculators/circuit-breaker-calculator" className={LINK}>
+                  circuit breaker calculator
+                </Link>{' '}
+                adds a load that runs for hours at <Val v={CONTINUOUS_LOAD_PERCENT} unit="%" src={CONT} /> to the other loads (210.20(A)) and takes
+                the next standard rating. From kilowatts, the{' '}
+                <Link href="/calculators/kilowatts-to-amps-calculator#breaker-wire" className={LINK}>
+                  kW to amps page
+                </Link>{' '}
+                has a table with the breaker and the wire.
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <h3 className={H3}>What size ground wire do I need?</h3>
               <p className={P} data-src={EGC}>
                 Table 250.122 sizes it by the breaker or fuse rating: <Size s={R20.Cu.egc} /> copper for <Val v={20} unit="A" src={EGC} />,{' '}
@@ -476,6 +494,7 @@ export default function WireSizeCalculatorPage() {
               Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

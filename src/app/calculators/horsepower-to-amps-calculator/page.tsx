@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -108,14 +108,14 @@ function FlcTable({ phase, id, caption, maxWidth }: { phase: ToolPhase; id: stri
   const { rows } = flcTable(table);
   const columns = voltageColumns(phase);
   return (
-    <DataTable id={id} variant="ruled" src={FLC} caption={caption} className={maxWidth}>
+    <DataTable id={id} variant="ruled" dense src={FLC} caption={caption} className={maxWidth}>
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
             hp
           </th>
           {columns.map((c) => (
-            <th key={c.column} scope="col" className={clsx(RTH, '!min-w-[4.5em]')}>
+            <th key={c.column} scope="col" className={clsx(RTH, 'sm:!min-w-[4.5em]')}>
               <Val v={c.volts} unit="V" src={FLC} />
             </th>
           ))}
@@ -163,7 +163,6 @@ export default function HorsepowerToAmpsPage() {
             A motor&apos;s full-load current by horsepower and voltage, read from the NEC&apos;s motor tables as 430.6(A) requires, never from a
             formula.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -414,7 +413,11 @@ export default function HorsepowerToAmpsPage() {
               <h3 className={H3}>What size wire does a motor need?</h3>
               <p className={P}>
                 The table current is where that sizing starts, but this site does not yet turn it into a wire size or a breaker: the NEC&apos;s rules
-                for motor conductors and protection are still being checked against the 2023 text.
+                for motor conductors and protection are still being checked against the 2023 text. A submersible well pump is the exception: the{' '}
+                <Link href="/calculators/well-pump-calculator" className={LINK}>
+                  well pump calculator
+                </Link>{' '}
+                reads the cable sizes from the motor maker&apos;s own tables.
               </p>
             </div>
           </section>
@@ -436,6 +439,7 @@ export default function HorsepowerToAmpsPage() {
               Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

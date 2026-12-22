@@ -2,16 +2,18 @@
 
 // The welder calculator in the look (WSZ-011f; sources WSZ-037). Pick a welder whose manual this site has read, or
 // enter I1max and the manual's minimum wire: the copper wire from that minimum, moved up until 630.12(B) allows the
-// breaker and then for the voltage drop at I1max; the breaker limits of 630.12; the ground wire. Results appear only
-// after Calculate; a share link restores them.
+// breaker and then for the voltage drop at I1max; the breaker limits of 630.12; the ground wire. Results follow
+// the inputs (D-50); a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_STEPS, RESULT_STEPS_NOTE } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_HINT, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { formatValue } from '@/lib/calculations/format';
 import type { Termination, WiringMethod } from '@/lib/calculations/conductor-sizing';
@@ -126,6 +128,7 @@ export function WelderTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => resolved({ ...prev, ...patch }));
@@ -180,7 +183,7 @@ export function WelderTool() {
               )
             }
           >
-            <SelectInput id="welder" value={inputs.welder} onChange={pickWelder} describedById="welder-hint">
+            <SelectInput id="welder" words value={inputs.welder} onChange={pickWelder} describedById="welder-hint">
               {WELDER_PRESETS.map((w) => (
                 <option key={w.id} value={w.id} data-src={MFR}>
                   {w.brand} {w.model}
@@ -290,11 +293,7 @@ export function WelderTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'error' in result && (
         <p role="alert" className="mt-8 max-w-[38rem] border-t-2 border-ink pt-6 text-[17px] font-semibold text-ink">
           {result.error}
@@ -323,7 +322,7 @@ function WelderResult({ inputs, r, headingRef, shareUrl }: { inputs: Inputs; r: 
         {p ? `${p.brand} ${p.model}` : 'Your welder'}, I1max <Val v={r.input.i1maxA} unit="A" src={p ? MFR : 'input'} />,{' '}
         <Val v={r.input.ocpdA} unit="A" src="input" /> breaker, <Val v={r.input.lengthFt} unit="ft" src="input" /> one way
       </h2>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:gap-x-14">
         <div className={PANEL}>
           <h3 className={PANEL_H}>Copper wire</h3>
           <p className={BIG} data-src={CALC}>
@@ -367,21 +366,27 @@ function WelderResult({ inputs, r, headingRef, shareUrl }: { inputs: Inputs; r: 
           </p>
         </div>
       </div>
-      <ol className={STEPS} data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className={NOTE}>
-        Follow the manual where it asks for more.{' '}
-        <Link href="/methodology#welder-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
-      <ResultActions shareUrl={shareUrl} />
+      <div className={RESULT_STEPS}>
+        <div>
+          <ol className={STEPS} data-src={CALC}>
+            {r.stepParts.map((parts, k) => (
+              <li key={k}>
+                <ValText parts={parts} />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={RESULT_STEPS_NOTE}>
+          <p className={NOTE}>
+            Follow the manual where it asks for more.{' '}
+            <Link href="/methodology#welder-method" className={LINK}>
+              How the calculator works
+            </Link>
+            .
+          </p>
+          <ResultActions shareUrl={shareUrl} />
+        </div>
+      </div>
     </section>
   );
 }

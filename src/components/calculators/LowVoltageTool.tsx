@@ -4,15 +4,17 @@
 // from the DC sizing engine (src/lib/calculations/dc-sizing.ts, lowVoltageSize): CM = 2 × K × I × L ÷ VD with
 // K = 10.371 × (1 + 0.00393 × (T − 20 °C)) Ω·cmil/ft from NIST's constants; the size for the drop is the smallest NEC Table
 // 310.16 size with that area, the size for the current the smallest whose 60 °C copper ampacity carries it, and the
-// larger applies. Results appear only after Calculate and explain each number; a share link restores them.
+// larger applies. Results follow the inputs (D-50) and explain each number; a share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { RunBars } from '@/components/look/RunBars';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Field, FIELD_HINT, FIELD_LABEL, Segmented, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import {
   ENGINE_ID,
@@ -148,6 +150,7 @@ export function LowVoltageTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
@@ -326,11 +329,7 @@ export function LowVoltageTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Result result={result} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );
@@ -395,121 +394,124 @@ function Result({
   const exact = Number(product.toPrecision(LV_SIG)) === Number(r.requiredCmil.toPrecision(LV_SIG));
 
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
-        Copper for <Val v={amps} unit="A" src={ampsSrc} format={ampsFormat} /> at <Val v={volts} unit="V" src="input" /> DC,{' '}
-        {lengthShown} one way, a drop of at most <Val v={dropPct} unit="%" src="input" />, at <Val v={tempC} unit="°C" src="input" />
-      </h2>
-      {r.resultSize && r.result ? (
-        <>
-          <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]">
-            <SizeName size={r.resultSize} />
-          </p>
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="font-display text-[15px] font-semibold text-ink focus:outline-none">
+          Copper for <Val v={amps} unit="A" src={ampsSrc} format={ampsFormat} /> at <Val v={volts} unit="V" src="input" /> DC,{' '}
+          {lengthShown} one way, a drop of at most <Val v={dropPct} unit="%" src="input" />, at <Val v={tempC} unit="°C" src="input" />
+        </h2>
+        {r.resultSize && r.result ? (
+          <>
+            <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[46px]">
+              <SizeName size={r.resultSize} />
+            </p>
+            <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
+              {r.governs === 'both' ? (
+                <>The drop and the current both need this size.</>
+              ) : r.governs === 'voltage drop' ? (
+                <>
+                  <strong>The voltage drop sets the size.</strong> The current alone would take{' '}
+                  {r.currentSize ? <SizeName size={r.currentSize} /> : 'a smaller size'}.
+                </>
+              ) : (
+                <>
+                  <strong>The current sets the size.</strong> The drop alone would allow {r.vdSize ? <SizeName size={r.vdSize} /> : 'a smaller size'}.
+                </>
+              )}{' '}
+              With <SizeName size={r.resultSize} />, the run drops <Val v={r.result.vdVolts} unit="V" src={CALC} format={SIG} />,{' '}
+              <Val v={r.result.vdPct} unit="%" src={CALC} format={SIG} /> of the supply.
+            </p>
+          </>
+        ) : (
           <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
-            {r.governs === 'both' ? (
-              <>The drop and the current both need this size.</>
-            ) : r.governs === 'voltage drop' ? (
+            <strong>{NO_SIZE_MESSAGE}</strong>{' '}
+            {!r.vdSize ? (
               <>
-                <strong>The voltage drop sets the size.</strong> The current alone would take{' '}
-                {r.currentSize ? <SizeName size={r.currentSize} /> : 'a smaller size'}.
+                The drop needs <Val v={r.requiredCmil} unit="cmil" src={CALC} format={SIG} />, more than <span data-size="2000">2000 kcmil</span>. A
+                higher system voltage, a shorter run or a larger target brings it down.
               </>
             ) : (
               <>
-                <strong>The current sets the size.</strong> The drop alone would allow {r.vdSize ? <SizeName size={r.vdSize} /> : 'a smaller size'}.
+                No copper size in its <Val v={60} unit="°C" src={AMP} /> column carries <Val v={amps} unit="A" src={ampsSrc} format={ampsFormat} />.
+                A higher system voltage lowers the current for the same power.
               </>
-            )}{' '}
-            With <SizeName size={r.resultSize} />, the run drops <Val v={r.result.vdVolts} unit="V" src={CALC} format={SIG} />,{' '}
-            <Val v={r.result.vdPct} unit="%" src={CALC} format={SIG} /> of the supply.
-          </p>
-        </>
-      ) : (
-        <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
-          <strong>{NO_SIZE_MESSAGE}</strong>{' '}
-          {!r.vdSize ? (
-            <>
-              The drop needs <Val v={r.requiredCmil} unit="cmil" src={CALC} format={SIG} />, more than <span data-size="2000">2000 kcmil</span>. A
-              higher system voltage, a shorter run or a larger target brings it down.
-            </>
-          ) : (
-            <>
-              No copper size in its <Val v={60} unit="°C" src={AMP} /> column carries <Val v={amps} unit="A" src={ampsSrc} format={ampsFormat} />.
-              A higher system voltage lowers the current for the same power.
-            </>
-          )}
-        </p>
-      )}
-
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">The sizing&apos;s values</caption>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.key} className="border-b border-cut-rule first:border-t-2 first:border-t-ink">
-                <th scope="row" className="py-2 pr-4 text-left font-normal">
-                  {row.label}
-                </th>
-                <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">{row.value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
-        <p>
-          <strong>The area:</strong> CM = <Num v={2} src={CALC} /> × K × I × L ÷ VD = <Num v={2} src={CALC} /> ×{' '}
-          <Num v={r.k} src={CALC} format={{ sig: 4 }} /> × <Val v={amps} unit="A" src={ampsSrc} format={ampsFormat} /> ×{' '}
-          <Val v={lengthFt} unit="ft" src={CALC} format={{ upTo: 1 }} /> ÷ <Val v={r.vdVolts} unit="V" src={CALC} format={SIG} />{' '}
-          {exact ? '=' : '≈'} <Val v={r.requiredCmil} unit="cmil" src={CALC} format={SIG} />. K is copper&apos;s resistivity at{' '}
-          <Val v={tempC} unit="°C" src="input" />, in Ω·cmil/ft; the <Num v={2} src={CALC} /> counts the wire out and back.
-        </p>
-        {r.currentSize && (
-          <p>
-            <strong>The current:</strong> <SizeName size={r.currentSize} /> is the smallest copper size whose ampacity in the{' '}
-            <Val v={60} unit="°C" src={AMP} /> column of NEC Table 310.16, <Val v={r.currentAmpacity as number} unit="A" src={AMP} />, carries{' '}
-            <Val v={amps} unit="A" src={ampsSrc} format={ampsFormat} />. That column assumes <Val v={30} unit="°C" src={AMP} /> around the
-            wire and no more than three current-carrying conductors together; the{' '}
-            <Link href="/guides/nec-table-310-16" className={LINK}>
-              Table 310.16 page
-            </Link>{' '}
-            gives the corrections for hotter places and bundles.
+            )}
           </p>
         )}
-        <p>{r.resultSize ? 'The same run in the sizes around the result; the line marks your target:' : 'The largest sizes; the line marks your target:'}</p>
-      </div>
-      <div className="mt-4 max-w-[40rem]">
-        <RunBars
-          rows={r.neighbours.map((n) => ({ size: n.size, value: n.vdPct, format: SIG }))}
-          chosen={r.resultSize ?? ''}
-          material="Cu"
-          src={CALC}
-          unit="%"
-          label={`Voltage drop in percent in nearby sizes; your target is ${dropPct} %`}
-          target={dropPct}
-        />
-      </div>
 
-      <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
-        <p>
-          Assumed: solid copper at <Val v={tempC} unit="°C" src="input" />, with NIST&apos;s resistivity; stranded wire of the same size
-          measures slightly higher, so leave some margin under your target. Boats, vehicles and RVs follow wiring standards of their own,
-          which this calculator doesn&apos;t apply.{' '}
-          <Link href="/methodology#resistance" className={LINK}>
-            How these values are calculated
-          </Link>
-          .
-        </p>
-        <p className="mt-3">
-          Next: the{' '}
-          <Link href="/calculators/voltage-drop-calculator" className={LINK}>
-            voltage drop calculator
-          </Link>{' '}
-          checks a size you already have, and the{' '}
-          <Link href="/calculators/wire-resistance-calculator" className={LINK}>
-            wire resistance calculator
-          </Link>{' '}
-          gives the ohms of the run.
-        </p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[38rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">The sizing&apos;s values</caption>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.key} className="border-b border-cut-rule first:border-t-2 first:border-t-ink">
+                  <th scope="row" className="py-2 pr-4 text-left font-normal">
+                    {row.label}
+                  </th>
+                  <td className="whitespace-nowrap py-2 pl-4 text-right font-mono tabular-nums">{row.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className={RESULT_WORK}>
+        <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
+          <p>
+            <strong>The area:</strong> CM = <Num v={2} src={CALC} /> × K × I × L ÷ VD = <Num v={2} src={CALC} /> ×{' '}
+            <Num v={r.k} src={CALC} format={{ sig: 4 }} /> × <Val v={amps} unit="A" src={ampsSrc} format={ampsFormat} /> ×{' '}
+            <Val v={lengthFt} unit="ft" src={CALC} format={{ upTo: 1 }} /> ÷ <Val v={r.vdVolts} unit="V" src={CALC} format={SIG} />{' '}
+            {exact ? '=' : '≈'} <Val v={r.requiredCmil} unit="cmil" src={CALC} format={SIG} />. K is copper&apos;s resistivity at{' '}
+            <Val v={tempC} unit="°C" src="input" />, in Ω·cmil/ft; the <Num v={2} src={CALC} /> counts the wire out and back.
+          </p>
+          {r.currentSize && (
+            <p>
+              <strong>The current:</strong> <SizeName size={r.currentSize} /> is the smallest copper size whose ampacity in the{' '}
+              <Val v={60} unit="°C" src={AMP} /> column of NEC Table 310.16, <Val v={r.currentAmpacity as number} unit="A" src={AMP} />, carries{' '}
+              <Val v={amps} unit="A" src={ampsSrc} format={ampsFormat} />. That column assumes <Val v={30} unit="°C" src={AMP} /> around the
+              wire and no more than three current-carrying conductors together; the{' '}
+              <Link href="/guides/nec-table-310-16" className={LINK}>
+                Table 310.16 page
+              </Link>{' '}
+              gives the corrections for hotter places and bundles.
+            </p>
+          )}
+          <p>{r.resultSize ? 'The same run in the sizes around the result; the line marks your target:' : 'The largest sizes; the line marks your target:'}</p>
+        </div>
+        <div className="mt-4 max-w-[40rem]">
+          <RunBars
+            rows={r.neighbours.map((n) => ({ size: n.size, value: n.vdPct, format: SIG }))}
+            chosen={r.resultSize ?? ''}
+            material="Cu"
+            src={CALC}
+            unit="%"
+            label={`Voltage drop in percent in nearby sizes; your target is ${dropPct} %`}
+            target={dropPct}
+          />
+        </div>
+
+        <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
+          <p>
+            Assumed: solid copper at <Val v={tempC} unit="°C" src="input" />, with NIST&apos;s resistivity; stranded wire of the same size
+            measures slightly higher, so leave some margin under your target. Boats, vehicles and RVs follow wiring standards of their own,
+            which this calculator doesn&apos;t apply.{' '}
+            <Link href="/methodology#resistance" className={LINK}>
+              How these values are calculated
+            </Link>
+            .
+          </p>
+          <p className="mt-3">
+            Next: the{' '}
+            <Link href="/calculators/voltage-drop-calculator" className={LINK}>
+              voltage drop calculator
+            </Link>{' '}
+            checks a size you already have, and the{' '}
+            <Link href="/calculators/wire-resistance-calculator" className={LINK}>
+              wire resistance calculator
+            </Link>{' '}
+            gives the ohms of the run.
+          </p>
+        </div>
       </div>
       <ResultActions shareUrl={shareUrl} />
     </section>

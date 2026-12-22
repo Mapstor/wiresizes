@@ -1,4 +1,4 @@
-// Data of the voltage drop chart (WSZ-049), all from src/lib/calculations/nec-voltage-drop.ts: the chart's cells for a
+// Data of the voltage drop chart (WSZ-050), all from src/lib/calculations/nec-voltage-drop.ts: the chart's cells for a
 // supply, a length and a metal, the longest runs within 3 %, the copper size each distance needs, the drop of one ampere
 // over 100 ft, and the examples in the text. AC values are for PVC conduit at any power factor (the largest impedance);
 // a current above the size's 75 °C ampacity in NEC Table 310.16, or above 240.4(D)'s limit, has no value. Pure data, no

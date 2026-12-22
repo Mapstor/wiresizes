@@ -1,0 +1,41 @@
+{
+  "id": "stranded-resistance-75c",
+  "status": "VERIFIED-2026-12",
+  "title": "Direct-current resistance of stranded copper and aluminum wire at 75 °C, 18 AWG to 500 kcmil",
+  "source": {
+    "publisher": "Michigan State University, Biosystems and Agricultural Engineering",
+    "document": "Electrical Tech Note 212, Conductor Properties (copyright 2009/24), Table 212.1, Cross-sectional area and resistance of standard sizes of stranded wire",
+    "url": "https://maec.msu.edu/application/files/6217/1923/9654/Tech_Note_212_Conductor_Properties.pdf",
+    "retrieved": "2026-12-22"
+  },
+  "temp_c": 75,
+  "unit": "ohm per 1000 ft",
+  "significant_figures": 3,
+  "rows": [
+    { "size": "18", "cmil": 1620, "cu": 7.95, "al": 13.1 },
+    { "size": "16", "cmil": 2580, "cu": 4.99, "al": 8.21 },
+    { "size": "14", "cmil": 4110, "cu": 3.14, "al": 5.17 },
+    { "size": "12", "cmil": 6530, "cu": 1.98, "al": 3.25 },
+    { "size": "10", "cmil": 10380, "cu": 1.24, "al": 2.04 },
+    { "size": "8", "cmil": 16510, "cu": 0.778, "al": 1.28 },
+    { "size": "6", "cmil": 26240, "cu": 0.491, "al": 0.808 },
+    { "size": "4", "cmil": 41740, "cu": 0.308, "al": 0.508 },
+    { "size": "3", "cmil": 52620, "cu": 0.245, "al": 0.403 },
+    { "size": "2", "cmil": 66360, "cu": 0.194, "al": 0.319 },
+    { "size": "1", "cmil": 83690, "cu": 0.154, "al": 0.253 },
+    { "size": "1/0", "cmil": 105600, "cu": 0.122, "al": 0.201 },
+    { "size": "2/0", "cmil": 133100, "cu": 0.0967, "al": 0.159 },
+    { "size": "3/0", "cmil": 167800, "cu": 0.0766, "al": 0.126 },
+    { "size": "4/0", "cmil": 211600, "cu": 0.0608, "al": 0.1 },
+    { "size": "250", "cmil": 250000, "cu": 0.0515, "al": 0.0847 },
+    { "size": "300", "cmil": 300000, "cu": 0.0429, "al": 0.0707 },
+    { "size": "350", "cmil": 350000, "cu": 0.0367, "al": 0.0605 },
+    { "size": "400", "cmil": 400000, "cu": 0.0321, "al": 0.0529 },
+    { "size": "500", "cmil": 500000, "cu": 0.0258, "al": 0.0424 }
+  ],
+  "read": "2026-12-22, two reads with WebFetch agree on all 40 resistances; resistance times area is one constant per metal within 1 % (12.9 and 21.2 ohm-cmil/ft at 75 °C), and 12 AWG is 2.5 % above the solid value calculated from NIST's constants (1.93)",
+  "notes": [
+    "The note names no coating and no stranding class for Table 212.1, and gives no other temperature; values at other temperatures are calculated with NIST's temperature coefficients (awg.json).",
+    "The table prints 0.100 for 4/0 aluminum: three figures, as everywhere in it."
+  ]
+}

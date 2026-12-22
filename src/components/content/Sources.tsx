@@ -3,8 +3,8 @@
 // every item was retrieved in the month its verified_date falls in, the items drop their " — retrieved {Mon YYYY}"
 // segment and one line "Retrieved {Mon YYYY}." follows the list; otherwise each item keeps its own segment. Each item
 // carries data-src={domain}, so the numbers in its text trace to it. Server only (registry.ts). The page wraps it in
-// its own secondary-section markup and passes that section's classes. The heading is #sources, the target of the
-// byline's "Sources below" (WSZ-004a); scroll-mt-20 keeps it clear of the sticky header. `hrefs` replaces the registry
+// its own secondary-section markup and passes that section's classes. The heading is #sources, a
+// target of each page's list of sections; scroll-mt-20 keeps it clear of the sticky header. `hrefs` replaces the registry
 // URL of a domain whose records are linked one per row elsewhere (WSZ-005c: nec-adoption links the editions page's state
 // table, where each state's record is linked).
 import { clsx } from 'clsx';

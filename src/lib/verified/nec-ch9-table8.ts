@@ -1,6 +1,6 @@
 // data/verified/nec-ch9-table8.json: NEC Chapter 9 Table 8 (2017 text), direct-current resistance at 75 °C in Ω per 1000 ft,
 // stranded from 18 AWG to 2000 kcmil and solid from 18 to 8 AWG, with area, strand count and overall diameter, and the
-// table's temperature note, R2 = R1 × [1 + α (T2 − 75)] (WSZ-049).
+// table's temperature note, R2 = R1 × [1 + α (T2 − 75)] (WSZ-050).
 import table from '../../../data/verified/nec-ch9-table8.json';
 import type { Material, SizeKey } from './awg';
 

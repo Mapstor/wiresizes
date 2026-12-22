@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -140,26 +140,32 @@ function PerConductorTable() {
 
 function MetalBoxTable() {
   const sizes = BOX_SIZES;
-  const NUM = '!min-w-[3.4em] !px-2';
+  const NUM = 'sm:!min-w-[3.4em] sm:!px-2 max-sm:!px-[3px]';
+  const kindOf = (b: (typeof METAL_BOXES)[number]) => (b.kind === 'FS/FD box' ? b.kindLabel : KIND_NAME[b.kind]);
   return (
-    <DataTable id="box-metal" variant="ruled" src={BOX} caption="Metal boxes, NEC Table 314.16(A): volume and the most conductors of one size">
+    <DataTable id="box-metal" variant="ruled" dense src={BOX} caption="Metal boxes, NEC Table 314.16(A): volume and the most conductors of one size">
       <thead>
         <tr>
-          <th scope="col" className={clsx(RTH, RSTICKY_TH, '!whitespace-normal')}>
+          <th scope="col" rowSpan={2} className={clsx(RTH, RSTICKY_TH, '!whitespace-normal')}>
             Box, in
           </th>
-          <th scope="col" className={clsx(RTH, '!min-w-[7rem] !text-left !whitespace-normal')}>
+          <th scope="col" rowSpan={2} className={clsx(RTH, '!min-w-[7rem] !text-left !whitespace-normal max-sm:hidden')}>
             Type
           </th>
-          <th scope="col" className={clsx(RTH, NUM)}>
+          <th scope="col" rowSpan={2} className={clsx(RTH, NUM)}>
             in³
           </th>
-          <th scope="col" className={clsx(RTH, NUM)}>
+          <th scope="col" rowSpan={2} className={clsx(RTH, NUM, 'max-sm:hidden')}>
             cm³
           </th>
+          <th scope="colgroup" colSpan={sizes.length} className={clsx(RTH, NUM, '!text-center')}>
+            Most conductors of one size, AWG
+          </th>
+        </tr>
+        <tr>
           {sizes.map((s) => (
-            <th key={s} scope="col" className={clsx(RTH, NUM, '!whitespace-normal')}>
-              <Size s={s} />
+            <th key={s} scope="col" className={clsx(RTH, NUM)}>
+              <span data-size={s}>{s}</span>
             </th>
           ))}
         </tr>
@@ -169,12 +175,13 @@ function MetalBoxTable() {
           <tr key={b.id}>
             <th scope="row" className={clsx(RSTICKY_TD, '!whitespace-nowrap')} data-src={BOX}>
               {b.inches}
+              <span className="block font-display text-[13px] font-normal text-cut-muted sm:hidden">{kindOf(b)}</span>
             </th>
-            <td className={clsx(RTD, '!min-w-[7rem] !text-left !whitespace-normal !font-display')}>{b.kind === 'FS/FD box' ? b.kindLabel : KIND_NAME[b.kind]}</td>
+            <td className={clsx(RTD, '!min-w-[7rem] !text-left !whitespace-normal !font-display max-sm:hidden')}>{kindOf(b)}</td>
             <td className={clsx(RTD, NUM)}>
               <Num v={b.in3} src={BOX} format={{ fixed: 1 }} />
             </td>
-            <td className={clsx(RTD, NUM)}>
+            <td className={clsx(RTD, NUM, 'max-sm:hidden')}>
               <Num v={b.cm3} src={BOX} />
             </td>
             {sizes.map((s) => (
@@ -204,7 +211,6 @@ export default function BoxFillCalculatorPage() {
             How many wires fit in an electrical box: the fill NEC 314.16 counts for conductors, devices, ground wires and clamps, against the
             volume of a metal box from Table 314.16(A) or the volume marked on a plastic one.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -413,6 +419,7 @@ export default function BoxFillCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

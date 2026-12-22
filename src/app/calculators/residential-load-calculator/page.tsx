@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -72,6 +72,9 @@ const [LIGHT_FIRST, LIGHT_SECOND, LIGHT_REST] = S.lightingTiers;
 const [GENERAL_FIRST, GENERAL_REST] = O.generalTiers;
 const COMBINED = H.heatPumpWithSupplementalHeat.pct as { compressor: number; supplemental_heat: number };
 const pctOf = (item: { pct: number | object }) => item.pct as number;
+/** "what is the calculated service load for a baseboard heater that is rated 5,000 watts" (Search Console, Dec 2026): 220.51. */
+const BASEBOARD_W = 4000;
+const baseboard = (pct: number) => (BASEBOARD_W * pct) / 100;
 
 function service(run: DwellingMethodRun): ServiceRow {
   if (!run.serviceRow) throw new Error('residential load page: an example has no Table 310.12 service');
@@ -114,8 +117,8 @@ const webAppData = { name: 'Residential Load Calculator', url: URL, description:
 
 const amps = (v: number) => <Val v={v} unit="A" src={CALC} format={{ upTo: 2 }} />;
 // the load table holds words, so it keeps the body type and wraps
-const TEXT_TH = 'sticky left-0 z-10 min-w-[8.5rem] max-w-[11rem] border-b border-cut-rule bg-white px-3.5 py-2 text-left align-top text-[15px] font-semibold leading-[1.45] text-ink';
-const TEXT_TD = 'min-w-[13rem] border-b border-cut-rule px-3.5 py-2 text-left align-top text-[15px] leading-[1.45] text-ink';
+const TEXT_TH = 'sticky left-0 z-10 max-w-[11rem] border-b border-cut-rule bg-white px-3.5 py-2 text-left align-top text-[15px] font-semibold leading-[1.45] text-ink max-sm:pl-0 max-sm:pr-1.5 max-sm:text-[14px] sm:min-w-[8.5rem]';
+const TEXT_TD = 'border-b border-cut-rule px-3.5 py-2 text-left align-top text-[15px] leading-[1.45] text-ink max-sm:px-1.5 max-sm:text-[14px] sm:min-w-[13rem]';
 const vaOf = (v: number) => <Val v={v} unit="VA" src={CALC} format={{ upTo: 1 }} />;
 
 function StepList({ run, id }: { run: DwellingMethodRun; id: string }) {
@@ -259,7 +262,6 @@ export default function ResidentialLoadCalculatorPage() {
           <p className={clsx(LOOK_LEAD, 'mt-5')}>
             A house&apos;s calculated load by both NEC methods, standard and optional, with every step, and the service and conductors it needs.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -384,6 +386,21 @@ export default function ResidentialLoadCalculatorPage() {
               <Val v={LIGHT_SECOND.pct} unit="%" src={L} /> and the rest at <Val v={LIGHT_REST.pct} unit="%" src={L} />. “As read here” marks the
               calculator&apos;s reading of a rule; the methodology page sets out each one.
             </p>
+            <p className={P}>
+              The load says nothing about each appliance&apos;s own wire: the{' '}
+              <Link href="/calculators/range-calculator" className={LINK}>
+                range calculator
+              </Link>
+              , the{' '}
+              <Link href="/calculators/dryer-calculator" className={LINK}>
+                dryer calculator
+              </Link>{' '}
+              and the{' '}
+              <Link href="/guides/wire-size-for-ev-charger" className={LINK}>
+                EV charger guide
+              </Link>{' '}
+              size those circuits.
+            </p>
             <SourceLine domains={[L]} />
           </section>
 
@@ -498,6 +515,17 @@ export default function ResidentialLoadCalculatorPage() {
               </p>
             </div>
             <div className="space-y-1.5">
+              <h3 className={H3}>How much does an electric baseboard heater add to the service load?</h3>
+              <p className={P} data-src={L}>
+                In the standard method, all of it: 220.51 counts fixed electric space heating at <Val v={S.spaceHeatPct} unit="%" src={L} /> of the
+                connected load, so <Val v={BASEBOARD_W} unit="W" src="input" /> of baseboard heat adds{' '}
+                <Val v={baseboard(S.spaceHeatPct)} unit="W" src={CALC} />. The optional method counts{' '}
+                <Val v={pctOf(H.spaceHeatFewUnits)} unit="%" src={L} /> of the nameplates, <Val v={baseboard(pctOf(H.spaceHeatFewUnits))} unit="W" src={CALC} />{' '}
+                here, or <Val v={pctOf(H.spaceHeatManyUnits)} unit="%" src={L} /> with <Num v={O.spaceHeatUnitsLimit} src={L} /> or more separately
+                controlled units (220.82(C)).
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <h3 className={H3}>How does an EV charger count?</h3>
               <p className={P} data-src={L}>
                 In the standard method at <Val v={S.evseMinW} unit="W" src={L} /> or its nameplate, whichever is larger (220.57). The 2023 optional
@@ -555,6 +583,7 @@ export default function ResidentialLoadCalculatorPage() {
               wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

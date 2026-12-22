@@ -1,6 +1,6 @@
 // data/verified/nec-ch9-table9.json: NEC Chapter 9 Table 9 (2017 text), AC resistance and reactance of 600-volt cables,
 // three-phase, 60 Hz, 75 °C, three single conductors in conduit, in ohms to neutral per 1000 ft, 14 AWG to 1000 kcmil
-// (WSZ-049). PVC and aluminum conduit share one reactance column; 14 AWG has no aluminum values.
+// (WSZ-050). PVC and aluminum conduit share one reactance column; 14 AWG has no aluminum values.
 import table from '../../../data/verified/nec-ch9-table9.json';
 import type { Material, SizeKey } from './awg';
 

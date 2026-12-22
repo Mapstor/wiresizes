@@ -2,13 +2,16 @@
 
 // The wire resistance calculator in the look (WSZ-006; spec: research/page-specs.md "WSZ-006"). Every number comes
 // from the resistance engine (src/lib/calculations/resistance.ts): NIST Handbook 100 copper resistances at 20 °C, EC-H19
-// aluminum from Handbook 109's resistivity, R(T) = R20 × (1 + α(T − 20 °C)). Results appear only after Calculate and
-// explain each number; a share link restores the inputs and the result.
+// aluminum from Handbook 109's resistivity, R(T) = R20 × (1 + α(T − 20 °C)); stranded wire from Michigan State University's
+// 75 °C table (WSZ-049: most of the page's searches ask about stranded wire). Results follow the inputs (D-50) and explain
+// each number; a share link restores the inputs and the result.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Val } from '@/components/content/Val';
 import { Num } from '@/components/content/Num';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_SPLIT, RESULT_WORK } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { RunBars } from '@/components/look/RunBars';
 import {
   BUTTON_PRIMARY,
@@ -21,7 +24,7 @@ import {
   TextInput,
   describedBy,
 } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { areaRatio } from '@/lib/calculations/awg-geometry';
 import { formatSize, isKcmil } from '@/lib/verified/awg';
@@ -37,16 +40,20 @@ import {
   areaMm2,
   fahrenheitToCelsius,
   nearestSizeForMm2,
-  resistanceAt,
   resistanceRun,
   resistanceSig,
   toolSizes,
+  wireResistanceAt,
 } from '@/lib/calculations/resistance';
-import type { RunResult } from '@/lib/calculations/resistance';
+import type { RunResult, Stranding } from '@/lib/calculations/resistance';
+import { STRANDED_DOMAIN, STRANDED_TEMP_C } from '@/lib/verified/stranded';
 
 const CALC = `calc:${ENGINE_ID}`;
 const RES = 'conductor-resistance-20c';
 const AMP = 'nec-310-16';
+const STR = STRANDED_DOMAIN;
+/** The temperature each kind's published values are for, °C, as field text. */
+const TABLE_TEMP: Record<Stranding, string> = { solid: '20', stranded: String(STRANDED_TEMP_C) };
 const M_PER_FT = 0.3048;
 
 type SizeMode = 'list' | 'mm2';
@@ -59,6 +66,7 @@ interface Inputs {
   /** Field text */
   mm2: string;
   material: Material;
+  stranding: Stranding;
   /** Field text */
   length: string;
   lengthUnit: LengthUnit;
@@ -72,6 +80,7 @@ const DEFAULTS: Inputs = {
   size: '12',
   mm2: '2.5',
   material: 'Cu',
+  stranding: 'solid',
   length: '100',
   lengthUnit: 'ft',
   temp: '20',
@@ -114,7 +123,7 @@ function errorsOf(inputs: Inputs): Partial<Record<FieldName, string>> {
 
 /** The size the result is for: the chosen size, or the size nearest the area entered in mm². */
 function sizeOf(inputs: Inputs): SizeKey {
-  if (inputs.sizeMode === 'mm2') return nearestSizeForMm2(fieldNumber(inputs.mm2), inputs.material) ?? inputs.size;
+  if (inputs.sizeMode === 'mm2') return nearestSizeForMm2(fieldNumber(inputs.mm2), inputs.material, inputs.stranding) ?? inputs.size;
   return inputs.size;
 }
 
@@ -125,20 +134,22 @@ interface Computed {
 
 function compute(inputs: Inputs): Computed | null {
   if (Object.keys(errorsOf(inputs)).length > 0) return null;
-  const run = resistanceRun(sizeOf(inputs), inputs.material, lengthFt(inputs), tempC(inputs));
+  const run = resistanceRun(sizeOf(inputs), inputs.material, lengthFt(inputs), tempC(inputs), inputs.stranding);
   return run ? { inputs, run } : null;
 }
 
 function inputsFromQuery(params: URLSearchParams): Inputs {
   const material = choiceParam(params, 'material', ['Cu', 'Al'] as Material[]) ?? DEFAULTS.material;
+  const stranding = choiceParam(params, 'wire', ['solid', 'stranded'] as Stranding[]) ?? DEFAULTS.stranding;
   return {
     sizeMode: choiceParam(params, 'sizeIn', ['list', 'mm2'] as SizeMode[]) ?? DEFAULTS.sizeMode,
-    size: choiceParam(params, 'size', toolSizes(material)) ?? (material === 'Al' ? '12' : DEFAULTS.size),
+    size: choiceParam(params, 'size', toolSizes(material, stranding)) ?? DEFAULTS.size,
     mm2: numberParam(params, 'mm2') ?? DEFAULTS.mm2,
     material,
+    stranding,
     length: numberParam(params, 'length') ?? DEFAULTS.length,
     lengthUnit: choiceParam(params, 'lengthUnit', ['ft', 'm'] as LengthUnit[]) ?? DEFAULTS.lengthUnit,
-    temp: numberParam(params, 'temp') ?? DEFAULTS.temp,
+    temp: numberParam(params, 'temp') ?? TABLE_TEMP[stranding],
     tempUnit: choiceParam(params, 'tempUnit', ['C', 'F'] as TempUnit[]) ?? DEFAULTS.tempUnit,
   };
 }
@@ -163,6 +174,7 @@ export function WireResistanceTool() {
   const [inputs, setInputs] = useState<Inputs>(DEFAULTS);
   const [result, setResult] = useState<Computed | null>(null);
   const [sizeNote, setSizeNote] = useState<string | null>(null);
+  const [tempNote, setTempNote] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const fieldErrors = useFieldErrors();
@@ -175,6 +187,7 @@ export function WireResistanceTool() {
             sizeIn: result.inputs.sizeMode === 'mm2' ? 'mm2' : null,
             mm2: result.inputs.sizeMode === 'mm2' ? result.inputs.mm2 : null,
             material: result.inputs.material,
+            wire: result.inputs.stranding === 'stranded' ? 'stranded' : null,
             length: result.inputs.length,
             lengthUnit: result.inputs.lengthUnit,
             temp: result.inputs.temp,
@@ -188,21 +201,30 @@ export function WireResistanceTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
   };
 
-  const setMaterial = (material: Material) => {
-    const sizes = toolSizes(material);
+  /** A change of metal or kind keeps the size where the new list has it, and moves it to the list's nearest end where not. */
+  const setWire = (patch: { material?: Material; stranding?: Stranding }) => {
+    const material = patch.material ?? inputs.material;
+    const stranding = patch.stranding ?? inputs.stranding;
+    const sizes = toolSizes(material, stranding);
+    const next: Partial<Inputs> = { ...patch };
+    let note: string | null = null;
     if (!sizes.includes(inputs.size)) {
-      setSizeNote('Aluminum EC-H19 is listed from 12 AWG up, so the size moved to 12 AWG.');
-      update({ material, size: '12' });
-    } else {
-      setSizeNote(null);
-      update({ material });
+      next.size = isKcmil(inputs.size) ? sizes[sizes.length - 1] : sizes[0];
+      note = `${stranding === 'stranded' ? 'Stranded wire is listed from 18 AWG to 500 kcmil' : 'Aluminum EC-H19 is listed from 12 AWG up'}, so the size moved to ${formatSize(next.size)}.`;
     }
+    setSizeNote(note);
+    // the temperature follows the kind's own table while it still stands on the other table's
+    const moves = patch.stranding !== undefined && patch.stranding !== inputs.stranding && inputs.tempUnit === 'C' && inputs.temp === TABLE_TEMP[inputs.stranding];
+    if (moves) next.temp = TABLE_TEMP[stranding];
+    setTempNote(moves && stranding === 'stranded');
+    update(next);
   };
 
   const onSubmit = (e: React.FormEvent) => {
@@ -220,15 +242,16 @@ export function WireResistanceTool() {
     markChanged();
     fieldErrors.reset();
     setSizeNote(null);
+    setTempNote(false);
     setInputs(DEFAULTS);
     setResult(null);
   };
 
   const shown = (name: FieldName) => fieldErrors.shown(name, errors[name]);
-  const sizes = toolSizes(inputs.material);
+  const sizes = toolSizes(inputs.material, inputs.stranding);
   const awgSizes = sizes.filter((s) => !isKcmil(s));
   const kcmilSizes = sizes.filter((s) => isKcmil(s));
-  const mm2Size = inputs.sizeMode === 'mm2' && fieldNumber(inputs.mm2) > 0 ? nearestSizeForMm2(fieldNumber(inputs.mm2), inputs.material) : null;
+  const mm2Size = inputs.sizeMode === 'mm2' && fieldNumber(inputs.mm2) > 0 ? nearestSizeForMm2(fieldNumber(inputs.mm2), inputs.material, inputs.stranding) : null;
 
   return (
     <div>
@@ -243,7 +266,18 @@ export function WireResistanceTool() {
                 { value: 'Cu', label: 'Copper' },
                 { value: 'Al', label: 'Aluminum EC-H19' },
               ]}
-              onChange={setMaterial}
+              onChange={(material) => setWire({ material })}
+            />
+
+            <Segmented
+              name="wire"
+              legend="Wire"
+              value={inputs.stranding}
+              options={[
+                { value: 'solid', label: 'Solid' },
+                { value: 'stranded', label: 'Stranded' },
+              ]}
+              onChange={(stranding) => setWire({ stranding })}
             />
 
             <div>
@@ -319,6 +353,10 @@ export function WireResistanceTool() {
                         <Val v={areaMm2(mm2Size)} unit="mm²" src={CALC} format={{ sig: 3 }} />
                         ). The result is for that size.
                       </>
+                    ) : inputs.stranding === 'stranded' ? (
+                      <>
+                        Stranded copper and aluminum from <span data-size="18">18 AWG</span> to <span data-size="500">500 kcmil</span>.
+                      </>
                     ) : inputs.material === 'Al' ? (
                       <>
                         Aluminum EC-H19 from <span data-size="12">12 AWG</span> to <span data-size="2000">2000 kcmil</span>.
@@ -369,11 +407,19 @@ export function WireResistanceTool() {
               id="temp"
               label="Conductor temperature"
               hint={
-                <>
-                  NIST&apos;s tables are for <Val v={20} unit="°C" src={RES} />. A conductor carrying current runs warmer; Table 310.16&apos;s
-                  columns are for conductors rated <Val v={60} unit="°C" src={AMP} />, <Val v={75} unit="°C" src={AMP} /> and{' '}
-                  <Val v={90} unit="°C" src={AMP} />.
-                </>
+                inputs.stranding === 'stranded' ? (
+                  <>
+                    The stranded values are published for <Val v={STRANDED_TEMP_C} unit="°C" src={STR} />
+                    {tempNote ? ', so the temperature moved there. ' : '. '}
+                    Enter <Val v={20} unit="°C" src={RES} /> for wire at room temperature.
+                  </>
+                ) : (
+                  <>
+                    NIST&apos;s tables are for <Val v={20} unit="°C" src={RES} />. A conductor carrying current runs warmer; Table 310.16&apos;s
+                    columns are for conductors rated <Val v={60} unit="°C" src={AMP} />, <Val v={75} unit="°C" src={AMP} /> and{' '}
+                    <Val v={90} unit="°C" src={AMP} />.
+                  </>
+                )
               }
               error={shown('temp')}
             >
@@ -424,11 +470,7 @@ export function WireResistanceTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && <Result result={result} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
   );
@@ -444,9 +486,14 @@ function Result({
   shareUrl: () => string;
 }) {
   const { inputs, run } = result;
-  const metal = inputs.material === 'Cu' ? 'copper' : 'aluminum EC-H19';
+  const stranded = inputs.stranding === 'stranded';
+  const metal = stranded ? (inputs.material === 'Cu' ? 'stranded copper' : 'stranded aluminum') : inputs.material === 'Cu' ? 'copper' : 'aluminum EC-H19';
   const other: Material = inputs.material === 'Cu' ? 'Al' : 'Cu';
-  const otherPerKft = resistanceAt(run.size, other, run.tempC);
+  const otherPerKft = wireResistanceAt(run.size, other, run.tempC, inputs.stranding);
+  /** The same run in the other kind of wire: solid beside stranded, and the other way round where the table has the size. */
+  const otherKind: Stranding = stranded ? 'solid' : 'stranded';
+  const kindPerKft = wireResistanceAt(run.size, inputs.material, run.tempC, otherKind);
+  const kindRun = kindPerKft === null ? null : (kindPerKft * run.lengthFt) / 1000;
   const otherRun = otherPerKft === null ? null : (otherPerKft * run.lengthFt) / 1000;
   const t = run.tempC;
   const atStandard = Math.abs(t - 20) < 1e-9 || Math.abs(t - 75) < 1e-9;
@@ -479,145 +526,165 @@ function Result({
   ];
 
   return (
-    <section aria-labelledby="result-heading" className="mt-10 border-t-2 border-ink pt-6">
-      <h2
-        id="result-heading"
-        ref={headingRef}
-        tabIndex={-1}
-        className="font-display text-[15px] font-semibold text-ink focus:outline-none"
-      >
-        <LengthText inputs={inputs} /> of <span data-size={run.size}>{formatSize(run.size)}</span> {metal} at <TempText inputs={inputs} />
-      </h2>
-      {inputs.sizeMode === 'mm2' && (
-        <p className="mt-1 text-[15px] text-[#555555]">
-          You entered <Val v={fieldNumber(inputs.mm2)} unit="mm²" src="input" />; the nearest listed size is{' '}
-          <span data-size={run.size}>{formatSize(run.size)}</span> (<Val v={areaMm2(run.size)} unit="mm²" src={CALC} format={{ sig: 3 }} />).
+    <section aria-labelledby="result-heading" className={RESULT_SPLIT}>
+      <div>
+        <h2
+          id="result-heading"
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-display text-[15px] font-semibold text-ink focus:outline-none"
+        >
+          <LengthText inputs={inputs} /> of <span data-size={run.size}>{formatSize(run.size)}</span> {metal} at <TempText inputs={inputs} />
+        </h2>
+        {inputs.sizeMode === 'mm2' && (
+          <p className="mt-1 text-[15px] text-[#555555]">
+            You entered <Val v={fieldNumber(inputs.mm2)} unit="mm²" src="input" />; the nearest listed size is{' '}
+            <span data-size={run.size}>{formatSize(run.size)}</span> (<Val v={areaMm2(run.size)} unit="mm²" src={CALC} format={{ sig: 3 }} />).
+          </p>
+        )}
+        <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink tabular-nums sm:text-[46px]">
+          <Val v={run.conductor} unit="Ω" src={CALC} format={SIG} />
         </p>
-      )}
-      <p className="mt-3 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-ink tabular-nums sm:text-[46px]">
-        <Val v={run.conductor} unit="Ω" src={CALC} format={SIG} />
-      </p>
-      <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
-        That is one conductor. A two-wire circuit of the same length carries current out and back through{' '}
-        <Val v={lengthOfWire} unit={inputs.lengthUnit} src={CALC} /> of wire:{' '}
-        <strong>
-          <Val v={run.loop} unit="Ω" src={CALC} format={SIG} />
-        </strong>
-        .
-      </p>
-
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full min-w-[22rem] max-w-[44rem] border-collapse text-[15px]" data-src={CALC}>
-          <caption className="sr-only">The run&apos;s resistance at each temperature</caption>
-          <thead>
-            <tr className="border-b-2 border-ink">
-              <th scope="col" className="py-2 pr-4 text-left font-display font-semibold">
-                <span className="sr-only">Quantity</span>
-              </th>
-              {columns.map((c) => (
-                <th key={c.key} scope="col" className="py-2 pl-4 text-right font-display font-semibold">
-                  {c.key === 't' ? <>At <TempText inputs={inputs} /></> : <>At {c.head}</>}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.key} className="border-b border-cut-rule">
-                <th scope="row" className="py-2 pr-4 text-left font-normal">
-                  {r.label}
-                </th>
-                {columns.map((c) => (
-                  <td key={c.key} className="py-2 pl-4 text-right font-mono tabular-nums">
-                    <Val v={c.v[r.key]} unit="Ω" src={CALC} format={r.key === 'perKm' ? KM : SIG} />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
-        <p>
+        <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.6] text-ink">
+          That is one conductor. A two-wire circuit of the same length carries current out and back through{' '}
+          <Val v={lengthOfWire} unit={inputs.lengthUnit} src={CALC} /> of wire:{' '}
           <strong>
-            <Val v={run.perKft} unit="Ω" src={CALC} format={SIG} /> per 1,000 ft
-          </strong>{' '}
-          is the rate for this size at <TempText inputs={inputs} />
-          {kmText ? (
-            <>
-              , or <Val v={run.perKm} unit="Ω" src={CALC} format={KM} /> per km
-            </>
-          ) : null}
-          . Resistance grows in step with length: the run is that rate times its length, so twice the length gives twice the ohms.
-        </p>
-        <p>
-          <strong>
-            Between <Val v={20} unit="°C" src={RES} /> and <Val v={75} unit="°C" src={CALC} />
+            <Val v={run.loop} unit="Ω" src={CALC} format={SIG} />
           </strong>
-          , {metal} gains <Val v={rise75} unit="%" src={CALC} format={{ fixed: 1 }} />: its resistance rises by <Num v={alpha} src={RES} /> of
-          its <Val v={20} unit="°C" src={RES} /> value per degree. Use the <Val v={20} unit="°C" src={RES} /> value for wire at room
-          temperature and the <Val v={75} unit="°C" src={CALC} /> value for a conductor that runs warm under load.
-        </p>
-        {otherRun !== null ? (
-          <p>
-            <strong>{inputs.material === 'Cu' ? 'In aluminum' : 'In copper'}</strong>, the same size over the same length reads{' '}
-            <Val v={otherRun} unit="Ω" src={CALC} format={{ sig: resistanceSig(run.size, other) }} /> at this temperature
-            {inputs.material === 'Cu' ? ': aluminum EC-H19 conducts less well than copper of the same area.' : '.'}
-          </p>
-        ) : (
-          <p>
-            <strong>Aluminum</strong> isn&apos;t listed at this size: NIST&apos;s EC-H19 values used here start at{' '}
-            <span data-size="12">12 AWG</span>.
-          </p>
-        )}
-        {!isKcmil(run.size) && (
-          <p>
-            <strong>Each AWG step</strong> changes the area by a factor of <Num v={awgStep} src={CALC} format={{ fixed: 3 }} />, so one size
-            thicker cuts the resistance to <Val v={100 / awgStep} unit="%" src={CALC} format={{ fixed: 1 }} /> and one size thinner raises it
-            by the same factor. The sizes around yours, over the same run:
-          </p>
-        )}
-        {isKcmil(run.size) && <p>The sizes around yours, over the same run:</p>}
-      </div>
-
-      <div className="mt-4 max-w-[40rem]">
-        <RunBars
-          rows={run.neighbours.map((n) => ({ size: n.size, value: n.conductor, format: { sig: n.sig } }))}
-          chosen={run.size}
-          material={inputs.material}
-          src={CALC}
-          unit="Ω"
-          label={`One conductor, ${inputs.length} ${inputs.lengthUnit}, in nearby sizes`}
-        />
-      </div>
-
-      <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
-        <p>
-          Assumed: a solid conductor; stranded wire of the same size measures slightly higher. R = R
-          <sub>20</sub> × (1 + α(T − <Val v={20} unit="°C" src={RES} />)) with α ={' '}
-          <Num v={inputs.material === 'Cu' ? COPPER_ALPHA : ALUMINUM_ALPHA} src={RES} /> for {metal}.{' '}
-          {inputs.material === 'Cu'
-            ? 'Copper values at 20 °C are NIST Handbook 100’s (kcmil sizes calculated from its resistivity).'
-            : 'Aluminum values are calculated from NIST Handbook 109’s resistivity of EC-H19.'}{' '}
-          <Link href="/methodology#resistance" className="text-ink underline decoration-cut-line decoration-2 underline-offset-[3px]">
-            How these values are calculated
-          </Link>
           .
         </p>
-        <p className="mt-3">
-          Next: the{' '}
-          <Link href="/calculators/voltage-drop-calculator" className="text-ink underline decoration-cut-line decoration-2 underline-offset-[3px]">
-            voltage drop calculator
-          </Link>{' '}
-          turns this resistance into volts lost at a given current, and the{' '}
-          <Link href="/guides/awg-wire-size-chart" className="text-ink underline decoration-cut-line decoration-2 underline-offset-[3px]">
-            AWG chart
-          </Link>{' '}
-          lists every gauge on one page.
-        </p>
-      </div>
 
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full max-w-[44rem] border-collapse text-[15px]" data-src={CALC}>
+            <caption className="sr-only">The run&apos;s resistance at each temperature</caption>
+            <thead>
+              <tr className="border-b-2 border-ink">
+                <th scope="col" className="py-2 pr-4 text-left font-display font-semibold">
+                  <span className="sr-only">Quantity</span>
+                </th>
+                {columns.map((c) => (
+                  <th key={c.key} scope="col" className="py-2 pl-4 text-right font-display font-semibold">
+                    {c.key === 't' ? <>At <TempText inputs={inputs} /></> : <>At {c.head}</>}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.key} className="border-b border-cut-rule">
+                  <th scope="row" className="py-2 pr-4 text-left font-normal">
+                    {r.label}
+                  </th>
+                  {columns.map((c) => (
+                    <td key={c.key} className="py-2 pl-4 text-right font-mono tabular-nums">
+                      <Val v={c.v[r.key]} unit="Ω" src={CALC} format={r.key === 'perKm' ? KM : SIG} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className={RESULT_WORK}>
+        <div className="mt-6 max-w-[38rem] space-y-4 text-[17px] leading-[1.65] text-ink">
+          <p>
+            <strong>
+              <Val v={run.perKft} unit="Ω" src={CALC} format={SIG} /> per 1,000 ft
+            </strong>{' '}
+            is the rate for this size at <TempText inputs={inputs} />
+            {kmText ? (
+              <>
+                , or <Val v={run.perKm} unit="Ω" src={CALC} format={KM} /> per km
+              </>
+            ) : null}
+            . Resistance grows in step with length: the run is that rate times its length, so twice the length gives twice the ohms.
+          </p>
+          <p>
+            <strong>
+              Between <Val v={20} unit="°C" src={RES} /> and <Val v={75} unit="°C" src={CALC} />
+            </strong>
+            , {metal} gains <Val v={rise75} unit="%" src={CALC} format={{ fixed: 1 }} />: its resistance rises by <Num v={alpha} src={RES} /> of
+            its <Val v={20} unit="°C" src={RES} /> value per degree. Use the <Val v={20} unit="°C" src={RES} /> value for wire at room
+            temperature and the <Val v={75} unit="°C" src={CALC} /> value for a conductor that runs warm under load.
+          </p>
+          {otherRun !== null ? (
+            <p>
+              <strong>{inputs.material === 'Cu' ? 'In aluminum' : 'In copper'}</strong>, the same size over the same length reads{' '}
+              <Val v={otherRun} unit="Ω" src={CALC} format={{ sig: resistanceSig(run.size, other, inputs.stranding) }} /> at this temperature
+              {inputs.material === 'Cu' ? ': aluminum conducts less well than copper of the same area.' : '.'}
+            </p>
+          ) : (
+            <p>
+              <strong>Aluminum</strong> isn&apos;t listed at this size: NIST&apos;s EC-H19 values used here start at{' '}
+              <span data-size="12">12 AWG</span>.
+            </p>
+          )}
+          {kindRun !== null && (
+            <p>
+              <strong>{stranded ? 'In solid wire' : 'In stranded wire'}</strong>, the same run reads{' '}
+              <Val v={kindRun} unit="Ω" src={CALC} format={{ sig: resistanceSig(run.size, inputs.material, otherKind) }} />.{' '}
+              {stranded ? 'Stranded is slightly higher' : 'It is slightly higher'}: the strands are laid in a spiral, so each is a little longer
+              than the cable.
+            </p>
+          )}
+          {!isKcmil(run.size) && (
+            <p>
+              <strong>Each AWG step</strong> changes the area by a factor of <Num v={awgStep} src={CALC} format={{ fixed: 3 }} />, so one size
+              thicker cuts the resistance to <Val v={100 / awgStep} unit="%" src={CALC} format={{ fixed: 1 }} /> and one size thinner raises it
+              by the same factor. The sizes around yours, over the same run:
+            </p>
+          )}
+          {isKcmil(run.size) && <p>The sizes around yours, over the same run:</p>}
+        </div>
+
+        <div className="mt-4 max-w-[40rem]">
+          <RunBars
+            rows={run.neighbours.map((n) => ({ size: n.size, value: n.conductor, format: { sig: n.sig } }))}
+            chosen={run.size}
+            material={inputs.material}
+            src={CALC}
+            unit="Ω"
+            label={`One conductor, ${inputs.length} ${inputs.lengthUnit}, in nearby sizes`}
+          />
+        </div>
+
+        <div className="mt-8 max-w-[38rem] border-t border-cut-rule pt-4 text-[15px] leading-[1.6] text-[#333333]">
+          <p>
+            {stranded ? (
+              <>
+                Assumed: direct current in stranded wire. The <Val v={STRANDED_TEMP_C} unit="°C" src={STR} /> values are Michigan State
+                University&apos;s (Electrical Tech Note 212); other temperatures follow NIST&apos;s α of{' '}
+                <Num v={inputs.material === 'Cu' ? COPPER_ALPHA : ALUMINUM_ALPHA} src={RES} /> per degree of the{' '}
+                <Val v={20} unit="°C" src={RES} /> value.
+              </>
+            ) : (
+              <>
+                Assumed: a solid conductor. R = R<sub>20</sub> × (1 + α(T − <Val v={20} unit="°C" src={RES} />)) with α ={' '}
+                <Num v={inputs.material === 'Cu' ? COPPER_ALPHA : ALUMINUM_ALPHA} src={RES} /> for {metal}.{' '}
+                {inputs.material === 'Cu'
+                  ? 'Copper values at 20 °C are NIST Handbook 100’s (kcmil sizes calculated from its resistivity).'
+                  : 'Aluminum values are calculated from NIST Handbook 109’s resistivity of EC-H19.'}
+              </>
+            )}{' '}
+            <Link href="/methodology#resistance" className="text-ink underline decoration-cut-line decoration-2 underline-offset-[3px]">
+              How these values are calculated
+            </Link>
+            .
+          </p>
+          <p className="mt-3">
+            Next: the{' '}
+            <Link href="/calculators/voltage-drop-calculator" className="text-ink underline decoration-cut-line decoration-2 underline-offset-[3px]">
+              voltage drop calculator
+            </Link>{' '}
+            turns this resistance into volts lost at a given current, and the{' '}
+            <Link href="/guides/awg-wire-size-chart" className="text-ink underline decoration-cut-line decoration-2 underline-offset-[3px]">
+              AWG chart
+            </Link>{' '}
+            lists every gauge on one page.
+          </p>
+        </div>
+      </div>
       <ResultActions shareUrl={shareUrl} />
     </section>
   );

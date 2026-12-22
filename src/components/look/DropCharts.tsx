@@ -1,4 +1,4 @@
-// Drawings of the voltage drop guides (WSZ-049; DESIGN.md "Charts"): the drop against distance on a 20 A circuit, the
+// Drawings of the voltage drop guides (WSZ-050; DESIGN.md "Charts"): the drop against distance on a 20 A circuit, the
 // notes' 3 % and 5 % from the service to the farthest outlet, and the limits of every provision side by side. Every
 // value from src/lib/vd-chart-page.ts or src/lib/verified/nec-voltage-drop-rules.ts, every number inside an element whose
 // data-src names its source, the same numbers in a table on the page. A wide and a narrow drawing swap at 768 px

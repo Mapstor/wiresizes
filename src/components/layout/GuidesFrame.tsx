@@ -7,7 +7,7 @@
 // guides in its body, so there the frame shows the page alone. A guide in the picked look (D-33, WSZ-025) also gets
 // the page alone: it opens with a full-width hero and places GuidesNav itself, in the look's type.
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { LOOK_PAGE } from '@/components/look/styles';

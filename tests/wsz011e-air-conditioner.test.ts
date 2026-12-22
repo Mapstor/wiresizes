@@ -17,7 +17,7 @@ import { EGC_CAP_250_122_A } from '../src/lib/verified/nec-250-122';
 import { DROP_ROWS, EXAMPLE, FIVE_TON, LONG_RUN, TWO_TON, UNIT_ROWS } from '../src/lib/ac-page';
 
 const ROUTE = '/calculators/air-conditioner-calculator';
-const CITED = ['nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-240-4-d', 'nec-250-grounding', 'conductor-resistance-20c', 'nec-440-hvac', 'mfr-hvac-specs'];
+const CITED = ['nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-240-4-d', 'nec-250-grounding', 'conductor-resistance-20c', 'nec-440-hvac', 'mfr-hvac-specs', 'nist-sp811-conversions'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 const base: AcInput = { mcaA: 17.6, mocpA: 30, volts: 240, wiringMethod: 'conductors', termination: 'unknown', lengthFt: 50, vdTargetPct: 3 };
@@ -99,7 +99,7 @@ describe('WSZ-011e sources and listings', () => {
   const pageMap = parseCsv(read('../research/page-map.csv')) as Record<string, string>[];
   const page = code('../src/app/calculators/air-conditioner-calculator/page.tsx');
 
-  it('/methodology, the registry and the page map list the calculator under its eight sources; no 440.32 or 440.35', () => {
+  it('/methodology, the registry and the page map list the calculator under its nine sources; no 440.32 or 440.35', () => {
     assert.equal(ENGINE_ID, 'ac-circuit');
     assert.ok(DOMAINS.includes('nec-440-hvac') && DOMAINS.includes('mfr-hvac-specs'));
     assert.deepEqual(METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain).sort(), [...CITED].sort());

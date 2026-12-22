@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -118,53 +118,59 @@ function Pair({ cu, al }: { cu: SizeKey; al: SizeKey }) {
 }
 
 function OutletTable() {
+  const rows = [
+    { key: 'cu-low', metal: 'Copper', column: RV_LOW, size: (r: (typeof OUTLET_ROWS)[number]) => r.cu60.size },
+    { key: 'cu-high', metal: 'Copper', column: RV_HIGH, size: (r: (typeof OUTLET_ROWS)[number]) => r.cu75.size },
+    { key: 'al-low', metal: 'Aluminum', column: RV_LOW, size: (r: (typeof OUTLET_ROWS)[number]) => r.al60.size },
+    { key: 'al-high', metal: 'Aluminum', column: RV_HIGH, size: (r: (typeof OUTLET_ROWS)[number]) => r.al75.size },
+  ];
   return (
-    <DataTable id="rv-outlet-wire" variant="ruled" src={CALC} caption="Wire and ground wire for an RV outlet circuit">
+    <DataTable id="rv-outlet-wire" variant="ruled" src={CALC} caption="Wire and ground wire for an RV outlet circuit" className="max-w-[34rem]">
       <thead>
         <tr>
           <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
-            Outlet
+            Wire
           </th>
-          <th scope="col" className={clsx(RTH, 'max-sm:!min-w-0')} data-src={TERM}>
-            Copper <C v={RV_LOW} />
-          </th>
-          <th scope="col" className={clsx(RTH, 'max-sm:!min-w-0')} data-src={TERM}>
-            Copper <C v={RV_HIGH} />
-          </th>
-          <th scope="col" className={clsx(RTH, 'max-sm:!min-w-0')} data-src={TERM}>
-            Aluminum <C v={RV_LOW} />
-          </th>
-          <th scope="col" className={clsx(RTH, 'max-sm:!min-w-0')} data-src={TERM}>
-            Aluminum <C v={RV_HIGH} />
-          </th>
-          <th scope="col" className={clsx(RTH, 'max-sm:!min-w-0')}>
-            Ground
-          </th>
+          {OUTLET_ROWS.map((r) => (
+            <th key={r.outlet} scope="col" className={RTH} data-src={NEMA}>
+              <A v={r.breakerA} src={NEMA} /> {r.config}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
-        {OUTLET_ROWS.map((r) => (
-          <tr key={r.outlet}>
-            <th scope="row" className={clsx(RSTICKY_TD, '!whitespace-nowrap')} data-src={NEMA}>
-              <A v={r.breakerA} src={NEMA} /> {r.config}
+        {rows.map((row) => (
+          <tr key={row.key}>
+            <th scope="row" className={clsx(RSTICKY_TD, '!font-display !font-normal')} data-src={TERM}>
+              {row.metal}, <C v={row.column} />
             </th>
-            <td className={RTD}>
-              <Size s={r.cu60.size} />
-            </td>
-            <td className={RTD}>
-              <Size s={r.cu75.size} />
-            </td>
-            <td className={RTD}>
-              <Size s={r.al60.size} />
-            </td>
-            <td className={RTD}>
-              <Size s={r.al75.size} />
-            </td>
-            <td className={RTD} data-src={GND}>
-              <Size s={r.egcCu} /> / <Size s={r.egcAl} />
-            </td>
+            {OUTLET_ROWS.map((r) => (
+              <td key={r.outlet} className={RTD}>
+                <Size s={row.size(r)} />
+              </td>
+            ))}
           </tr>
         ))}
+        <tr>
+          <th scope="row" className={clsx(RSTICKY_TD, '!font-display !font-normal')} data-src={GND}>
+            Ground, copper
+          </th>
+          {OUTLET_ROWS.map((r) => (
+            <td key={r.outlet} className={RTD} data-src={GND}>
+              <Size s={r.egcCu} />
+            </td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row" className={clsx(RSTICKY_TD, '!font-display !font-normal')} data-src={GND}>
+            Ground, aluminum
+          </th>
+          {OUTLET_ROWS.map((r) => (
+            <td key={r.outlet} className={RTD} data-src={GND}>
+              <Size s={r.egcAl} />
+            </td>
+          ))}
+        </tr>
       </tbody>
     </DataTable>
   );
@@ -258,7 +264,6 @@ export default function RvHookupCalculatorPage() {
             The wire for a 30 A or 50 A RV outlet at a house, with the voltage drop over your run, and the calculated load of an RV park feeder
             from NEC 551.73.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -454,6 +459,7 @@ export default function RvHookupCalculatorPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

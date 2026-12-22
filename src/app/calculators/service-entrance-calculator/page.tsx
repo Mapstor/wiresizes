@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -8,6 +8,7 @@ import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { ServiceConduitChart, Trade, UtilityConduitTable } from '@/components/content/ServiceConduit';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -37,8 +38,10 @@ import { ENGINE_ID, SERVICE_RATINGS, SERVICE_VOLTS, isServiceError, serviceEntra
 import type { ServiceLookupResult, ServiceResult } from '@/lib/calculations/service-lookup';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { CONDUIT_FILL_DOMAIN, SERVICE_RACEWAYS, serviceConduit, tradeFor } from '@/lib/service-conduit';
 import { SERVICE_AMPACITY_PERCENT } from '@/lib/verified/nec-310-12';
 import type { Material } from '@/lib/verified/awg';
+import { UTILITY_DOMAINS } from '@/lib/verified/utility-service-conduit';
 
 // /calculators/service-entrance-calculator (WSZ-008b; spec: research/page-specs-held.md "WSZ-008"; data gate BUILD): the
 // WSZ-002 lookup in the look, with the voltage drop the WSZ-008 prompt adds. A 120/240 V dwelling service rating gives
@@ -98,14 +101,23 @@ function egc(ocpdA: number): EgcResult {
   return r;
 }
 const EGC_150 = egc(150);
-
-// phones: the four columns fit 390 px without the default header width and padding
-const TIGHT_TH = 'max-sm:!min-w-0 max-sm:!px-2';
-const TIGHT_TD = 'max-sm:!px-2';
+// the conduit paragraph's 200 A sentence: copper needs one trade size in all four raceways, aluminum one more in Schedule 80
+const FILL = CONDUIT_FILL_DOMAIN;
+const C200 = serviceConduit(S200.ratingA);
+const AL_200_CONCENTRIC = tradeFor('emt', { material: 'al', size: S200.alCca, concentric: true });
+if (
+  SERVICE_RACEWAYS.some((r) => C200.cu[r.id].trade !== C200.cu.emt.trade) ||
+  ['emt', 'rmc', 'pvc-40'].some((r) => C200.al[r as 'emt'].trade !== C200.cu.emt.trade) ||
+  C200.al['pvc-80'].trade === C200.cu.emt.trade ||
+  SERVICE_RACEWAYS.some((r) => tradeFor(r.id, { material: 'al', size: S200.alCca, concentric: true }).trade !== AL_200_CONCENTRIC.trade)
+) {
+  throw new Error('service entrance page: the 200 A conduit sentences no longer fit the data');
+}
 
 const TOC: ([string, string] | [string, string, string])[] = [
   ['table-310-12', 'Table 310.12, with electrode conductors'],
   ['eighty-three', '83 % of the rating', SVC],
+  ['conduit', 'Conduit size for service conductors'],
   ['voltage-drop', 'Voltage drop on a long run'],
   ['scope', 'Which services the table covers'],
   ['faq', 'Questions'],
@@ -148,7 +160,6 @@ export default function ServiceEntrancePage() {
           <p className={clsx(LOOK_LEAD, 'mt-5')} data-src={SVC}>
             The service conductors and grounding electrode conductor for a 120/240 V dwelling service, and their voltage drop.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -189,19 +200,19 @@ export default function ServiceEntrancePage() {
             >
               <ServiceStepChart />
             </Figure>
-            <DataTable id="service-rows" variant="ruled" src={CALC} caption="NEC Table 310.12 conductors and their Table 250.66 electrode conductor">
+            <DataTable id="service-rows" variant="ruled" dense src={CALC} caption="NEC Table 310.12 conductors and their Table 250.66 electrode conductor">
               <thead>
                 <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH, TIGHT_TH)}>
+                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
                     Rating
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Copper
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     Aluminum
                   </th>
-                  <th scope="col" className={clsx(RTH, TIGHT_TH)}>
+                  <th scope="col" className={RTH}>
                     GEC, Cu
                   </th>
                 </tr>
@@ -209,16 +220,16 @@ export default function ServiceEntrancePage() {
               <tbody>
                 {ROWS.map((s) => (
                   <tr key={s.ratingA}>
-                    <th scope="row" className={clsx(RSTICKY_TD, TIGHT_TD)}>
+                    <th scope="row" className={RSTICKY_TD}>
                       <Val v={s.ratingA} unit="A" src={SVC} />
                     </th>
-                    <td className={clsx(RTD, TIGHT_TD)}>
+                    <td className={RTD}>
                       <Size s={s.cu} />
                     </td>
-                    <td className={clsx(RTD, TIGHT_TD)}>
+                    <td className={RTD}>
                       <Size s={s.alCca} />
                     </td>
-                    <td className={clsx(RTD, TIGHT_TD)}>
+                    <td className={RTD}>
                       <Size s={s.gecForCuService.cu} />
                     </td>
                   </tr>
@@ -250,6 +261,33 @@ export default function ServiceEntrancePage() {
               </Link>{' '}
               sets Table 310.12 beside Table 310.16, which sizes every other feeder.
             </p>
+          </section>
+
+          <section aria-labelledby="conduit" className="space-y-5">
+            <h2 id="conduit" className={H2}>
+              Conduit size for service conductors
+            </h2>
+            <p className={P} data-src={FILL}>
+              A dwelling service has three conductors, two hots and a neutral. The chart gives the smallest trade size that Annex C of the NEC
+              lets hold three, with the neutral counted as large as the hots; a smaller neutral only leaves more room. For{' '}
+              <Val v={S200.ratingA} unit="A" src={SVC} />, three <Size s={S200.cu} /> copper conductors fit{' '}
+              <Trade t={C200.cu.emt} metric /> in every raceway here. Three <Size s={S200.alCca} /> aluminum ones fit it too, except in
+              Schedule 80 PVC, which takes <Trade t={C200.al['pvc-80']} />.
+            </p>
+            <ServiceConduitChart />
+            <p className={P} data-src={FILL}>
+              Copper is counted as THHN or THWN-2, aluminum as XHHW-2 with compact stranding. With concentric stranding, three{' '}
+              <Size s={S200.alCca} /> aluminum conductors need <Trade t={AL_200_CONCENTRIC} />. The{' '}
+              <Link href="/calculators/conduit-fill-calculator" className={LINK}>
+                conduit fill calculator
+              </Link>{' '}
+              has the other insulation types and raceways.
+            </p>
+            <p className={P} data-src={UTILITY_DOMAINS[0]}>
+              That is the code&apos;s minimum for conductors your electrician pulls. Where the utility pulls its own cable to the meter, its
+              service rules set the conduit, and they ask for more. Read yours before the trench is dug.
+            </p>
+            <UtilityConduitTable />
           </section>
 
           <section aria-labelledby="voltage-drop" className="space-y-5">
@@ -369,7 +407,7 @@ export default function ServiceEntrancePage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[SVC, GND, RES, GEO]}
+              domains={[SVC, GND, FILL, RES, GEO, ...UTILITY_DOMAINS]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -384,6 +422,7 @@ export default function ServiceEntrancePage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

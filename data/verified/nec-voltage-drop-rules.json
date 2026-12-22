@@ -3,7 +3,7 @@
  "title": "Voltage-drop provisions: the NEC's informational notes and mandatory limits, and the codes and standards that set their own",
  "status": "verified, each row for the edition it names",
  "retrieved": "2026-12-22",
- "evidence": "research/sources/round9/WSZ-049-voltage-drop-rules.md",
+ "evidence": "research/sources/round9/WSZ-050-voltage-drop-rules.md",
  "rules": [
   {"id": "note-branch-2023", "ref": "210.19", "part": "Informational Note", "edition": "2023 NEC", "domain": "nec-210-19-note", "applies_to": "Branch circuits", "branch_pct": 3, "total_pct": 5, "binding": false, "status": "verified-sd2023"},
   {"id": "note-feeder-2023", "ref": "215.2(A)", "part": "Informational Note No. 2", "edition": "2023 NEC", "domain": "nec-continuous-load", "applies_to": "Feeders", "feeder_pct": 3, "total_pct": 5, "binding": false, "status": "verified"},

@@ -211,7 +211,7 @@ describe('gate c: NEC references', () => {
     assert.deepEqual(refs('Counties (NRS 244.3675(2)) and cities (NRS 268.413(2)) may adopt any code'), []);
     assert.deepEqual(refs('State buildings: 2023 NEC as minimum design standards (NAC 341.045(d)).'), []);
     assert.deepEqual(refs('NRS 268.413(2), and 240.4(D) limits the breaker'), ['240.4(D)']);
-    // WSZ-049: ASHRAE/IES 90.1 is a standard's number, not an NEC section
+    // WSZ-050: ASHRAE/IES 90.1 is a standard's number, not an NEC section
     assert.deepEqual(refs('ASHRAE/IES Standard 90.1-2016(c) and ASHRAE/IES 90.1(c), but 240.4(D)'), ['240.4(D)']);
     assert.deepEqual(refs('2017 NEC applies to 210.8(A), 230.67(A)'), ['210.8(A)', '230.67(A)']);
   });

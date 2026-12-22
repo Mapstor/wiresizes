@@ -2,6 +2,109 @@
 @tailwind components;
 @tailwind utilities;
 
+/* What a page shows until its own fonts arrive (WSZ-049, D-51; src/app/fonts.ts): Arial and Courier New, or Android's
+   Roboto, scaled per weight to the width of the site's own text in Archivo and Azeret Mono (measured on the NEC Table 310.16
+   page), so the lines break in the same places and nothing jumps when the fonts swap in. */
+@font-face {
+  font-family: 'Archivo on Arial';
+  font-weight: 400;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 98.2%;
+  ascent-override: 89.4%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo on Arial';
+  font-weight: 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 99.8%;
+  ascent-override: 88.0%;
+  descent-override: 21.0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo on Arial';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 95.7%;
+  ascent-override: 91.7%;
+  descent-override: 21.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo on Arial';
+  font-weight: 700;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 98.8%;
+  ascent-override: 88.9%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo on Arial';
+  font-weight: 800;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 103.4%;
+  ascent-override: 84.9%;
+  descent-override: 20.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo on Roboto';
+  font-weight: 400;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 98.8%;
+  ascent-override: 88.9%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo on Roboto';
+  font-weight: 500;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 100.4%;
+  ascent-override: 87.5%;
+  descent-override: 20.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo on Roboto';
+  font-weight: 600;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 101.3%;
+  ascent-override: 86.7%;
+  descent-override: 20.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo on Roboto';
+  font-weight: 700;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 104.5%;
+  ascent-override: 84.0%;
+  descent-override: 20.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo on Roboto';
+  font-weight: 800;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 109.3%;
+  ascent-override: 80.3%;
+  descent-override: 19.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Azeret on Courier';
+  font-weight: 400 700;
+  src: local('Courier New'), local('CourierNewPSMT'), local('Droid Sans Mono'), local('Liberation Mono');
+  size-adjust: 108.3%;
+  ascent-override: 86.5%;
+  descent-override: 21.2%;
+  line-gap-override: 0%;
+}
+
 @layer base {
   :root {
     /* Semantic colors */
@@ -32,8 +135,13 @@
     scroll-behavior: smooth;
   }
 
+  /* no paragraph ends on one lonely word, where the browser can help it (WSZ-049) */
+  main :is(p, li, dd) {
+    text-wrap: pretty;
+  }
+
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: theme('fontFamily.sans');
     background-color: rgb(var(--color-background));
     color: rgb(var(--color-foreground));
     line-height: 1.6;
@@ -52,13 +160,8 @@
   h3 { font-size: 1.5rem; }
   h4 { font-size: 1.25rem; }
 
-  /* Mono font for numbers */
-  .font-mono {
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  }
-
   /* Azeret Mono's contextual alternates draw (C), (R) and (P) as ©, ® and ℗, and -> as an arrow: "Resistance (R)"
-     showed as "Resistance ®" (Claude in Chrome, 2026-11-15). Both mono faces set text as typed. */
+     showed as "Resistance ®" (Claude in Chrome, 2026-11-15). Numbers are set as typed. */
   .font-mono,
   .font-figures {
     font-variant-ligatures: no-contextual;
@@ -399,7 +502,7 @@
   }
 }
 
-/* A result drawn after Calculate (the wire resistance calculator's bars): the bars grow once, on a timer, since the
+/* A result drawn by a calculator (the wire resistance calculator's bars): the bars grow once, on a timer, since the
    result appears where the reader is already looking (WSZ-006). */
 @media (prefers-reduced-motion: no-preference) {
   .viz-grow-once {
@@ -407,7 +510,7 @@
     animation: viz-grow-x 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  /* The voltage drop calculator's run (WSZ-049): the line draws from the supply to the load, then its labels appear. */
+  /* The voltage drop calculator's run (WSZ-050): the line draws from the supply to the load, then its labels appear. */
   .viz-draw-once {
     stroke-dasharray: 1;
     animation: viz-draw 0.9s cubic-bezier(0.33, 1, 0.68, 1) both;
@@ -533,6 +636,42 @@ table[data-aid] > tbody > tr[data-marked] > * {
   }
 }
 
+/* Tables on phones (WSZ-049, D-49; DataTable.tsx, TableEdge.tsx). At the desktop spacing 45 of the site's 118 tables ran
+   past a 390 px screen with nothing to show it. The ruled cells close up below 640 px; .phone-dense tightens a table that
+   is still a little too wide and .phone-wrap lets its row labels wrap. A table that stays wider than its column, at any
+   width, fades at the right edge under a chevron until it is scrolled to the end. */
+@media (max-width: 639px) {
+  table.phone-dense > * > tr > * {
+    font-size: 13px;
+  }
+
+  table.phone-dense > thead > tr > * {
+    font-size: 12.5px;
+  }
+
+  table.phone-wrap > tbody > tr > th:first-child {
+    white-space: normal;
+  }
+}
+
+.table-edge {
+  position: relative;
+}
+
+.table-edge[data-cut]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: 24px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16' fill='none' stroke='%23111111' stroke-width='2'%3E%3Cpath d='M2 2l6 6-6 6'/%3E%3C/svg%3E"), linear-gradient(to right, rgb(255 255 255 / 0), #ffffff 80%);
+  background-repeat: no-repeat;
+  background-position: right 3px top 10px, 0 0;
+}
+
 /* Table first on phones (WSZ-048, D-47): below 768 px the AWG chart and Table 310.16 open with their main table right
    after the answer, then the drawing, then the page list. The article becomes one column and its wrappers step aside
    (display: contents, plain divs only), so `order` can move the table section up; the HTML's reading order and every
@@ -584,7 +723,8 @@ table[data-aid] > tbody > tr[data-marked] > * {
 
 /* Print styles */
 @media print {
-  .no-print {
+  .no-print,
+  .table-edge::after {
     display: none !important;
   }
   

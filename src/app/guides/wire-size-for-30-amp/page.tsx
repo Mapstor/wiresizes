@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
@@ -107,7 +107,6 @@ export default function WireSizeFor30AmpPage() {
 
         <header className="pt-10 sm:pt-12">
           <PageTitle main={`Wire Size for ${G.ratingA} Amp Breaker`} sub={`${G.cu} AWG Copper`} joiner=": " src={AMP} />
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
@@ -181,7 +180,10 @@ export default function WireSizeFor30AmpPage() {
               <Ft v={CU10.ft120} /> on <V v={LOW_VOLTS} />.
             </p>
             <p className={P} data-src={LOAD}>
-              The <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} /> is from an informational note to 215.2(A): feeders sized to keep the
+              The <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} /> is from an{' '}
+              <Link href="/guides/nec-voltage-drop" className={LINK}>
+                informational note to 215.2(A)
+              </Link>: feeders sized to keep the
               drop under it, with no more than <Val v={VOLTAGE_DROP_NOTE.totalPct} unit="%" src={LOAD} /> on feeder and branch circuits together,
               will provide reasonable efficiency. It is advice, not a limit.{' '}
               <span data-src={VD}>
@@ -365,6 +367,7 @@ export default function WireSizeFor30AmpPage() {
               National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

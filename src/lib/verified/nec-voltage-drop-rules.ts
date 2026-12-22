@@ -1,5 +1,5 @@
 // data/verified/nec-voltage-drop-rules.json: the NEC's voltage-drop notes and mandatory limits by edition, and the
-// limits of Chicago, ASHRAE/IES 90.1-2016, California's Title 24 and ABYC E-11 (WSZ-049). Each row keeps the edition it
+// limits of Chicago, ASHRAE/IES 90.1-2016, California's Title 24 and ABYC E-11 (WSZ-050). Each row keeps the edition it
 // was read in and its registry domain. The 3 % and 5 % of the notes must agree across editions, or the module throws.
 import data from '../../../data/verified/nec-voltage-drop-rules.json';
 

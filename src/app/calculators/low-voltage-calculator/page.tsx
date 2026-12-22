@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -150,7 +150,6 @@ export default function LowVoltageCalculatorPage() {
             Enter the DC voltage, the load and the one-way length to get the copper size that keeps the voltage drop within your target and
             carries the current.
           </p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -420,8 +419,15 @@ export default function LowVoltageCalculatorPage() {
               <h3 className={H3}>How much voltage drop is acceptable on a low-voltage run?</h3>
               <p className={P} data-src={NOTE}>
                 It depends on what the load can tolerate; its maker&apos;s documents give the voltage it needs. The calculator starts at{' '}
-                <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={NOTE} />, the figure in the 2023 NEC&apos;s informational note on feeders
-                (215.2(A)), which is advice about efficiency rather than a limit.
+                <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={NOTE} />, the figure in the 2023 NEC&apos;s{' '}
+                <Link href="/guides/nec-voltage-drop" className={LINK}>
+                  informational note on feeders
+                </Link>{' '}
+                (215.2(A)), which is advice about efficiency rather than a limit. The{' '}
+                <Link href="/guides/voltage-drop-chart" className={LINK}>
+                  voltage drop chart
+                </Link>{' '}
+                lists how far each size runs on 12 V and 24 V.
               </p>
             </div>
             <div className="space-y-1.5">
@@ -452,6 +458,7 @@ export default function LowVoltageCalculatorPage() {
               trademarks of the National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

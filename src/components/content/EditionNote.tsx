@@ -2,7 +2,7 @@
 // edition's dates (nec-2026-issuance), the states that have adopted the newest edition (nec-adoption) and a link to the
 // editions page (WSZ-005c). Each page that renders it lists EDITION_NOTE_DOMAINS under Sources. Server only
 // (nec-2026-edition.ts reads the registry).
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { formatDate } from '@/lib/page-dates';
 import { NEC_2026_EFFECTIVE, NEC_2026_ISSUANCE_DOMAIN, NEC_2026_ISSUED } from '@/lib/verified/nec-2026-edition';
 import { ADOPTION_AS_OF, joinNames, NEC_ADOPTION_DOMAIN, newestEdition, stateName } from '@/lib/verified/nec-adoption';

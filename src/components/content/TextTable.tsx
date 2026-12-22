@@ -1,4 +1,4 @@
-// A reference table whose cells hold words rather than figures (WSZ-049; the pattern of the editions page's state table,
+// A reference table whose cells hold words rather than figures (WSZ-050; the pattern of the editions page's state table,
 // DESIGN.md "Ruled Table"): Archivo throughout, left-aligned, wrapping cells on wide screens; below sm each row becomes a
 // block with its column names in front of the values, so nothing scrolls sideways. Table roles are explicit, since the
 // block layout drops the browser's own. Server component, no client JS.

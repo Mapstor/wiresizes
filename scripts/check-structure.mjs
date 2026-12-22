@@ -665,15 +665,14 @@ const joinedText = (events) =>
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const usDate = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}, ${iso.slice(0, 4)}`;
 
-// 20. The byline (D-18): exactly the 24 content and tool routes and /methodology (WSZ-004b) render one [data-byline]
+// 20. The byline (D-18): exactly the live calculators and guides and /methodology (WSZ-004b) render one [data-byline]
 //     block, "By Marko Visic, BSc Physics · Updated {Month D, YYYY}" with the name linked to /about and the date =
-//     page-dates.json modified; " · Sources below", linked to #sources, appears exactly where the page renders
-//     <Sources> (its h2#sources).
+//     page-dates.json modified. It closes the page (D-52): no heading of the article follows it, and where the page renders
+//     <Sources> (its h2#sources) it stands after them.
 {
   const BYLINE_ROUTES = new Set([...LIVE_CALCULATORS, ...LIVE_GUIDES, '/methodology']);
   const failures = [];
   let bylines = 0;
-  let withSources = 0;
   for (const page of pages) {
     const starts = [];
     page.events.forEach((e, i) => {
@@ -683,10 +682,16 @@ const usDate = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.sli
     if (starts.length !== expected) failures.push(`${page.route}: ${starts.length} [data-byline] blocks, expected ${expected}`);
     const sourcesHeading = page.events.findIndex((e) => e.type === 'open' && e.name === 'h2' && e.attrs.id === 'sources');
     const hasSources = sourcesHeading !== -1 && joinedText(elementEvents(page.events, sourcesHeading)) === 'Sources';
-    const sourcesBelow = (visibleText(page.events).match(/Sources below/g) ?? []).length;
-    const bylineHasSources = starts.length === 1 && hasSources;
-    if (sourcesBelow !== (bylineHasSources ? 1 : 0)) {
-      failures.push(`${page.route}: "Sources below" ${sourcesBelow}×, page ${hasSources ? 'renders' : 'does not render'} <Sources>`);
+    if (starts.length === 1) {
+      if (hasSources && starts[0] < sourcesHeading) failures.push(`${page.route}: the byline stands before the sources`);
+      const articleEnd = page.events.findIndex((e, i) => i > starts[0] && e.type === 'close' && e.name === 'article');
+      // the guides navigation beside the article has headings of its own, inside an <aside>
+      let aside = 0;
+      for (let i = starts[0]; i < (articleEnd === -1 ? page.events.length : articleEnd); i++) {
+        const e = page.events[i];
+        if (e.name === 'aside') aside += e.type === 'open' ? 1 : e.type === 'close' ? -1 : 0;
+        if (aside === 0 && e.type === 'open' && /^h[1-3]$/.test(e.name)) failures.push(`${page.route}: a heading follows the byline`);
+      }
     }
     for (const at of starts) {
       bylines++;
@@ -696,21 +701,20 @@ const usDate = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.sli
         failures.push(`${page.route}: byline on a route without page dates`);
         continue;
       }
-      const expectedText = `By Marko Visic, BSc Physics · Updated ${usDate(dates.modified)}${hasSources ? ' · Sources below' : ''}`;
+      const expectedText = `By Marko Visic, BSc Physics · Updated ${usDate(dates.modified)}`;
       const text = joinedText(inner);
       if (text !== expectedText) failures.push(`${page.route}: byline "${text}", expected "${expectedText}"`);
       const links = inner.filter((e) => e.type === 'open' && e.name === 'a').map((e) => e.attrs.href);
-      const expectedLinks = hasSources ? ['/about', '#sources'] : ['/about'];
+      const expectedLinks = ['/about'];
       if (links.join(' ') !== expectedLinks.join(' ')) failures.push(`${page.route}: byline links ${links.join(', ')}, expected ${expectedLinks.join(', ')}`);
       const times = inner.filter((e) => e.type === 'open' && e.name === 'time').map((e) => e.attrs.datetime);
       if (times.join(' ') !== dates.modified) failures.push(`${page.route}: byline <time datetime> ${times.join(', ')}, page-dates.json modified ${dates.modified}`);
-      if (hasSources) withSources++;
     }
   }
   check(
-    'exactly the 28 live calculators, the 19 live guides and /methodology render one byline (name → /about, Updated = page-dates.json modified); "Sources below" only beside a rendered <Sources>',
+    'exactly the 28 live calculators, the 19 live guides and /methodology render one byline (name → /about, Updated = page-dates.json modified), the last line of the page',
     failures,
-    `${bylines} bylines, ${withSources} with "Sources below"`,
+    `${bylines} bylines`,
   );
 }
 

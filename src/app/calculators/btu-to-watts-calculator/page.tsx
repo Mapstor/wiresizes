@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
@@ -96,7 +96,6 @@ export default function BtuToWattsPage() {
         <header className="pt-10 sm:pt-12">
           <PageTitle main="BTU to Watts Calculator" sub="Btu/h, Watts and Tons" joiner=": " />
           <p className={clsx(LOOK_LEAD, 'mt-5')}>Enter a rate in Btu per hour, watts or tons of refrigeration to get the other two.</p>
-          <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </header>
 
         <section aria-label="Calculator" className="mt-8 border-t-2 border-ink pt-7">
@@ -239,6 +238,7 @@ export default function BtuToWattsPage() {
               describes the source and how the values are derived.
             </p>
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

@@ -3,16 +3,18 @@
 // The air conditioner calculator in the look (WSZ-011e; sources WSZ-036). The two numbers on a condenser's nameplate,
 // the MCA and the MOCP, and the run: the copper wire sized to the MCA (Table 310.16, 110.14(C); 240.4(G) lifts the
 // 240.4(D) cap), the voltage drop at the MCA, the ground wire (Table 250.122 at the MOCP, 250.122(A) and (B)) and the
-// breaker no larger than the MOCP. Copper only, as both makers' documents ask. Results appear only after Calculate; a
+// breaker no larger than the MOCP. Copper only, as both makers' documents ask. Results follow the inputs (D-50); a
 // share link restores them.
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
 import { ValText } from '@/components/content/ValText';
 import { ResultActions } from '@/components/look/ResultActions';
+import { RESULT_STEPS, RESULT_STEPS_NOTE } from '@/components/look/styles';
+import { StaleNote } from '@/components/look/StaleNote';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD_HINT, Field, Segmented, SelectInput, TextInput, describedBy } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { formatValue } from '@/lib/calculations/format';
 import type { Termination, WiringMethod } from '@/lib/calculations/conductor-sizing';
@@ -101,6 +103,7 @@ export function AcTool() {
     setInputs(next);
     setResult(compute(next));
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
   const update = (patch: Partial<Inputs>) => {
     markChanged();
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -226,11 +229,7 @@ export function AcTool() {
         </div>
       </form>
 
-      {result && queryOf(result.inputs) !== queryOf(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result && 'error' in result && (
         <p role="alert" className="mt-8 max-w-[38rem] border-t-2 border-ink pt-6 text-[17px] font-semibold text-ink">
           {result.error}
@@ -258,7 +257,7 @@ function AcResult({ r, headingRef, shareUrl }: { r: AcRun; headingRef: HeadingRe
         MCA <Val v={r.input.mcaA} unit="A" src="input" />, MOCP <Val v={r.input.mocpA} unit="A" src="input" />,{' '}
         <Val v={r.input.lengthFt} unit="ft" src="input" /> one way at <Val v={r.input.volts} unit="V" src="input" />
       </h2>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:gap-x-14">
         <div className={PANEL}>
           <h3 className={PANEL_H}>Copper wire</h3>
           <p className={BIG} data-src={CALC}>
@@ -302,22 +301,28 @@ function AcResult({ r, headingRef, shareUrl }: { r: AcRun; headingRef: HeadingRe
           </p>
         </div>
       </div>
-      <ol className={STEPS} data-src={CALC}>
-        {r.stepParts.map((parts, k) => (
-          <li key={k}>
-            <ValText parts={parts} />
-          </li>
-        ))}
-      </ol>
-      <p className={NOTE} data-src={MFR}>
-        Amana asks for time-delay fuses or HACR-type breakers of the size its sheet lists; Carrier&apos;s maximum is for a time-delay fuse or a
-        breaker.{' '}
-        <Link href="/methodology#ac-method" className={LINK}>
-          How the calculator works
-        </Link>
-        .
-      </p>
-      <ResultActions shareUrl={shareUrl} />
+      <div className={RESULT_STEPS}>
+        <div>
+          <ol className={STEPS} data-src={CALC}>
+            {r.stepParts.map((parts, k) => (
+              <li key={k}>
+                <ValText parts={parts} />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={RESULT_STEPS_NOTE}>
+          <p className={NOTE} data-src={MFR}>
+            Amana asks for time-delay fuses or HACR-type breakers of the size its sheet lists; Carrier&apos;s maximum is for a time-delay fuse or a
+            breaker.{' '}
+            <Link href="/methodology#ac-method" className={LINK}>
+              How the calculator works
+            </Link>
+            .
+          </p>
+          <ResultActions shareUrl={shareUrl} />
+        </div>
+      </div>
     </section>
   );
 }

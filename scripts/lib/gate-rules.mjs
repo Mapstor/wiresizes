@@ -269,7 +269,7 @@ const ARTICLE_RE = /\bArticles?\s+(\d{2,3}(?:\s*(?:,|and|or|&)\s*\d{2,3})*)\b/gu
 const BARE_RE = new RegExp(`(?<![\\p{L}\\p{N}.,$/])(${SECTION})(?![\\p{N}])`, 'gu');
 // a state statute or rule abbreviation right before a number makes it that state's section, not the NEC's (WSZ-005c:
 // Nevada's "NRS 268.413(2)" and "NAC 341.045(d)" in the editions page's scope text), and "ASHRAE/IES" or "ASHRAE/IES
-// Standard" makes it that standard's (WSZ-049: "ASHRAE/IES 90.1", since 90.5(C) is on the allowlist)
+// Standard" makes it that standard's (WSZ-050: "ASHRAE/IES 90.1", since 90.5(C) is on the allowlist)
 const STATUTE_BEFORE = /(?:\b(?:NRS|NAC|HRS|RSA|RSMo|ILCS)|A\.R\.S\.|K\.S\.A\.|K\.A\.R\.|ASHRAE\/IES(?:\s+Standard)?)\s*$/u;
 
 function articleOf(ref) {

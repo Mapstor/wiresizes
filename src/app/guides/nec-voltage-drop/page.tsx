@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
@@ -38,7 +38,7 @@ import { MOTOR_UNDERVOLTAGE, MOTOR_VOLTAGE_DOMAIN } from '@/lib/verified/motor-v
 import { NOTES, VOLTAGE_DROP_RULES, rulePct, voltageDropRule } from '@/lib/verified/nec-voltage-drop-rules';
 import type { VoltageDropRule } from '@/lib/verified/nec-voltage-drop-rules';
 
-// /guides/nec-voltage-drop (WSZ-049, moved from voltagedropcalculator.org/blog/nec-voltage-drop-guidelines/ and rebuilt):
+// /guides/nec-voltage-drop (WSZ-050, moved from voltagedropcalculator.org/blog/nec-voltage-drop-guidelines/ and rebuilt):
 // the informational notes of 210.19 and 215.2(A) as advice, the mandatory limits of 647.4(D) and 695.7 (2017 text), and
 // Chicago, ASHRAE/IES 90.1-2016, Title 24 and ABYC E-11, all from data/verified/nec-voltage-drop-rules.json with the
 // edition each was read in; the worked circuits from the nec-voltage-drop engine.
@@ -613,8 +613,8 @@ export default function NecVoltageDropPage() {
               the last word. NFPA 70®, National Electrical Code® and NEC® are registered trademarks of the National Fire Protection Association;
               wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
-            <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

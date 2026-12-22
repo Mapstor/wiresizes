@@ -1,4 +1,4 @@
-# NEC Chapter 9 Tables 8 and 9 (WSZ-049, 2026-12-22)
+# NEC Chapter 9 Tables 8 and 9 (WSZ-050, 2026-12-22)
 
 Closes the registry gap `nec-ch9-t8-t9`. The values come from voltagedropcalculator.org's verified registry (read and
 cross-checked there on 2026-10-19), whose pages moved here.

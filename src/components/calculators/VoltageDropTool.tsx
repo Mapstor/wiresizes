@@ -1,19 +1,22 @@
 'use client';
 
-// The voltage drop calculator in the look (WSZ-006b; rebuilt on NEC Chapter 9 in WSZ-049, when voltagedropcalculator.org
-// moved here; D-35, D-48). Every number comes from src/lib/calculations/nec-voltage-drop.ts: Table 8's resistance on DC,
+// The voltage drop calculator in the look (WSZ-006b; rebuilt on NEC Chapter 9 in WSZ-050, when voltagedropcalculator.org
+// moved here; D-35, D-54). Every number comes from src/lib/calculations/nec-voltage-drop.ts: Table 8's resistance on DC,
 // Table 9's resistance and reactance on AC with the reader's power factor or the worst case, k = 2 on DC and single-phase
 // and √3 on three-phase, the sets in parallel dividing the drop, Table 310.16 and 240.4(D) for the ampacity check. A load
-// in watts becomes amperes through the power engine. Results appear only after Calculate and explain each number; a share
-// link restores the inputs and the result.
+// in watts becomes amperes through the power engine. The answer follows the inputs (D-50) and explains each number; a
+// share link restores the inputs and the result.
 import { useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { clsx } from 'clsx';
+import Link from '@/components/look/SiteLink';
 import { Num } from '@/components/content/Num';
 import { Val } from '@/components/content/Val';
 import { ResultActions } from '@/components/look/ResultActions';
 import { RunBars } from '@/components/look/RunBars';
 import { RunProfile } from '@/components/look/RunProfile';
+import { StaleNote } from '@/components/look/StaleNote';
+import { RESULT_STEPS } from '@/components/look/styles';
 import {
   BUTTON_PRIMARY,
   BUTTON_SECONDARY,
@@ -25,7 +28,7 @@ import {
   TextInput,
   describedBy,
 } from '@/components/look/Form';
-import { focusResults, useFieldErrors, useUrlState } from '@/lib/hooks/useCalculatorForm';
+import { focusResults, useFieldErrors, useLiveAnswer, useUrlState } from '@/lib/hooks/useCalculatorForm';
 import { buildQuery, choiceParam, fieldNumber, numberParam } from '@/lib/calculations/fields';
 import { decimalsAtSig } from '@/lib/calculations/format';
 import { ENGINE_ID as POWER_ENGINE, fromRealPower, isPowerError } from '@/lib/calculations/power';
@@ -372,6 +375,7 @@ export function VoltageDropTool() {
     setResult(compute(next));
     if (moreChanged(next)) setMoreOpen(true);
   });
+  const stale = useLiveAnswer(inputs, DEFAULTS, compute, setResult);
 
   const update = (patch: Partial<Inputs>) => {
     markChanged();
@@ -799,11 +803,7 @@ export function VoltageDropTool() {
         </div>
       </form>
 
-      {result && JSON.stringify(result.inputs) !== JSON.stringify(inputs) && (
-        <p role="status" className="mt-6 text-[15px] font-semibold text-ink">
-          The inputs have changed since this result. Press Calculate to update it.
-        </p>
-      )}
+      {result && stale && <StaleNote />}
       {result?.mode === 'check' && <CheckResult result={result} headingRef={headingRef} shareUrl={shareUrl} />}
       {result?.mode === 'find' && <FindResult result={result} headingRef={headingRef} shareUrl={shareUrl} />}
     </div>
@@ -1016,6 +1016,15 @@ function NoteLine({ run }: { run: NecDrop }) {
   );
 }
 
+function HeatLine({ run }: { run: NecDrop }) {
+  return (
+    <p>
+      <strong>Heat:</strong> at this current the wire turns <Val v={run.lossW} unit="W" src={CALC} format={SIG} /> into heat, energy paid for
+      while the load runs.
+    </p>
+  );
+}
+
 /** The load against the ampacity: whether the wire carries it, and which figure says no. */
 function AmpacityLine({ run, ampacity }: { run: NecDrop; ampacity: NecAmpacity }) {
   const { size, material, amps } = run.input;
@@ -1152,8 +1161,10 @@ function Verdict({ within, carries, best, same }: { within: boolean; carries: bo
 const RESULT = 'mt-9 border-t-2 border-ink pt-6';
 const RESULT_LABEL = 'max-w-[46rem] font-display text-[15px] font-semibold leading-snug text-ink focus:outline-none';
 const RESULT_GRID = 'mt-4 grid items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]';
-/** The explanations: two columns on wide screens, so no half of the page stands empty. */
-const WHY = 'mt-8 border-t border-cut-rule pt-6 text-[16.5px] leading-[1.6] text-ink lg:columns-2 lg:gap-14 [&>p]:mb-4 [&>p]:break-inside-avoid';
+/** The explanations under the panels: how the drop is worked out on the left, the wire and what is assumed on the right
+    with the buttons (RESULT_STEPS), so no half of a wide screen stands empty. */
+const WHY = 'mt-8 border-t border-cut-rule pt-6 text-[16.5px] leading-[1.6] text-ink';
+const WHY_COLUMN = 'space-y-4';
 
 function CheckResult({
   result,
@@ -1238,19 +1249,23 @@ function CheckResult({
             </div>
           </div>
           <div className={WHY}>
-            <HowWorkedOut run={run} inputs={inputs} />
-            <AmpacityLine run={run} ampacity={ampacity} />
-            {isAc(inputs) && <NoteLine run={run} />}
-            <p>
-              <strong>Heat:</strong> at this current the wire turns <Val v={run.lossW} unit="W" src={CALC} format={SIG} /> into heat, energy paid
-              for while the load runs.
-            </p>
-            <ParallelLine run={run} />
-            <Assumptions inputs={inputs} />
+            <div className={RESULT_STEPS}>
+              <div className={WHY_COLUMN}>
+                <HowWorkedOut run={run} inputs={inputs} />
+                {isAc(inputs) && <NoteLine run={run} />}
+                <HeatLine run={run} />
+              </div>
+              <div className={clsx(WHY_COLUMN, 'max-lg:mt-4')}>
+                <AmpacityLine run={run} ampacity={ampacity} />
+                <ParallelLine run={run} />
+                <Assumptions inputs={inputs} />
+                <ResultActions shareUrl={shareUrl} />
+              </div>
+            </div>
           </div>
         </>
       )}
-      <ResultActions shareUrl={shareUrl} />
+      {run.overSupply && <ResultActions shareUrl={shareUrl} />}
     </section>
   );
 }
@@ -1332,43 +1347,53 @@ function FindResult({
             </div>
           </div>
           <div className={WHY}>
-            <HowWorkedOut run={run} inputs={inputs} />
-            <AmpacityLine run={run} ampacity={ampacity} />
-            <ParallelLine run={run} />
-            <Assumptions inputs={inputs} />
+            <div className={RESULT_STEPS}>
+              <div className={WHY_COLUMN}>
+                <HowWorkedOut run={run} inputs={inputs} />
+                <HeatLine run={run} />
+              </div>
+              <div className={clsx(WHY_COLUMN, 'max-lg:mt-4')}>
+                <AmpacityLine run={run} ampacity={ampacity} />
+                <ParallelLine run={run} />
+                <Assumptions inputs={inputs} />
+                <ResultActions shareUrl={shareUrl} />
+              </div>
+            </div>
           </div>
         </>
       ) : (
-        <>
-          <div className={PROSE}>
-            <p>
-              <strong>
-                No size up to <SizeText size={search.largest.input.size} /> does the job.
-              </strong>{' '}
-              {search.largest.overSupply ? (
-                <>
-                  Even <SizeText size={search.largest.input.size} /> would drop more than the supply voltage.
-                </>
-              ) : asShown(search.largest.vdPct) > target ? (
-                <>
-                  <SizeText size={search.largest.input.size} /> drops <Val v={search.largest.vdPct} unit="%" src={CALC} format={SIG} />.
-                </>
-              ) : (
-                <>
-                  <SizeText size={search.largest.input.size} /> is within your target but does not carry the load.
-                </>
-              )}{' '}
-              Run conductors in parallel, shorten the run or use a higher voltage.
-            </p>
-            <p>The largest sizes; the line marks your target:</p>
+        <div className={RESULT_STEPS}>
+          <div>
+            <div className={PROSE}>
+              <p>
+                <strong>
+                  No size up to <SizeText size={search.largest.input.size} /> does the job.
+                </strong>{' '}
+                {search.largest.overSupply ? (
+                  <>
+                    Even <SizeText size={search.largest.input.size} /> would drop more than the supply voltage.
+                  </>
+                ) : asShown(search.largest.vdPct) > target ? (
+                  <>
+                    <SizeText size={search.largest.input.size} /> drops <Val v={search.largest.vdPct} unit="%" src={CALC} format={SIG} />.
+                  </>
+                ) : (
+                  <>
+                    <SizeText size={search.largest.input.size} /> is within your target but does not carry the load.
+                  </>
+                )}{' '}
+                Run conductors in parallel, shorten the run or use a higher voltage.
+              </p>
+              <p>The largest sizes; the line marks your target:</p>
+            </div>
+            <Bars neighbours={neighbours} chosen="" material={inputs.material} target={target} />
           </div>
-          <Bars neighbours={neighbours} chosen="" material={inputs.material} target={target} />
-          <div className={WHY}>
+          <div className={clsx(PROSE, 'text-[16.5px]')}>
             <Assumptions inputs={inputs} />
+            <ResultActions shareUrl={shareUrl} />
           </div>
-        </>
+        </div>
       )}
-      <ResultActions shareUrl={shareUrl} />
     </section>
   );
 }

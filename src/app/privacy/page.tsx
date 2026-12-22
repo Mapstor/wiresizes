@@ -63,7 +63,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Google Analytics 4.</strong>
-            {" Google's"} analytics service, used to see which pages people read. It sets two cookies in your
+            {" Google's"} analytics service, used to see which pages people read and which calculators give them an answer. It sets two cookies in your
             browser: <code>_ga</code>, used to distinguish users, and <code>_ga_T871GVJZE2</code>, used to keep
             session state. Both expire after 2 years. Google receives your IP address and the page details and may
             process them outside the EU. Event data is kept for the retention period set in our Google Analytics

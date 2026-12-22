@@ -778,7 +778,7 @@ export function EditionTileMap() {
 }
 
 
-// ── How far each size runs before a 3 % drop (voltage drop calculator, WSZ-006b; on NEC Tables 8 and 9 since WSZ-049) ──
+// ── How far each size runs before a 3 % drop (voltage drop calculator, WSZ-006b; on NEC Tables 8 and 9 since WSZ-050) ──
 
 const VD = `calc:${NEC_DROP}`;
 /** The scenario of the chart and of the distance table beside it: copper in PVC conduit carrying its 60 °C ampacity, any power factor. */

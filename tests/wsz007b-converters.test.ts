@@ -144,7 +144,8 @@ describe('WSZ-007b converters: refusals', () => {
 
 describe('WSZ-007b converters: sources and the old components', () => {
   const CITED: Record<string, string[]> = {
-    '/calculators/kilowatts-to-amps-calculator': ['eia-power-glossary', 'doe-motor-load-efficiency', 'mit-polyphase-networks', 'doe-power-factor-cost', 'us-nominal-voltages'],
+    // the four NEC domains since the breaker and wire table (WSZ-049)
+    '/calculators/kilowatts-to-amps-calculator': ['eia-power-glossary', 'doe-motor-load-efficiency', 'mit-polyphase-networks', 'doe-power-factor-cost', 'us-nominal-voltages', 'nec-continuous-load', 'nec-240-ocpd', 'nec-310-16', 'nec-cable-rules'],
     '/calculators/kva-to-amps-calculator': ['eia-power-glossary', 'mit-polyphase-networks', 'doe-power-factor-cost', 'us-nominal-voltages'],
     '/calculators/volts-to-amps-calculator': ['nist-sp330-si-units', 'eia-power-glossary', 'doe-motor-load-efficiency', 'mit-polyphase-networks', 'us-nominal-voltages'],
   };

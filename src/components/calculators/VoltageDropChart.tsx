@@ -1,11 +1,11 @@
 'use client';
 
-// The voltage drop chart (WSZ-049): one table for any supply, length and metal, in percent, in volts or as the longest
+// The voltage drop chart (WSZ-050): one table for any supply, length and metal, in percent, in volts or as the longest
 // run within 3 %. It is server-rendered for 100 ft of copper on 120 V, redraws as the reader changes a setting, and reads
 // out the cell the reader points at, with a link that opens the same run in the calculator. Cells shade by band (within
 // 3 %, 3 to 5 %, above); a current the wire may not carry leaves its cell hatched. Data: src/lib/vd-chart-page.ts.
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { DataTable, RSTICKY_TH, RTH } from '@/components/content/DataTable';
 import { Num } from '@/components/content/Num';
@@ -45,7 +45,7 @@ export const BAND_CELL: Record<Band, string> = {
 /** A current the wire may not carry: fine diagonal lines, no figure. */
 export const HATCH = 'bg-white [background-image:repeating-linear-gradient(135deg,#e6e1db_0_1px,transparent_1px_7px)]';
 
-const CELL = 'whitespace-nowrap border-b border-cut-rule px-2.5 py-1.5 text-right font-figures text-[13.5px] shadow-[inset_1px_0_0_#ffffff] sm:px-3';
+const CELL = 'whitespace-nowrap border-b border-cut-rule px-1.5 py-1.5 text-right font-figures text-[13px] shadow-[inset_1px_0_0_#ffffff] sm:px-2 sm:text-[13.5px] lg:px-3';
 
 /** Two decimals below 10, one from there: 6.67, 12.5. */
 const figure = (v: number) => ({ fixed: v < 9.995 ? 2 : 1 });
@@ -102,9 +102,9 @@ export function VoltageDropChart() {
 
   return (
     <div>
-      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,15rem)_minmax(0,9rem)_auto_auto] lg:items-end">
+      <div className="grid gap-x-4 gap-y-5 min-[360px]:grid-cols-[minmax(0,1fr)_7rem] sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-[minmax(0,14rem)_minmax(0,8rem)_auto_auto] lg:items-end">
         <Field id="chart-supply" label="Supply">
-          <SelectInput id="chart-supply" value={supplyId} onChange={setSupplyId}>
+          <SelectInput id="chart-supply" value={supplyId} onChange={setSupplyId} words>
             {CHART_SUPPLIES.map((s) => (
               <option key={s.id} value={s.id} data-src={CALC}>
                 {s.volts} V {s.name}
@@ -112,7 +112,7 @@ export function VoltageDropChart() {
             ))}
           </SelectInput>
         </Field>
-        <Field id="chart-length" label="Length one way, ft" error={lengthOk ? undefined : 'From 1 to 5,000 ft.'}>
+        <Field id="chart-length" label="Feet, one way" error={lengthOk ? undefined : 'From 1 to 5,000 ft.'}>
           <TextInput
             id="chart-length"
             value={length}
@@ -121,27 +121,31 @@ export function VoltageDropChart() {
             describedById={describedBy('chart-length', lengthOk ? undefined : 'error', false)}
           />
         </Field>
-        <Segmented
-          name="chart-metal"
-          legend="Conductor"
-          value={material}
-          options={[
-            { value: 'Cu', label: 'Copper' },
-            { value: 'Al', label: 'Aluminum' },
-          ]}
-          onChange={setMaterial}
-        />
-        <Segmented
-          name="chart-view"
-          legend="Show"
-          value={view}
-          options={[
-            { value: 'pct', label: 'Percent' },
-            { value: 'volts', label: 'Volts' },
-            { value: 'reach', label: 'Longest run' },
-          ]}
-          onChange={setView}
-        />
+        <div className="max-sm:min-[360px]:col-span-2">
+          <Segmented
+            name="chart-metal"
+            legend="Conductor"
+            value={material}
+            options={[
+              { value: 'Cu', label: 'Copper' },
+              { value: 'Al', label: 'Aluminum' },
+            ]}
+            onChange={setMaterial}
+          />
+        </div>
+        <div className="max-sm:min-[360px]:col-span-2">
+          <Segmented
+            name="chart-view"
+            legend="Show"
+            value={view}
+            options={[
+              { value: 'pct', label: 'Percent' },
+              { value: 'volts', label: 'Volts' },
+              { value: 'reach', label: 'Longest run' },
+            ]}
+            onChange={setView}
+          />
+        </div>
       </div>
 
       {run && (
@@ -188,7 +192,7 @@ export function VoltageDropChart() {
                 Size
               </th>
               {amps.map((a) => (
-                <th key={a} scope="col" className={clsx(RTH, '!min-w-0 !px-2.5 whitespace-nowrap sm:!px-3')}>
+                <th key={a} scope="col" className={clsx(RTH, '!min-w-0 whitespace-nowrap !px-1.5 sm:!px-2 lg:!px-3')}>
                   <Val v={a} unit="A" src={CALC} />
                 </th>
               ))}
@@ -197,7 +201,7 @@ export function VoltageDropChart() {
           <tbody>
             {sizes.map((size) => (
               <tr key={size}>
-                <th scope="row" className="sticky left-0 z-10 whitespace-nowrap border-b border-cut-rule bg-white px-3 py-1.5 text-left font-figures text-[14.5px] font-semibold text-ink">
+                <th scope="row" className="sticky left-0 z-10 whitespace-nowrap border-b border-cut-rule bg-white px-3 py-1.5 text-left font-figures text-[14.5px] font-semibold text-ink max-sm:pl-0 max-sm:pr-2">
                   <span data-size={size}>{size}</span>
                 </th>
                 {amps.map((a) => {

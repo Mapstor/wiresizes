@@ -1,4 +1,4 @@
-// Voltage drop from NEC Chapter 9 (WSZ-049, moved from voltagedropcalculator.org): Table 8's DC resistance on DC, and on AC
+// Voltage drop from NEC Chapter 9 (WSZ-050, moved from voltagedropcalculator.org): Table 8's DC resistance on DC, and on AC
 // the effective impedance Z = R × PF + X × sin(arccos PF) of Table 9, note 2, with Table 9's reactance and the larger of
 // Table 9's AC resistance and Table 8's DC resistance (Table 9 rounds small sizes to two figures, and AC resistance cannot
 // be below DC resistance). VD = k × I × Z × L ÷ (1000 × sets): k = 2 for DC and single-phase, √3 for a balanced three-phase

@@ -11,7 +11,7 @@ const repoRoot = join(import.meta.dirname, '..');
 const read = (rel: string) => readFileSync(join(repoRoot, rel), 'utf8');
 
 describe('reference tables opt in to the reading aids', () => {
-  // since WSZ-049 a table can leave the aids out; only the voltage drop chart does, which shades its own cells
+  // since WSZ-050 a table can leave the aids out; only the voltage drop chart does, which shades its own cells
   it('DataTable puts data-aid on its table unless aid is false, and only the voltage drop chart says so', () => {
     const src = read('src/components/content/DataTable.tsx');
     assert.match(src, /\baid = true\b/);
@@ -84,7 +84,7 @@ describe('the AWG spiral leads to the chart', () => {
     const src = read('src/components/look/ReadingAid.tsx');
     assert.ok(src.includes('#awg-table > tbody > tr > th [data-size="${CSS.escape(key)}"]'));
     const page = read('src/app/guides/awg-wire-size-chart/page.tsx');
-    assert.match(page, /<DataTable id="awg-table"/);
+    assert.match(page, /<DataTable\s+id="awg-table"/);
     assert.match(page, /<th scope="row" className=\{RSTICKY_TD\}>\s*<span data-size=\{key\}>/);
   });
 });

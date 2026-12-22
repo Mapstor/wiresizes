@@ -1,4 +1,4 @@
-# Voltage-drop provisions (WSZ-049, 2026-12-22)
+# Voltage-drop provisions (WSZ-050, 2026-12-22)
 
 Data: data/verified/nec-voltage-drop-rules.json. The 2017 provisions, Chicago, ASHRAE 90.1-2016, Title 24 and ABYC come from
 voltagedropcalculator.org's registry (read 2026-10-19 to 2026-11-15); the 2023 branch-circuit note is new.

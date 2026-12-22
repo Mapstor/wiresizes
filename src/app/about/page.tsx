@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { BasicPageSchema } from '@/components/seo/BasicPageSchema';
 import CORRECTIONS from '@/data/corrections.json';
 import { AUTHOR_LINKEDIN } from '@/lib/identity';

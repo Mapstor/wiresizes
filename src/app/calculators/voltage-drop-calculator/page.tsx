@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { AmpGuideLink } from '@/components/content/AmpGuideLink';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
@@ -46,7 +46,7 @@ import { table31016 } from '@/lib/verified/nec-310-16';
 import { MOTOR_UNDERVOLTAGE, MOTOR_VOLTAGE_DOMAIN } from '@/lib/verified/motor-voltage';
 import { NOTES } from '@/lib/verified/nec-voltage-drop-rules';
 
-// /calculators/voltage-drop-calculator (WSZ-006b; rebuilt in WSZ-049 on NEC Chapter 9 Tables 8 and 9, when
+// /calculators/voltage-drop-calculator (WSZ-006b; rebuilt in WSZ-050 on NEC Chapter 9 Tables 8 and 9, when
 // voltagedropcalculator.org moved here): every number from the nec-voltage-drop engine or the data modules, with its
 // source in data-src. VD = k × I × Z × L ÷ 1000; on AC an unknown power factor takes the largest Z. The voltage-drop
 // notes are 2023 NEC 210.19 and 215.2(A), always as advice.
@@ -362,7 +362,7 @@ export default function VoltageDropCalculatorPage() {
             </DataTable>
             <SourceLine domains={[TABLES, AMP, VOLTS]} />
             <p className={P} data-src={CALC}>
-              From about <Size s="2/0" /> up the distance stops growing. A larger wire carries more current, and its reactance hardly shrinks, so at
+              From about <Size s="3/0" /> up the distance stops growing. A larger wire carries more current, and its reactance hardly shrinks, so at
               full load a bigger size no longer buys a longer run. Half the current goes twice as far at any size. The{' '}
               <Link href="/guides/voltage-drop-chart" className={LINK}>
                 voltage drop chart
@@ -593,6 +593,14 @@ export default function VoltageDropCalculatorPage() {
               </Link>{' '}
               takes both into account.
             </p>
+            <p className={P}>
+              <strong>Well pumps.</strong> The maker of a submersible motor publishes the longest cable for each size, figured for that
+              motor&apos;s own current: the{' '}
+              <Link href="/calculators/well-pump-calculator" className={LINK}>
+                well pump calculator
+              </Link>{' '}
+              reads Franklin Electric&apos;s tables.
+            </p>
           </section>
 
           <section aria-labelledby="faq" className="space-y-6">
@@ -675,8 +683,8 @@ export default function VoltageDropCalculatorPage() {
               describes each source and how the calculated values are derived. NFPA 70®, National Electrical Code® and NEC® are registered
               trademarks of the National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
-            <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

@@ -1,4 +1,4 @@
-// WSZ-049: the NEC Chapter 9 voltage drop engine moved from voltagedropcalculator.org. The cases in
+// WSZ-050: the NEC Chapter 9 voltage drop engine moved from voltagedropcalculator.org. The cases in
 // research/nec-voltage-drop-cases.json are that site's reference cases (its own reference engine, tolerance 0.1 %).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,6 +20,7 @@ import { TABLE_8_ROWS, TABLE_8_SOLID } from '../src/lib/verified/nec-ch9-table8'
 import { TABLE_9_ROWS } from '../src/lib/verified/nec-ch9-table9';
 import type { Raceway } from '../src/lib/verified/nec-ch9-table9';
 import { AWG_CONSTANTS } from '../src/lib/verified/awg';
+import { table31016 } from '../src/lib/verified/nec-310-16';
 
 interface CaseInput {
   id?: string;
@@ -158,4 +159,15 @@ test('the longest run in whole feet uses the percent as shown', () => {
     const past = necDrop({ ...twelve, size, lengthFt: ft + 1 });
     assert.ok(at && past && asShown(at.vdPct) <= 3 && asShown(past.vdPct) > 3, size);
   }
+});
+
+// the calculator page's sentence under "How far a wire size can run": from about 3/0 AWG up the distance stops growing
+test('at its 60 °C ampacity copper gains no distance above 3/0 AWG', () => {
+  const run = (size: string) =>
+    necLongestRun(
+      { circuit: 'single', size, material: 'Cu', raceway: 'pvc', pf: 'worst', volts: 120, amps: table31016(size, 'cu_60') as number },
+      3,
+    ) as number;
+  assert.ok(run('2/0') < 0.95 * run('3/0'), `${run('2/0')} and ${run('3/0')} ft`);
+  for (const size of ['4/0', '250', '300', '350', '400', '500']) assert.ok(run(size) <= 1.03 * run('3/0'), `${size}: ${run(size)} ft`);
 });

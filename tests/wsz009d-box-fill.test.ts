@@ -126,7 +126,8 @@ describe('WSZ-009d sources and listings', () => {
 
   it('one source, verified, listed the same everywhere', () => {
     const row = registry.find((r) => r.domain === DOMAIN);
-    assert.ok(row && row.status === 'verified' && row.pages_served === ROUTE);
+    // the ground wire page and the 15 A and 20 A guides quote single values from it (WSZ-049)
+    assert.ok(row && row.status === 'verified' && row.pages_served.split(';')[0] === ROUTE);
     assert.ok(!registry.some((r) => r.domain !== DOMAIN && r.pages_served.split(';').includes(ROUTE)));
     assert.deepEqual(
       METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain),

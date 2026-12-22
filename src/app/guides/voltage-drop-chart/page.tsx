@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/look/SiteLink';
 import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { VoltageDropChart } from '@/components/calculators/VoltageDropChart';
@@ -57,7 +57,7 @@ import {
 } from '@/lib/vd-chart-page';
 import type { ReachTable } from '@/lib/vd-chart-page';
 
-// /guides/voltage-drop-chart (WSZ-049, moved from voltagedropcalculator.org/voltage-drop-chart/ and rebuilt): one chart for
+// /guides/voltage-drop-chart (WSZ-050, moved from voltagedropcalculator.org/voltage-drop-chart/ and rebuilt): one chart for
 // any supply, length and metal, then the longest runs within 3 %, the copper size each distance needs, and the drop of one
 // ampere over 100 ft. Every value from src/lib/vd-chart-page.ts (NEC Chapter 9 Tables 8 and 9, Table 310.16, 240.4(D)).
 const ROUTE = '/guides/voltage-drop-chart';
@@ -123,6 +123,10 @@ const TOC: [string, string][] = [
 
 const articleData = { headline: 'Voltage Drop Chart', description: DESCRIPTION, url: URL, ...articleDates(ROUTE) };
 
+/** Six columns of up to seven characters: closer together between 1024 and 1280 px, where the guides list takes room. */
+const PER_AMP_TH = clsx(RTH, 'lg:max-xl:!min-w-0 lg:max-xl:!px-2');
+const PER_AMP_TD = clsx(RTD, 'lg:max-xl:!px-2');
+
 function Volts({ r }: { r: NecDrop }) {
   return <Val v={r.vdVolts} unit="V" src={CALC} format={SIG} />;
 }
@@ -140,16 +144,17 @@ function RunTable({ t }: { t: ReachTable }) {
       <DataTable
         id={`${t.id}-table`}
         variant="ruled"
+        dense
         src={CALC}
         caption={`Longest copper run in feet, one way, within ${NOTES.onePct} %`}
       >
         <thead>
           <tr>
-            <th scope="col" className={clsx(RTH, RSTICKY_TH, '!px-2')}>
+            <th scope="col" className={clsx(RTH, RSTICKY_TH, 'sm:!px-2')}>
               Size
             </th>
             {t.amps.map((a) => (
-              <th key={a} scope="col" className={clsx(RTH, '!min-w-0 whitespace-nowrap !px-2')}>
+              <th key={a} scope="col" className={clsx(RTH, '!min-w-0 whitespace-nowrap sm:!px-2')}>
                 <Val v={a} unit="A" src={CALC} />
               </th>
             ))}
@@ -158,13 +163,13 @@ function RunTable({ t }: { t: ReachTable }) {
         <tbody>
           {t.sizes.map((size) => (
             <tr key={size}>
-              <th scope="row" className={clsx(RSTICKY_TD, '!px-2')}>
+              <th scope="row" className={clsx(RSTICKY_TD, 'sm:!px-2')}>
                 <span data-size={size}>{size}</span>
               </th>
               {t.amps.map((a) => {
                 const ft = chartReach(t.supply, 'Cu', size, a);
                 return (
-                  <td key={a} className={clsx(RTD, '!px-2')}>
+                  <td key={a} className={clsx(RTD, 'sm:!px-2')}>
                     {ft === null ? (
                       <span className="relative text-cut-rule-dark">
                         <span aria-hidden="true">·</span>
@@ -239,7 +244,7 @@ export default function VoltageDropChartPage() {
               <Num v={NOTES.totalPct} src={NOTE} /> ÷ <Num v={NOTES.onePct} src={NOTE} />: <Size s="12" /> at <Val v={20} unit="A" src={CALC} /> then
               reaches <Val v={REACH_12_20_AT_5} unit="ft" src={CALC} />. A dot means the NEC doesn&apos;t let the wire carry that current.
             </p>
-            <div className="grid gap-x-8 gap-y-10 lg:grid-cols-2 [&>*]:min-w-0">
+            <div className="grid gap-x-8 gap-y-10 xl:grid-cols-2 [&>*]:min-w-0">
               {REACH_TABLES.map((t) => (
                 <RunTable key={t.id} t={t} />
               ))}
@@ -260,8 +265,9 @@ export default function VoltageDropChartPage() {
             <DataTable
               id="size-by-distance"
               variant="ruled"
+              dense
               src={CALC}
-              caption={`Smallest copper size within a ${NOTES.onePct} % drop, by one-way distance and load`}
+              caption={`Smallest copper size within a ${NOTES.onePct} % drop, by one-way distance and load in amperes`}
             >
               <thead>
                 <tr>
@@ -278,7 +284,7 @@ export default function VoltageDropChartPage() {
                   {BY_DISTANCE.groups.flatMap((g) =>
                     g.amps.map((a) => (
                       <th key={`${g.supply.id}-${a}`} scope="col" className={clsx(RTH, '!min-w-0 whitespace-nowrap')}>
-                        <Val v={a} unit="A" src={CALC} />
+                        <Val v={a} unit="A" src={CALC} unitFromSm />
                       </th>
                     )),
                   )}
@@ -331,6 +337,7 @@ export default function VoltageDropChartPage() {
             <DataTable
               id="per-amp-table"
               variant="ruled"
+              dense
               src={CALC}
               caption="Volts lost by one ampere over a hundred feet of run, one way, on a two-wire circuit"
             >
@@ -348,13 +355,13 @@ export default function VoltageDropChartPage() {
                 </tr>
                 <tr>
                   {['cu', 'al'].flatMap((m) => [
-                    <th key={`${m}-dc`} scope="col" className={RTH}>
+                    <th key={`${m}-dc`} scope="col" className={PER_AMP_TH}>
                       DC
                     </th>,
-                    <th key={`${m}-pvc`} scope="col" className={RTH}>
+                    <th key={`${m}-pvc`} scope="col" className={PER_AMP_TH}>
                       AC, PVC conduit
                     </th>,
-                    <th key={`${m}-steel`} scope="col" className={RTH}>
+                    <th key={`${m}-steel`} scope="col" className={PER_AMP_TH}>
                       AC, steel conduit
                     </th>,
                   ])}
@@ -367,7 +374,7 @@ export default function VoltageDropChartPage() {
                       <span data-size={r.size}>{r.size}</span>
                     </th>
                     {[r.cuDc, r.cuPvc, r.cuSteel, r.alDc, r.alPvc, r.alSteel].map((v, i) => (
-                      <td key={i} className={RTD}>
+                      <td key={i} className={PER_AMP_TD}>
                         {v === null ? <span className="text-cut-rule-dark">–</span> : <Num v={v} src={CALC} format={SIG} />}
                       </td>
                     ))}
@@ -553,8 +560,8 @@ export default function VoltageDropChartPage() {
               describes each source and how the calculated values are derived. NFPA 70®, National Electrical Code® and NEC® are registered
               trademarks of the National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
             </p>
-            <Byline route={ROUTE} sources className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
           </section>
+          <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />
         </LookGuideBody>
       </article>
     </div>

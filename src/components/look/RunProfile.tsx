@@ -1,4 +1,4 @@
-// The voltage along a run, drawn after Calculate (WSZ-049; DESIGN.md "Charts"): the supply voltage as a level line, the
+// The voltage along a run, drawn with the answer (WSZ-050; DESIGN.md "Charts"): the supply voltage as a level line, the
 // voltage on the wire falling from the supply to the load in the metal's color, the percent marks as dashed lines, and
 // the distance at which the drop crosses a mark. The line draws once, then its labels appear (globals.css .viz-draw-once,
 // .viz-fade-once; still under reduced motion). The table beside it holds the same values. A wide and a narrow drawing

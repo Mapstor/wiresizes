@@ -1,5 +1,5 @@
 // The U.S. Department of Energy's figures for a motor on low voltage (Motor Systems Tip Sheet #9, Table 2), read from the
-// registry row's coverage, so no page types them (WSZ-049; the pattern of power-examples.ts). Server only.
+// registry row's coverage, so no page types them (WSZ-050; the pattern of power-examples.ts). Server only.
 import 'server-only';
 import { coverage } from './registry';
 
