@@ -513,19 +513,22 @@ export function VoltageDropTool() {
                   onBlur={() => fieldErrors.touch('load')}
                   error={shown('load')}
                   describedById={describedBy('load', shown('load'), true)}
-                  className="max-w-[11rem]"
+                  className="min-w-0 max-w-[11rem]"
                 />
-                <Segmented
-                  name="load-unit"
-                  legend="Enter the load in"
-                  srLegend
-                  value={inputs.loadUnit}
-                  options={[
-                    { value: 'A', label: 'Amps' },
-                    { value: 'W', label: 'Watts' },
-                  ]}
-                  onChange={(loadUnit) => update({ loadUnit })}
-                />
+                {/* on a 320 px screen the field gives way, so the two units keep one row */}
+                <div className="shrink-0">
+                  <Segmented
+                    name="load-unit"
+                    legend="Enter the load in"
+                    srLegend
+                    value={inputs.loadUnit}
+                    options={[
+                      { value: 'A', label: 'Amps' },
+                      { value: 'W', label: 'Watts' },
+                    ]}
+                    onChange={(loadUnit) => update({ loadUnit })}
+                  />
+                </div>
               </div>
               {shown('load') ? (
                 <p id="load-error" className="mt-1.5 text-[14px] font-semibold leading-snug text-ink">

@@ -281,7 +281,7 @@ const TOC = [
   METHODOLOGY_EXTRA_SECTIONS.hotTubMethod,
   METHODOLOGY_EXTRA_SECTIONS.acMethod,
   METHODOLOGY_EXTRA_SECTIONS.welderMethod,
-  ...METHODOLOGY_SECTIONS.map(({ id, title }) => ({ id, title })),
+  ...METHODOLOGY_SECTIONS.map(({ id, title, domain }) => ({ id, title, domain })),
   METHODOLOGY_EXTRA_SECTIONS.notCovered,
   METHODOLOGY_EXTRA_SECTIONS.errors,
 ];
@@ -335,7 +335,7 @@ export default function MethodologyPage() {
           <ul className="mt-2 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
             {TOC.map((item) => (
               // a title can name a numbered document ("Chapter 9", "Title 24"): its section's source covers it
-              <li key={item.id} data-src={'domain' in item ? (item.domain as string) : undefined}>
+              <li key={item.id} data-src={'domain' in item ? item.domain : undefined}>
                 <a href={`#${item.id}`} className={LINK}>
                   {item.title}
                 </a>

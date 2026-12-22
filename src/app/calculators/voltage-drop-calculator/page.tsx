@@ -250,7 +250,7 @@ export default function VoltageDropCalculatorPage() {
             <p className={P}>
               <strong>The table</strong> lists the resistance, reactance and impedance behind the result, the heat the wire gives off and the
               ampacity of the size. A size that passes on voltage drop can still be too small for the current, and the text under the table says
-              when it is. The bars at the end show the same run in the sizes around yours.
+              when it is. The bars below the table show the same run in the sizes around yours.
             </p>
           </section>
 

@@ -21,9 +21,13 @@ cross-checked there on 2026-10-19), whose pages moved here.
   rounds to the printed ohm/kFT in 32 of them (12 AWG stranded 6.50 → 1.98, 4 AWG 1.010 → 0.308); in 6, 2 and 2/0 AWG and
   250 kcmil the two columns of the NEC's own table differ by up to 0.4 % (6 AWG: 1.608 ohm/km is 0.490, printed 0.491).
 - Physics: all 60 stranded values re-derived from the constants of NBS Handbooks 100 (copper) and 109 (aluminum), +2 % for
-  stranding: largest difference 0.5 % (rounding). tests/wsz049-nec-drop.test.ts repeats this at 0.6 %.
+  stranding: largest difference 0.5 % (rounding). tests/wsz050-nec-drop.test.ts repeats this at 0.6 %.
 - Table 9: every cell of the 2017 scan against the 2007 California reprint; reading errors in the scan's text layer were
   settled by the second scan and by the ratio of the per-kilometer and per-1000-ft columns.
+
+- Read again from the page images in Chrome on 2026-12-22 (the viewer's pages 70-689 and 70-690) and compared by a script
+  with the two files: Table 8, uncoated copper, aluminum and strand counts of 30 stranded and 6 solid rows; Table 9, the
+  reactance and resistance columns of all 21 rows. No difference. The pages' source link opens Table 8's page.
 
 ## How the pages use them
 
