@@ -16,6 +16,7 @@ import type { SeRuleId } from '../src/lib/verified/nec-338';
 import { NEUTRAL_REF } from '../src/lib/verified/nec-310-12';
 import { columnKey, table31016 } from '../src/lib/verified/nec-310-16';
 import { areaCmil } from '../src/lib/verified/awg';
+import { isSizingError, sizeConductor } from '../src/lib/calculations/conductor-sizing';
 import type { SizeKey } from '../src/lib/verified/awg';
 import { METHODOLOGY_SECTIONS } from '../src/lib/methodology';
 import { ROUTES } from '../src/lib/routes';
@@ -114,6 +115,18 @@ describe('small things a visitor meets', () => {
       assert.match(tool, new RegExp(`needs \\$\\{indefiniteArticle\\(fits\\)\\} \\$\\{formatValue\\(fits\\)\\} A ${word} or larger`), file);
       assert.ok(!tool.includes('Enter up to ${formatValue(rating)}'), file);
     }
+  });
+
+  it('a step never shows a drop larger than the supply', () => {
+    const at = (lengthFt: number) => {
+      const r = sizeConductor({ ocpdA: 15, material: 'Cu', wiringMethod: 'cable', termination: 'unknown', loadA: 15, continuous: false, lengthFt, volts: 120, phase: 'single', vdTargetPct: 3 });
+      assert.ok(!isSizingError(r));
+      return r.steps.join(' ');
+    };
+    // 14 AWG at 15 A drops 91.95 V over 1,000 ft of a 120 V circuit, 76.63 %; over 2,000 ft it would be 183.90 V
+    assert.match(at(1000), /91\.95 V, 76\.63 %/);
+    assert.match(at(2000), /more than the whole supply voltage/);
+    assert.ok(!/1\d\d\.\d+ %/.test(at(2000)));
   });
 
   it('a table that lives inside another page has an address that leads to it', async () => {
