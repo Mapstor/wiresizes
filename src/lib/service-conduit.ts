@@ -73,6 +73,11 @@ export const SERVICE_CONDUIT_ROWS: ServiceConduitRow[] = SERVICE_RATINGS.map((ra
   return { service, cu: trades({ material: 'cu', size: service.cu }), al: trades({ material: 'al', size: service.alCca }) };
 });
 
+/** The largest of a rating's trade sizes in EMT, RMC and Schedule 40 PVC: it holds the three wires in all of them. */
+export function commonTrade(m: ServiceConduitRow['cu']): TradeSize {
+  return [m.emt, m.rmc, m['pvc-40']].reduce((a, b) => (b.metric > a.metric ? b : a));
+}
+
 export function serviceConduit(ratingA: number): ServiceConduitRow {
   const row = SERVICE_CONDUIT_ROWS.find((r) => r.service.ratingA === ratingA);
   if (!row) throw new Error(`service conduit: no row for ${ratingA} A`);

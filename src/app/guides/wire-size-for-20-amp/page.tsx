@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/look/SiteLink';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { Figure } from '@/components/content/Figure';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
@@ -30,6 +31,7 @@ import { AMP_VOLTS, wireSizeLink } from '@/lib/amp-guide';
 import { GUIDE_20, LIMIT_ROWS, LOW_VOLTS } from '@/lib/amp-guides';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import { BOX_FILL_DOMAIN, VOLUME_PER_CONDUCTOR } from '@/lib/verified/nec-314-16';
 import { VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 import { EV_OCPD_PERCENT } from '@/lib/verified/nec-625';
@@ -59,8 +61,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'article', locale: 'en_US', siteName: 'WireSizes.com', title: TITLE, description: DESCRIPTION, url: URL, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/twitter-image'] },
+  openGraph: { type: 'article', locale: 'en_US', siteName: 'WireSizes.com', title: TITLE, description: DESCRIPTION, url: URL, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const AMP = 'nec-310-16';
@@ -171,6 +173,7 @@ export default function WireSizeFor20AmpPage() {
               In NM cable, 334.80 holds <Size s={G.cu} /> copper to the <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> column, where it carries{' '}
               <A v={G.cuRow.a60} src={AMP} />: the same size, at exactly the breaker&apos;s rating.
             </p>
+            <ChartPicture id="20-amp-wire-size-chart" />
           </section>
 
           <section aria-labelledby="volts" className="space-y-5">

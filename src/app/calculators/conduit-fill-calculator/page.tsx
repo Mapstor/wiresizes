@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
@@ -32,6 +33,7 @@ import {
 } from '@/components/look/styles';
 import { CONDUIT_FILL_CALC, racewayInSentence } from '@/lib/calculations/conduit-fill';
 import { articleDates } from '@/lib/page-dates';
+import { shareImages } from '@/lib/page-picture';
 import {
   ANSWER,
   COMPACT_EXAMPLE,
@@ -64,8 +66,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: ROUTE },
-  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: ['/opengraph-image'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  openGraph: { type: 'website', locale: 'en_US', siteName: 'WireSizes.com', url: URL, title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: shareImages(ROUTE) },
 };
 
 const SRC = CONDUIT_FILL_DOMAIN;
@@ -243,6 +245,7 @@ export default function ConduitFillCalculatorPage() {
               <QuickTable q={PVC40} />
             </div>
             <SourceLine domains={[SRC]} />
+            <ChartPicture id="conduit-fill-chart" />
           </section>
 
           <section aria-labelledby="raceways" className="space-y-5">

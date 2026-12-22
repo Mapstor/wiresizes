@@ -11,7 +11,8 @@
     "test": "node --experimental-strip-types --import ./tests/register.mjs --test \"tests/**/*.test.ts\"",
     "qa:tracker": "node scripts/qa/tracker-baseline.mjs",
     "progress": "node scripts/qa/progress.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "charts": "node --experimental-strip-types --no-warnings --import ./tests/register.mjs scripts/render-chart-pictures.mjs"
   },
   "dependencies": {
     "@vercel/speed-insights": "^2.0.0",

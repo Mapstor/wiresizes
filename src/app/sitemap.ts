@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { pageDates } from '@/lib/page-dates';
+import { pictureUrls } from '@/lib/page-picture';
 import { sectionRoutes } from '@/lib/routes';
 
 const baseUrl = 'https://wiresizes.com';
@@ -13,6 +14,12 @@ function lastmod(routePath: string): string {
 // Live calculators and guides from the route list (src/lib/routes.ts, D-26), the same list the homepage and hubs show
 const calculators = sectionRoutes('calculators').map((r) => r.path);
 const guides = sectionRoutes('guides').map((r) => r.path);
+
+// A page's chart pictures, so image search finds the files (WSZ-054)
+function images(routePath: string): { images?: string[] } {
+  const urls = pictureUrls(routePath);
+  return urls.length ? { images: urls } : {};
+}
 
 // Calculators that get a slight priority boost because they target the
 // strongest commercial intent / volume queries.
@@ -56,6 +63,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: lastmod(path),
     changeFrequency: 'monthly',
     priority: TOP_CALCULATORS.has(path) ? 0.9 : 0.8,
+    ...images(path),
   }));
 
   const guideEntries: MetadataRoute.Sitemap = guides.map((path) => ({
@@ -63,6 +71,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: lastmod(path),
     changeFrequency: 'monthly',
     priority: TOP_GUIDES.has(path) ? 0.8 : 0.7,
+    ...images(path),
   }));
 
   const staticPages: MetadataRoute.Sitemap = [
