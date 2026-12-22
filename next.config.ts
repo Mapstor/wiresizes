@@ -109,6 +109,27 @@ const nextConfig: NextConfig = {
         destination: '/guides',
         permanent: true,
       },
+      // WSZ-051: code tables that live inside another page, at the address a table page of this site would have
+      {
+        source: '/guides/nec-table-250-122',
+        destination: '/calculators/ground-wire-calculator#table-250-122',
+        permanent: true,
+      },
+      {
+        source: '/guides/nec-table-250-66',
+        destination: '/calculators/ground-wire-calculator#table-250-66',
+        permanent: true,
+      },
+      {
+        source: '/guides/nec-table-310-12',
+        destination: '/calculators/service-entrance-calculator#table-310-12',
+        permanent: true,
+      },
+      {
+        source: '/guides/nec-table-310-15-b-16',
+        destination: '/guides/nec-table-310-16',
+        permanent: true,
+      },
     ];
   },
   async headers() {

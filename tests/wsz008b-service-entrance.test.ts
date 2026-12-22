@@ -21,8 +21,9 @@ interface GoldenCase {
 const cases = golden.cases as unknown as GoldenCase[];
 const ROUTE = '/calculators/service-entrance-calculator';
 const ENGINE = ['nec-310-12', 'nec-250-grounding', 'conductor-resistance-20c', 'awg-geometry'];
-// the page's conduit section adds Annex C and the three utilities (WSZ-049)
-const CITED = [...ENGINE, 'nec-ch9-fill', 'utility-pge-063927', 'utility-idaho-power-conduit', 'utility-pse-1218'];
+// the page's conduit section adds Annex C and the three utilities (WSZ-049); its SER section the cable list, Article 338,
+// Table 310.16, the standard ratings and the terminals (WSZ-051)
+const CITED = [...ENGINE, 'nec-ch9-fill', 'utility-pge-063927', 'utility-idaho-power-conduit', 'utility-pse-1218', 'mfr-southwire-ser', 'nec-338-se-cable', 'nec-310-16', 'nec-240-ocpd', 'nec-110-14c'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
 describe('WSZ-008b service conductors and electrode conductor', () => {
@@ -85,7 +86,7 @@ describe('WSZ-008b sources and removals', () => {
   const registry = parseCsv(read('../research/data-sources.csv')) as Record<string, string>[];
   const pageMap = parseCsv(read('../research/page-map.csv')) as Record<string, string>[];
 
-  it('the engine has its four sources; /methodology, the registry and the page map agree on the page’s eight', () => {
+  it('the engine has its four sources; /methodology, the registry and the page map agree on the page’s thirteen', () => {
     assert.deepEqual([...DOMAINS].sort(), [...ENGINE].sort());
     const listed = METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain);
     assert.deepEqual([...listed].sort(), [...CITED].sort());

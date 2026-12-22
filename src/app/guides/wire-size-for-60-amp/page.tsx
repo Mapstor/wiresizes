@@ -3,13 +3,14 @@ import Link from '@/components/look/SiteLink';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { Byline } from '@/components/content/Byline';
 import { Figure } from '@/components/content/Figure';
+import { SerName } from '@/components/content/SerCables';
 import { Trade } from '@/components/content/ServiceConduit';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
 import { LookGuideBody } from '@/components/layout/LookGuideBody';
-import { DropText, Ft, LadderTable, LengthTable, Pair, Pct } from '@/components/look/AmpParts';
+import { DropText, LadderTable, LengthTable, Pair, Pct } from '@/components/look/AmpParts';
 import { AmpDropChart, AmpLadder } from '@/components/look/Charts';
 import { OnThisPage } from '@/components/look/OnThisPage';
 import { PageTitle } from '@/components/look/PageTitle';
@@ -31,11 +32,13 @@ import { AMP_VOLTS, DROP_50_LENGTHS, wireSizeLink } from '@/lib/amp-guide';
 import { GUIDE_60, LOW_VOLTS } from '@/lib/amp-guides';
 import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
 import { articleDates } from '@/lib/page-dates';
+import { SER_CABLES, SER_DOMAIN, serForFeeder } from '@/lib/ser-cable';
 import { CONDUIT_FILL_DOMAIN, circuitConduit } from '@/lib/service-conduit';
 import { NEXT_SIZE_UP_MAX_A } from '@/lib/verified/nec-240-4-d';
 import { CONTINUOUS_LOAD_PERCENT, VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 import { EV_OCPD_PERCENT } from '@/lib/verified/nec-625';
 import { TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
+import { SE_CABLE_DOMAIN, seRef } from '@/lib/verified/nec-338';
 import { NM_CABLE } from '@/lib/verified/nec-separate-buildings';
 
 // /guides/wire-size-for-60-amp (WSZ-042; research/kw: primary "wire size for 60 amp"): 4 or 6 AWG copper by the terminals
@@ -79,6 +82,14 @@ const EV = 'nec-625-ev';
 const SPAS = 'mfr-spas';
 const RES = 'conductor-resistance-20c';
 const VD = 'calc:voltage-drop';
+
+// SER cable (WSZ-051): the smallest that carries the rating, and why the next smaller one doesn't get there
+const SER = SER_DOMAIN;
+const SE = SE_CABLE_DOMAIN;
+const SER_FEEDER = serForFeeder(G.ratingA, 75);
+const SER_BELOW = SER_CABLES[SER_CABLES.indexOf(SER_FEEDER) - 1];
+const SER_60C = serForFeeder(G.ratingA, 60);
+if (!SER_BELOW || SER_BELOW.nextSizeUp || SER_BELOW.breakerA >= G.ratingA) throw new Error('60 A guide: the SER cable sentence no longer fits the data');
 
 const TOC: ([string, string] | [string, string, string])[] = [
   ['six', `${B.size} AWG on a ${G.ratingA} A breaker`, OCPD],
@@ -188,6 +199,24 @@ export default function WireSizeFor60AmpPage() {
                 load of a one-family dwelling or of one dwelling unit, starts at <A v={G.serviceFromA} src={SVC} />, so a <A v={G.ratingA} /> service
                 or feeder is sized from Table 310.16 too.
               </span>
+            </p>
+            <p className={P} data-src={SER}>
+              <strong>
+                As aluminum SER cable, <A v={G.ratingA} /> takes <SerName cable={SER_FEEDER} />
+              </strong>
+              : three insulated <Size s={SER_FEEDER.size} /> conductors, which carry <A v={SER_FEEDER.a75} src={AMP} /> at <C v={G.high} />, and a
+              bare <Size s={SER_FEEDER.ground} /> ground. Terminals held to <C v={G.low} /> bring them down to{' '}
+              <A v={SER_FEEDER.a60} src={AMP} />, and the full <A v={G.ratingA} /> takes <SerName cable={SER_60C} />.{' '}
+              <SerName cable={SER_BELOW} /> carries <A v={SER_BELOW.a75} src={AMP} /> at <C v={G.high} />, itself a standard rating, so its
+              breaker stops there.{' '}
+              <span data-src={SE}>
+                SE cable may not run underground, in a raceway or without one ({seRef('underground')}).
+              </span>{' '}
+              The service entrance page lists{' '}
+              <Link href="/calculators/service-entrance-calculator#ser-cable" className={LINK}>
+                every SER size with its amps
+              </Link>
+              .
             </p>
             <p className={P} data-src={SEP}>
               A feeder to a separate building, such as a detached garage, runs four wires: two hots, the neutral and an equipment grounding
@@ -396,7 +425,7 @@ export default function WireSizeFor60AmpPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[AMP, TERM, CABLE, OCPD, LOAD, GND, SVC, SEP, OUTB, FILL, EV, SPAS, RES]}
+              domains={[AMP, TERM, CABLE, OCPD, LOAD, GND, SVC, SER, SE, SEP, OUTB, FILL, EV, SPAS, RES]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}

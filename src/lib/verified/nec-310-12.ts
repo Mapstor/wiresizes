@@ -22,6 +22,11 @@ export function table31012(ratingA: number): ServiceRow | null {
   return TABLE_310_12_ROWS.find((row) => row.ratingA === ratingA) ?? null;
 }
 
+/** The section that lets the neutral of a dwelling service or main feeder be smaller than the hots, where it carries the
+    neutral load of 220.61 (WSZ-051). */
+if (table.neutral.status !== 'VERIFIED-2023') throw new Error('nec-310-12.json: the neutral rule is not verified');
+export const NEUTRAL_REF = table.neutral.ref;
+
 function rulePercent(prefix: string): number {
   const rule = table.rules_seen.find((r) => r.startsWith(prefix));
   const match = rule === undefined ? null : /not less than (\d+) percent of the/.exec(rule);

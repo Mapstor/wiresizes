@@ -40,6 +40,7 @@ import { TERMINATION_RULES } from '@/lib/verified/nec-110-14c';
 import { NEXT_SIZE_UP_MAX_A, max240_4D } from '@/lib/verified/nec-240-4-d';
 import { CONTINUOUS_LOAD_PERCENT, VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-continuous-load-2023';
 import { BURIAL_METHODS } from '@/lib/verified/nec-300-5';
+import { SE_CABLE_DOMAIN, seRef } from '@/lib/verified/nec-338';
 import { DISCONNECT_MIN_A } from '@/lib/verified/nec-separate-buildings';
 
 // /calculators/garage-subpanel-calculator (WSZ-008f; spec: research/page-specs-held.md "WSZ-008"; data gate BUILD since
@@ -72,6 +73,7 @@ const GND = 'nec-250-grounding';
 const OUT = 'nec-feeders-outbuildings';
 const SEP = 'nec-250-32';
 const BURY = 'nec-300-5-burial';
+const SE = SE_CABLE_DOMAIN;
 const RES = 'conductor-resistance-20c';
 const LOAD = 'nec-continuous-load';
 const LC = 'nec-220-load-calcs';
@@ -483,6 +485,17 @@ export default function GarageSubpanelCalculatorPage() {
               </p>
             </div>
             <div className="space-y-1.5">
+              <h3 className={H3}>Can SER cable go underground to a detached garage?</h3>
+              <p className={P} data-src={SE}>
+                No, not even in conduit: the 2023 NEC does not allow Type SE cable underground, with or without a raceway ({seRef('underground')}).
+                Inside a building it may feed a subpanel, and the service entrance page lists{' '}
+                <Link href="/calculators/service-entrance-calculator#ser-cable" className={LINK}>
+                  its sizes and amps
+                </Link>
+                .
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <h3 className={H3}>Can I run three wires to a detached garage?</h3>
               <p className={P} data-src={SEP}>
                 Not for a new feeder. Under 250.32(B)(1) an equipment grounding conductor runs with it, and the neutral is not connected to it at the
@@ -529,7 +542,7 @@ export default function GarageSubpanelCalculatorPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[AMP, TERM, OCPD, SMALL, GND, SEP, OUT, BURY, LC, RES, LOAD]}
+              domains={[AMP, TERM, OCPD, SMALL, GND, SEP, OUT, BURY, SE, LC, RES, LOAD]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}

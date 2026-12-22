@@ -27,8 +27,8 @@ interface GoldenCase {
 }
 const cases = golden.cases as unknown as GoldenCase[];
 const ROUTE = '/guides/wire-size-for-200-amp';
-// Annex C and the three utilities since the conduit section (WSZ-049)
-const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'conductor-resistance-20c', 'awg-geometry', 'nec-ch9-fill', 'utility-pge-063927', 'utility-idaho-power-conduit', 'utility-pse-1218'];
+// Annex C and the three utilities since the conduit section (WSZ-049); the SER cable list and Article 338 since WSZ-051
+const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'conductor-resistance-20c', 'awg-geometry', 'nec-ch9-fill', 'utility-pge-063927', 'utility-idaho-power-conduit', 'utility-pse-1218', 'mfr-southwire-ser', 'nec-338-se-cable'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 /** A source file with its comments removed, so a test reads only what renders or runs. */
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
@@ -103,7 +103,7 @@ describe('WSZ-008c sources and wording', () => {
   const registry = parseCsv(read('../research/data-sources.csv')) as Record<string, string>[];
   const pageMap = parseCsv(read('../research/page-map.csv')) as Record<string, string>[];
 
-  it('the twelve sources agree on /methodology, the registry and the page map', () => {
+  it('the fourteen sources agree on /methodology, the registry and the page map', () => {
     const listed = METHODOLOGY_SECTIONS.filter((s) => s.citedOn.includes(ROUTE)).map((s) => s.domain);
     assert.deepEqual([...listed].sort(), [...CITED].sort());
     const terminals = METHODOLOGY_SECTIONS.find((s) => s.domain === 'nec-110-14c');
