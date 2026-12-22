@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Val } from '@/components/content/Val';
+import { phoneText } from '@/components/look/phone-text';
 import { RUN_COPPER } from '@/components/look/RunBars';
 import { ENGINE_ID, siEntered, siValue } from '@/lib/calculations/resistor-circuits';
 import type { CircuitResult, DroppingResistor, Quantity } from '@/lib/calculations/resistor-circuits';
@@ -24,10 +25,14 @@ export function Si({ v, q, entered = false, svg = false }: { v: number; q: Quant
   return <Val v={s.v} unit={s.unit} src={entered ? 'input' : CALC} format={s.format} svg={svg} />;
 }
 
-const siText = (v: number, q: Quantity) => {
-  const s = siValue(v, q);
+const siText = (v: number, q: Quantity, entered = false) => {
+  const s = entered ? siEntered(v, q) : siValue(v, q);
   return withUnit(s.v, s.unit, s.format);
 };
+
+/** How wide a label runs, at most: Archivo's figures and units measured in the browser, bold and regular. */
+const boldWidth = (text: string, size: number) => text.length * size * 0.62;
+const lightWidth = (text: string, size: number) => text.length * size * 0.53;
 
 /** A resistor's zigzag along a horizontal line, from x0 to x1, or down a vertical one. */
 function zigzag(from: number, to: number, across: number, amplitude: number, vertical = false): string {
@@ -75,6 +80,13 @@ interface DrawingSize {
   alone?: boolean;
 }
 
+/** Small text and values of the narrow drawing: 13 px or more on a 320 px screen, and no larger than the text beside one that stands alone. */
+const NOTE = phoneText(340);
+const VALUE = NOTE + 0.6;
+/** The most the wide drawing's text grows to when its column narrows (globals.css .fit-text): the room its labels need. */
+const NOTE_GROWN = 18.4;
+const VALUE_GROWN = 21.1;
+
 /** Which of a pair of drawings shows; one that stands alone always does. */
 const showing = ({ narrow, alone }: DrawingSize) => clsx('h-auto w-full font-display', !alone && (narrow ? 'swap-md-narrow' : 'swap-md-wide'));
 
@@ -86,12 +98,13 @@ function Stairs({ id: name, sourceV, stairs, title, narrow, alone }: { id: strin
   const floor = narrow ? 206 : 288;
   const row = narrow ? 238 : 326;
   const n = stairs.length;
-  const size = narrow ? 14 : 17;
+  const size = narrow ? VALUE : 17;
+  const grown = narrow ? VALUE : VALUE_GROWN;
+  const small = narrow ? NOTE : 13;
   const flat = narrow ? (n > 5 ? 7 : 16) : n > 6 ? 14 : 34;
   const least = narrow ? 14 : 24;
   const total = stairs.reduce((sum, s) => sum + s.weight, 0);
   const y = (volts: number) => top + (1 - volts / sourceV) * (floor - top);
-  const wide = (text: string) => text.length * size * 0.58;
   /** The stairs with this margin on the right; each label starts a little right of the middle of its fall. */
   const layout = (margin: number) => {
     const room = W - left - margin - flat * (n + 1) - least * n;
@@ -109,14 +122,17 @@ function Stairs({ id: name, sourceV, stairs, title, narrow, alone }: { id: strin
   // the last label needs room before the edge of the drawing
   const usual = narrow ? 10 : 24;
   const last = layout(usual)[n - 1];
-  const right = usual + Math.max(0, last.labelX + wide(siText(last.volts, 'V')) + 4 - W);
+  const right = usual + Math.max(0, last.labelX + boldWidth(siText(last.volts, 'V'), grown) + 4 - W);
   const placed = layout(right);
   const level = placed[n - 1].low;
   const id = `${name}-${narrow ? 'narrow' : 'wide'}`;
   const path = `M${left},${y(sourceV).toFixed(1)}${placed.map((p) => `L${p.from.toFixed(1)},${y(p.high).toFixed(1)}L${p.to.toFixed(1)},${y(p.low).toFixed(1)}`).join('')}L${W - right},${y(level).toFixed(1)}`;
-  const drops = fitting(placed.map((p, k) => ({ key: k, rank: p.volts, x: p.labelX, y: (y(p.high) + y(p.low)) / 2, w: wide(siText(p.volts, 'V')) })));
+  const fit = (at: number) =>
+    fitting(placed.map((p, k) => ({ key: k, rank: p.volts, x: p.labelX, y: (y(p.high) + y(p.low)) / 2, w: boldWidth(siText(p.volts, 'V'), at) })));
+  const drops = fit(size);
+  const kept = fit(grown);
   const pitch = Math.min(...placed.map((p, k) => (k === 0 ? Infinity : (p.from + p.to) / 2 - (placed[k - 1].from + placed[k - 1].to) / 2)), W);
-  const notes = pitch >= (narrow ? 58 : 66);
+  const notes = pitch >= 66;
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -128,9 +144,9 @@ function Stairs({ id: name, sourceV, stairs, title, narrow, alone }: { id: strin
       data-src={CALC}
     >
       <title id={`${id}-title`}>{title}</title>
-      <text x={left} y={narrow ? 24 : 28} fontSize={narrow ? 17 : 21} fontWeight={800} fill={INK}>
+      <text x={left} y={narrow ? 24 : 28} fontSize={narrow ? 19 : 21} fontWeight={800} fill={INK}>
         <Val v={sourceV} unit="V" src="input" svg />
-        <tspan fontSize={narrow ? 13 : 14} fontWeight={400} fill={MUTED}>
+        <tspan fontSize={narrow ? NOTE : 14} fontWeight={400} fill={MUTED}>
           {' '}
           from the source
         </tspan>
@@ -142,7 +158,7 @@ function Stairs({ id: name, sourceV, stairs, title, narrow, alone }: { id: strin
           <line x1={p.to} x2={p.to} y1={y(p.low)} y2={row - 12} />
         </g>
       ))}
-      <text x={left} y={floor - 7} fontSize={13} fill={MUTED} style={HALO}>
+      <text x={left} y={floor - 7} fontSize={small} fill={MUTED} style={HALO}>
         <Val v={0} unit="V" src={CALC} svg />
       </text>
       <path
@@ -158,7 +174,16 @@ function Stairs({ id: name, sourceV, stairs, title, narrow, alone }: { id: strin
       {placed.map(
         (p, k) =>
           drops.has(k) && (
-            <text key={k} x={p.labelX} y={(y(p.high) + y(p.low)) / 2 - (narrow ? 7 : 10)} fontSize={size} fontWeight={800} fill={INK} style={HALO}>
+            <text
+              key={k}
+              className={kept.has(k) ? undefined : 'fit-spare'}
+              x={p.labelX}
+              y={(y(p.high) + y(p.low)) / 2 - (narrow ? 7 : 10)}
+              fontSize={size}
+              fontWeight={800}
+              fill={INK}
+              style={HALO}
+            >
               <Si v={p.volts} q="V" svg />
             </text>
           ),
@@ -181,12 +206,12 @@ function Stairs({ id: name, sourceV, stairs, title, narrow, alone }: { id: strin
         ))}
       </g>
       {placed.map((p, k) => (
-        <text key={k} x={(p.from + p.to) / 2} y={row + (narrow ? 26 : 32)} textAnchor="middle" fontSize={13} fill={MUTED}>
+        <text key={k} x={(p.from + p.to) / 2} y={row + (narrow ? 27 : 32)} textAnchor="middle" fontSize={small} fill={MUTED}>
           <tspan fontWeight={700} fill={INK}>
             {p.name}
           </tspan>
           {notes && (
-            <tspan x={(p.from + p.to) / 2} dy={17}>
+            <tspan x={(p.from + p.to) / 2} dy="1.25em">
               {p.note}
             </tspan>
           )}
@@ -207,7 +232,7 @@ export function SeriesDrawing({ circuit, id = 'stairs' }: { circuit: CircuitResu
   }));
   const title = `The voltage around a series circuit: ${circuit.each.map((r, k) => `${siText(r.volts, 'V')} across R${k + 1}`).join(', ')}`;
   return (
-    <div>
+    <div className="fit-text">
       <Stairs id={id} sourceV={circuit.volts} stairs={stairs} title={title} narrow={false} />
       <Stairs id={id} sourceV={circuit.volts} stairs={stairs} title={title} narrow />
     </div>
@@ -228,7 +253,7 @@ export function DroppingDrawing({ drop, id = 'dropping', alone = false }: { drop
   ];
   const title = `A ${siText(drop.ohms, 'Ω')} resistor takes ${siText(drop.dropV, 'V')} and leaves ${siText(drop.loadV, 'V')} for the ${drop.kind === 'led' ? 'LED' : 'load'}`;
   return (
-    <div>
+    <div className="fit-text">
       {!alone && <Stairs id={id} sourceV={drop.supplyV} stairs={stairs} title={title} narrow={false} />}
       <Stairs id={id} sourceV={drop.supplyV} stairs={stairs} title={title} narrow alone={alone} />
     </div>
@@ -241,29 +266,38 @@ function Branches({ id: name, circuit, narrow, alone }: { id: string; circuit: C
   const top = narrow ? 58 : 74;
   const home = narrow ? 26 : 50;
   const n = circuit.each.length;
-  const firstX = narrow ? 76 : 160;
-  const lastX = W - (narrow ? 70 : 104);
-  const pitch = n === 1 ? 0 : Math.min(narrow ? 120 : 240, (lastX - firstX) / (n - 1));
+  const size = narrow ? VALUE : 17;
+  const small = narrow ? NOTE : 13;
+  const grown = narrow ? VALUE : VALUE_GROWN;
+  const smallGrown = narrow ? NOTE : NOTE_GROWN;
+  const gap = narrow ? 13 : 20;
+  const labels = circuit.each.map((r, k) =>
+    Math.max(boldWidth(siText(r.amps, 'A'), grown), lightWidth(`R${k + 1}, ${siText(r.ohms, 'Ω', true)}`, smallGrown)),
+  );
+  const firstX = narrow ? 76 : 140;
+  const between = (last: number) => (n === 1 ? 0 : Math.min(narrow ? 120 : 240, (last - firstX) / (n - 1)));
+  // each current stands beside its branch, or in two rows under them when the branches stand too close for that
+  const besideX = W - gap - labels[n - 1] - 4;
+  const beside = labels.slice(0, -1).every((w) => gap + w + 8 <= between(besideX));
+  const lastX = beside ? besideX : W - (narrow ? 38 : 60);
+  const pitch = between(lastX);
   const x = (k: number) => (n === 1 ? (firstX + lastX) / 2 : firstX + k * pitch);
   const widest = narrow ? 8 : 12;
   const thick = (amps: number) => 1.6 + (amps / circuit.totalAmps) * (widest - 1.6);
   const beyond = (k: number) => circuit.each.slice(k).reduce((sum, r) => sum + r.amps, 0);
-  const beside = pitch === 0 || pitch >= (narrow ? 80 : 104);
-  // currents beside the branches, or in two rows under them when the branches stand close
   const bottom = beside ? H - (narrow ? 20 : 34) : narrow ? 236 : 326;
   const mid = (top + bottom) / 2;
   const half = narrow ? 30 : 42;
-  const size = narrow ? 14 : 17;
   const under = fitting(
     circuit.each.map((r, k) => ({
       key: k,
       rank: r.amps,
-      x: x(k) - siText(r.amps, 'A').length * 3.9,
-      y: k % 2 ? 18 : 0,
-      w: siText(r.amps, 'A').length * 7.8,
+      x: x(k) - boldWidth(siText(r.amps, 'A'), smallGrown) / 2,
+      y: k % 2 ? 19 : 0,
+      w: boldWidth(siText(r.amps, 'A'), smallGrown),
     })),
   );
-  const names = fitting(circuit.each.map((_, k) => ({ key: k, rank: -k, x: x(k) - 9, y: 0, w: 18 })));
+  const names = fitting(circuit.each.map((_, k) => ({ key: k, rank: -k, x: x(k) - smallGrown * 0.8, y: 0, w: smallGrown * 1.6 })));
   const id = `${name}-${narrow ? 'narrow' : 'wide'}`;
   const flow = (amps: number) => ({ animationDuration: `${(0.6 / Math.max(amps / circuit.totalAmps, 0.08)).toFixed(2)}s` });
   const line = (key: string, d: string, amps: number) => (
@@ -293,9 +327,9 @@ function Branches({ id: name, circuit, narrow, alone }: { id: string; circuit: C
       <title id={`${id}-title`}>
         {`Resistors in parallel: each has the full ${circuit.volts} V; ${circuit.each.map((r, k) => `${siText(r.amps, 'A')} through R${k + 1}`).join(', ')}`}
       </title>
-      <text x={narrow ? 10 : 24} y={narrow ? 24 : 28} fontSize={narrow ? 17 : 21} fontWeight={800} fill={INK}>
+      <text x={narrow ? 10 : 24} y={narrow ? 24 : 28} fontSize={narrow ? 19 : 21} fontWeight={800} fill={INK}>
         <Val v={circuit.volts} unit="V" src="input" svg />
-        <tspan fontSize={narrow ? 13 : 14} fontWeight={400} fill={MUTED}>
+        <tspan fontSize={narrow ? NOTE : 14} fontWeight={400} fill={MUTED}>
           {' '}
           across every resistor
         </tspan>
@@ -316,19 +350,19 @@ function Branches({ id: name, circuit, narrow, alone }: { id: string; circuit: C
         <g key={k}>
           <path d={zigzag(mid - half, mid + half, x(k), narrow ? 7 : 10, true)} fill="none" stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
           {beside ? (
-            <text x={x(k) + (narrow ? 13 : 20)} y={mid - 4} fontSize={size} fontWeight={800} fill={INK} style={HALO}>
+            <text x={x(k) + gap} y={mid - 4} fontSize={size} fontWeight={800} fill={INK} style={HALO}>
               <Si v={r.amps} q="A" svg />
-              <tspan x={x(k) + (narrow ? 13 : 20)} dy={18} fontSize={13} fontWeight={400} fill={MUTED}>
+              <tspan x={x(k) + gap} dy="1.3em" fontSize={small} fontWeight={400} fill={MUTED}>
                 R{k + 1}, <Si v={r.ohms} q="Ω" entered svg />
               </tspan>
             </text>
           ) : under.has(k) ? (
-            <text x={x(k)} y={bottom + (k % 2 ? 40 : 23)} textAnchor="middle" fontSize={13} fontWeight={700} fill={INK}>
+            <text x={x(k)} y={bottom + (k % 2 ? 43 : 24)} textAnchor="middle" fontSize={small} fontWeight={700} fill={INK}>
               <Si v={r.amps} q="A" svg />
             </text>
           ) : null}
           {!beside && names.has(k) && (
-            <text x={x(k)} y={top - 11} textAnchor="middle" fontSize={13} fontWeight={700} fill={INK}>
+            <text x={x(k)} y={top - 11} textAnchor="middle" fontSize={small} fontWeight={700} fill={INK}>
               R{k + 1}
             </text>
           )}
@@ -341,7 +375,7 @@ function Branches({ id: name, circuit, narrow, alone }: { id: string; circuit: C
 /** The branches of a parallel circuit. */
 export function ParallelDrawing({ circuit, id = 'branches', alone = false }: { circuit: CircuitResult; id?: string; alone?: boolean }) {
   return (
-    <div>
+    <div className="fit-text">
       {!alone && <Branches id={id} circuit={circuit} narrow={false} />}
       <Branches id={id} circuit={circuit} narrow alone={alone} />
     </div>

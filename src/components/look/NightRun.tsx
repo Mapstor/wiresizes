@@ -1,9 +1,10 @@
 // A lighting run drawn at night (WSZ-053; DESIGN.md "Night Run"): the cable leaves the transformer at its voltage and falls to
 // every light, thickest where it carries the most current, and each light hangs at the height of the voltage it gets. A light
 // below the reader's lowest voltage is drawn unlit. The lights and the cable move to their new places when an input changes
-// (globals.css .night-*; still under reduced motion). A wide and a narrow drawing swap at 768 px, so the text stays at 13 px.
+// (globals.css .night-*; still under reduced motion). A wide and a narrow drawing swap at 768 px, so the text stays at 13 px or more.
 import { clsx } from 'clsx';
 import { Val } from '@/components/content/Val';
+import { phoneText } from '@/components/look/phone-text';
 import { ENGINE_ID, LIGHT_DECIMALS, lightShown } from '@/lib/calculations/lighting-run';
 import type { LightRun } from '@/lib/calculations/lighting-run';
 import { formatValue } from '@/lib/calculations/format';
@@ -53,8 +54,13 @@ function Plot({ run, lowestV, narrow, id: name = 'night' }: NightRunProps & { na
   const pw = W - left - right;
   const x = (ft: number) => left + (ft / run.cableFt) * pw;
   const y = (volts: number) => top + ((high - Math.max(volts, low)) / (high - low)) * ph;
+  const small = narrow ? phoneText(W) : 13;
   const spacing = run.lights.length > 1 && !group ? x(run.lights[1].ft) - x(run.lights[0].ft) : pw;
-  const labels = labelled(run.lights.length, Math.max(1, Math.ceil(60 / spacing)));
+  const step = Math.max(1, Math.ceil((narrow ? 68 : 60) / spacing));
+  const labels = labelled(run.lights.length, step);
+  // in a narrower column the wide drawing's text grows (globals.css .fit-text), and only every tight-th label has the room
+  const kept = narrow ? labels : labelled(run.lights.length, step * Math.max(1, Math.ceil(76 / (spacing * step))));
+  const spare = (k: number) => (kept.has(k) ? undefined : 'fit-spare');
   const radius = Math.min(narrow ? 30 : 44, 14 + spacing * 0.42);
   const id = `${name}-${narrow ? 'narrow' : 'wide'}`;
   const widest = narrow ? 5 : 7;
@@ -89,14 +95,14 @@ function Plot({ run, lowestV, narrow, id: name = 'night' }: NightRunProps & { na
 
       <g className="night-level" style={{ transform: `translateY(${y(lowestV).toFixed(1)}px)` }}>
         <line x1={0} x2={W} y1={0} y2={0} stroke={PALE} strokeWidth={1} strokeDasharray="2 5" />
-        <text x={early ? W - 10 : left - 8} y={early ? -8 : 17} textAnchor={early ? 'end' : 'start'} fontSize={13} fill={PALE}>
+        <text x={early ? W - 10 : left - 8} y={early ? -8 : narrow ? 19 : 17} textAnchor={early ? 'end' : 'start'} fontSize={small} fill={PALE}>
           <Val v={lowestV} unit="V" src="input" svg />, your lowest
         </text>
       </g>
 
-      <text x={left - 8} y={27} fontSize={narrow ? 15 : 17} fontWeight={700} fill="#ffffff">
+      <text x={left - 8} y={27} fontSize={narrow ? 17.5 : 17} fontWeight={700} fill="#ffffff">
         <Val v={supply} unit="V" src="input" svg />
-        <tspan fontSize={narrow ? 13 : 14} fontWeight={400} fill={PALE}>
+        <tspan fontSize={narrow ? small : 14} fontWeight={400} fill={PALE}>
           {' '}
           at the transformer
         </tspan>
@@ -137,9 +143,10 @@ function Plot({ run, lowestV, narrow, id: name = 'night' }: NightRunProps & { na
               />
               {labels.has(k) && (
                 <text
+                  className={spare(k)}
                   x={-7}
                   y={narrow ? -13 : -17}
-                  fontSize={narrow ? 13 : 14}
+                  fontSize={narrow ? small : 14}
                   fontWeight={k === run.lights.length - 1 ? 700 : 500}
                   fill="#ffffff"
                   style={lit(light.volts) ? undefined : HALO}
@@ -180,7 +187,7 @@ function Plot({ run, lowestV, narrow, id: name = 'night' }: NightRunProps & { na
             <text
               x={2}
               y={narrow ? -14 : -20}
-              fontSize={narrow ? 13 : 15}
+              fontSize={narrow ? small : 15}
               fontWeight={700}
               fill="#ffffff"
               style={lit(run.last.volts) ? undefined : HALO}
@@ -194,9 +201,9 @@ function Plot({ run, lowestV, narrow, id: name = 'night' }: NightRunProps & { na
       <line x1={left} x2={W - 14} y1={H - bottom + 14} y2={H - bottom + 14} stroke="#57514c" strokeWidth={1} />
       {run.lights.map((light, k) =>
         labels.has(k) && (!group || k === 0) ? (
-          <g key={k}>
+          <g key={k} className={spare(k)}>
             <line x1={x(light.ft)} x2={x(light.ft)} y1={H - bottom + 10} y2={H - bottom + 18} stroke={PALE} strokeWidth={1} />
-            <text x={x(light.ft)} y={H - bottom + 34} textAnchor="middle" fontSize={13} fill={PALE}>
+            <text x={x(light.ft)} y={H - bottom + 34} textAnchor="middle" fontSize={small} fill={PALE}>
               <Val v={light.ft} unit="ft" src={CALC} format={{ upTo: 1 }} svg />
             </text>
           </g>
@@ -208,7 +215,7 @@ function Plot({ run, lowestV, narrow, id: name = 'night' }: NightRunProps & { na
 
 export function NightRun(props: NightRunProps) {
   return (
-    <div className={props.className}>
+    <div className={clsx('fit-text', props.className)}>
       <Plot {...props} narrow={false} />
       <Plot {...props} narrow />
     </div>

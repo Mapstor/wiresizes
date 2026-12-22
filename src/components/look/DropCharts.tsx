@@ -128,7 +128,7 @@ function DistancePlot({ narrow }: { narrow: boolean }) {
 /** The drop of a 120 V, 20 A copper circuit against its length, one line per size, with the notes' 3 % and 5 %. */
 export function DropByDistanceChart() {
   return (
-    <div>
+    <div className="fit-text">
       <DistancePlot narrow={false} />
       <DistancePlot narrow />
     </div>
@@ -164,7 +164,7 @@ function BudgetPlot({ narrow }: { narrow: boolean }) {
       {[0, 1].map((i) => (
         <g key={i}>
           <line x1={xs[i] + box / 2} x2={xs[i + 1] - box / 2} y1={y0} y2={y0} stroke={i === 0 ? '#a95a26' : '#c8803f'} strokeWidth={i === 0 ? 8 : 5} pathLength={1} className="viz-draw" />
-          <text x={(xs[i] + xs[i + 1]) / 2} y={y0 - 34} textAnchor="middle" fontSize={narrow ? 13 : 15} fill={INK}>
+          <text x={(xs[i] + xs[i + 1]) / 2} y={y0 - (narrow ? 34 : 38)} textAnchor="middle" fontSize={narrow ? 13 : 15} fill={INK}>
             {i === 0 ? 'Feeder' : 'Branch circuit'}
           </text>
           <text x={(xs[i] + xs[i + 1]) / 2} y={y0 - 14} textAnchor="middle" fontSize={narrow ? 13 : 15} fontWeight={700} fill={INK}>
@@ -210,7 +210,7 @@ function BudgetPlot({ narrow }: { narrow: boolean }) {
 /** Service, panel and farthest outlet: 3 % on either run, 5 % on the two together. */
 export function DropBudgetDiagram() {
   return (
-    <div>
+    <div className="fit-text">
       <BudgetPlot narrow={false} />
       <BudgetPlot narrow />
     </div>
@@ -278,7 +278,7 @@ function LimitsPlot({ bars, src, narrow }: { bars: LimitBar[]; src: string; narr
 /** One bar per provision: solid where it binds, hatched where it is advice. */
 export function DropLimitsChart({ bars, src }: { bars: LimitBar[]; src: string }) {
   return (
-    <div>
+    <div className="fit-text">
       <LimitsPlot bars={bars} src={src} narrow={false} />
       <LimitsPlot bars={bars} src={src} narrow />
     </div>
