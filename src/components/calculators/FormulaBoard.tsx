@@ -273,7 +273,8 @@ export function FormulaBoard() {
               .{' '}
               {!ampacity.ok ? (
                 <>
-                  This size is also too small for the current: NEC Table 310.16 gives it <Val v={ampacity.allowedA ?? 0} unit="A" src={AMP} />.{' '}
+                  This size is also too small for the current: with <Val v={75} unit="°C" src={AMP} /> terminals the NEC allows it{' '}
+                  <Val v={ampacity.allowedA ?? 0} unit="A" src={CALC} />.{' '}
                 </>
               ) : null}
               {asShown(run.vdPct) <= NOTE_PCT && ampacity.ok ? (
