@@ -131,8 +131,11 @@
     margin: 0;
   }
 
-  html {
-    scroll-behavior: smooth;
+  /* only a jump within the page glides, not a page change and not Back (PageJumps, WSZ-056) */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-glide] {
+      scroll-behavior: smooth;
+    }
   }
 
   /* no paragraph ends on one lonely word, where the browser can help it (WSZ-049) */

@@ -451,3 +451,15 @@ describe('every list the pages belong to', () => {
     }
   });
 });
+
+describe('a followed link opens the next page at its top, and Back returns at once', () => {
+  it('smooth scrolling is on only for jumps within a page, and never for readers who asked for less motion', () => {
+    const layout = read('../src/app/layout.tsx');
+    assert.match(layout, /<html lang="en" data-scroll-behavior="smooth"/);
+    assert.match(layout, /<PageJumps \/>/);
+    const css = read('../src/app/globals.css');
+    assert.equal(css.split('scroll-behavior:').length, 2, 'one rule');
+    assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*html\[data-glide\] \{\s*scroll-behavior: smooth;/);
+    assert.match(read('../src/components/layout/PageJumps.tsx'), /const GLIDE = 'data-glide'/);
+  });
+});
