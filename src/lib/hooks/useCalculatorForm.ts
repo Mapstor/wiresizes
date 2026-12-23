@@ -144,11 +144,12 @@ export function bringToTop(element: HTMLElement | null) {
 
 /**
  * Moves the page down until `last` shows, but never so far that `first` goes under the site header: what a press on an answer
- * brings, its reason and the next button, comes into sight.
+ * brings, its reason and the next button, comes into sight, above the cookie banner while that is open.
  */
 export function bringIntoSight(first: HTMLElement | null, last: HTMLElement | null) {
   if (!first || !last) return;
-  const below = last.getBoundingClientRect().bottom + 16 - window.innerHeight;
+  const floor = document.querySelector('[data-cookie-banner]')?.getBoundingClientRect().top ?? window.innerHeight;
+  const below = last.getBoundingClientRect().bottom + 16 - floor;
   const room = first.getBoundingClientRect().top - siteHeaderHeight() - 12;
   if (below > 0 && room > 0) moveBy(Math.min(below, room));
 }

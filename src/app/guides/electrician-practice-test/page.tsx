@@ -65,7 +65,7 @@ const ROUTE = '/guides/electrician-practice-test';
 const URL = `https://wiresizes.com${ROUTE}`;
 const TITLE = 'Free Electrician Practice Test: Journeyman and Master';
 const DESCRIPTION =
-  'Free practice test for the journeyman and master electrician exams: 10, 25 or 50 questions on the 2023 NEC, every answer worked out. No sign-up. Prints with a key.';
+  'Free practice test for the journeyman and master electrician exams on the 2023 NEC: 10, 25 or 50 questions, every answer worked out, printable, no sign-up.';
 
 export const metadata: Metadata = {
   title: TITLE,

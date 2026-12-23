@@ -304,7 +304,7 @@ export default function BoxFillCalculatorPage() {
               <BoxFillBars />
             </Figure>
             <p className={P}>
-              Learning for an exam? Try <PracticeLink topics={['boxes']}>ten practice questions on boxes</PracticeLink>, pull boxes among them.
+              Studying for an exam? Try <PracticeLink topics={['boxes']}>ten practice questions on boxes</PracticeLink>, pull boxes among them.
             </p>
           </section>
 

@@ -191,7 +191,7 @@ export default function OhmsLawPage() {
               I = V ÷ R = {I(TWELVE.current)}; P = V² ÷ R = {W(TWELVE.power)}.
             </p>
             <p className={P}>
-              Learning for an exam? Here are <PracticeLink topics={['theory']}>ten practice questions on Ohm&apos;s law and power</PracticeLink>, with every answer worked out.
+              Studying for an exam? Here are <PracticeLink topics={['theory']}>ten practice questions on Ohm&apos;s law and power</PracticeLink>, with every answer worked out.
             </p>
           </section>
 
