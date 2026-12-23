@@ -31,6 +31,7 @@ import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { articleDates, formatDate } from '@/lib/page-dates';
+import { EXAMS_DOMAIN, STATE_EXAMS } from '@/lib/verified/electrician-exams';
 import {
   NEC_2026_DOMAIN,
   NEC_2026_EFFECTIVE,
@@ -664,7 +665,7 @@ export default function NecEditionByStatePage() {
         <p className={P}>
           A state&apos;s electrician exam can be on another edition than its building work. The{' '}
           <Link href="/guides/electrician-practice-test#exam" className={LINK}>
-            journeyman exams of 20 states
+            journeyman exams of <span data-src={EXAMS_DOMAIN}>{STATE_EXAMS.length} states</span>
           </Link>{' '}
           are listed with theirs beside the practice test.
         </p>
