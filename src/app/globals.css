@@ -947,6 +947,282 @@ table[data-aid] > tbody > tr[data-marked] > * {
 }
 
 /* Print styles */
+/* The practice test's panel (WSZ-058, DESIGN.md "The Panel"). One list of buttons: below 1024 px a row of ten small breakers, handle
+   up for on; from there up the breakers of the drawn panel, handle toward the middle for on. The drawing hides by visibility and
+   size on small screens, never by display, as the other animated drawings do (WSZ-025). */
+.panel-list {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  column-gap: 3px;
+}
+
+.panel-breaker {
+  display: flex;
+  width: 100%;
+  height: 60px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #111111;
+  cursor: pointer;
+}
+
+.look .panel-breaker:focus-visible {
+  outline-offset: -2px;
+}
+
+.panel-breaker[aria-current] {
+  background: #f5e3d3;
+}
+
+.panel-number {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.panel-body {
+  display: flex;
+  width: 24px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #8f877f;
+  background: #ffffff;
+}
+
+.panel-name {
+  display: none;
+}
+
+.panel-handle {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 22px;
+  border: 1.5px solid #8f877f;
+}
+
+.panel-handle > span {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 8px;
+  background: #8f877f;
+}
+
+.panel-breaker:hover .panel-body {
+  border-color: #111111;
+}
+
+.panel-breaker[data-state='chosen'] :is(.panel-body, .panel-handle) {
+  border-color: #111111;
+}
+
+.panel-breaker[data-state='chosen'] .panel-handle > span {
+  background: #111111;
+}
+
+.panel-breaker[data-state='right'] .panel-body {
+  border-color: #111111;
+  background: #111111;
+  color: #ffffff;
+}
+
+.panel-breaker[data-state='right'] .panel-handle {
+  border-color: #ffffff;
+}
+
+.panel-breaker[data-state='right'] .panel-handle > span {
+  background: #ffffff;
+}
+
+.panel-breaker:is([data-state='right'], [data-state='chosen']) .panel-handle > span {
+  transform: translateY(-11px);
+}
+
+.panel-breaker[data-state='wrong'] .panel-body {
+  border: 2.5px solid #111111;
+}
+
+.panel-breaker[data-state='wrong'] .panel-handle {
+  border-color: #111111;
+}
+
+.panel-breaker[data-state='wrong'] .panel-handle > span {
+  background: #111111;
+  transform: translateY(-5.5px);
+}
+
+.panel-live {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-handle > span {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .panel-live {
+    animation: viz-draw 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@media (max-width: 1023px) {
+  .panel-drawing,
+  .panel-main {
+    visibility: hidden;
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .panel-other {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    width: 360px;
+    height: var(--panel-h);
+  }
+
+  .panel-drawing {
+    position: absolute;
+    inset: 0;
+  }
+
+  .panel-main {
+    position: absolute;
+    top: 45px;
+    left: 50%;
+    display: flex;
+    width: 160px;
+    height: 54px;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(-50%);
+    background: #111111;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+
+  .panel-list {
+    position: absolute;
+    top: var(--top);
+    right: 37px;
+    left: 37px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4px;
+  }
+
+  .panel-breaker {
+    height: var(--row-h);
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .panel-number {
+    width: 19px;
+    font-size: 13px;
+    flex: none;
+    text-align: center;
+  }
+
+  .panel-body {
+    width: auto;
+    height: calc(var(--row-h) - 6px);
+    min-width: 0;
+    flex: 1;
+    justify-content: space-between;
+    padding: 0 4px 0 7px;
+  }
+
+  .panel-name {
+    display: block;
+    overflow: hidden;
+    color: #555555;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .panel-breaker:is([data-state='chosen'], [data-state='wrong'], [aria-current]) .panel-name {
+    color: #111111;
+  }
+
+  .panel-breaker[data-state='right'] .panel-name {
+    color: #ffffff;
+  }
+
+  .panel-handle {
+    width: 22px;
+    height: calc(100% - 9px);
+    max-height: 22px;
+    flex: none;
+  }
+
+  .panel-handle > span {
+    inset: 0 auto 0 0;
+    width: 8px;
+    height: auto;
+  }
+
+  .panel-breaker:is([data-state='right'], [data-state='chosen']) .panel-handle > span {
+    transform: translateX(11px);
+  }
+
+  .panel-breaker[data-state='wrong'] .panel-handle > span {
+    transform: translateX(5.5px);
+  }
+
+  .panel-list > li:nth-child(even) :is(.panel-breaker, .panel-body) {
+    flex-direction: row-reverse;
+  }
+
+  .panel-list > li:nth-child(even) .panel-body {
+    padding: 0 7px 0 4px;
+  }
+
+  .panel-list > li:nth-child(even) .panel-handle > span {
+    inset: 0 0 0 auto;
+  }
+
+  .panel-list > li:nth-child(even) .panel-breaker:is([data-state='right'], [data-state='chosen']) .panel-handle > span {
+    transform: translateX(-11px);
+  }
+
+  .panel-list > li:nth-child(even) .panel-breaker[data-state='wrong'] .panel-handle > span {
+    transform: translateX(-5.5px);
+  }
+
+  .panel[data-size-of='s'] .panel-body {
+    height: calc(var(--row-h) - 3px);
+  }
+
+  .panel[data-size-of='s'] .panel-name {
+    font-size: 13px;
+  }
+
+  .panel[data-size-of='s'] .panel-handle {
+    height: calc(100% - 5px);
+  }
+}
+
+/* Print: the test alone, questions first and the answers on pages of their own (WSZ-058). The sheet is a child of <body>. */
+.test-sheet {
+  display: none;
+}
+
 @media print {
   .no-print,
   .table-edge::after {
@@ -961,5 +1237,23 @@ table[data-aid] > tbody > tr[data-marked] > * {
   .card {
     box-shadow: none;
     border: 1px solid #ccc;
+  }
+}
+
+@media print {
+  html[data-print='test'] body > *:not(.test-sheet) {
+    display: none !important;
+  }
+
+  html[data-print='test'] .test-sheet {
+    display: block;
+  }
+
+  .test-sheet li {
+    break-inside: avoid;
+  }
+
+  .test-sheet .test-answers {
+    break-before: page;
   }
 }

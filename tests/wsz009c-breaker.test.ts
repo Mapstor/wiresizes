@@ -239,7 +239,7 @@ describe('WSZ-009c the route is back', () => {
     const route = ROUTES.find((r) => r.path === ROUTE);
     assert.ok(route);
     assert.equal(route.group, 'wire-sizing');
-    assert.deepEqual((PAGE_DATES as Record<string, { published: string; modified: string }>)[ROUTE], { published: '2026-11-15', modified: '2026-11-15' });
+    assert.deepEqual((PAGE_DATES as Record<string, { published: string; modified: string }>)[ROUTE], { published: '2026-11-15', modified: '2026-12-23' }); // WSZ-058: the line to the practice questions
     const withdrawals = readFileSync(join(process.cwd(), 'research', 'wsz002-withdrawals.csv'), 'utf8');
     assert.ok(!withdrawals.includes(`${ROUTE},`));
     const page = readFileSync(join(process.cwd(), 'src', 'app', 'calculators', 'circuit-breaker-calculator', 'page.tsx'), 'utf8');

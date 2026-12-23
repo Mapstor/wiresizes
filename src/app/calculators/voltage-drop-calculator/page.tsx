@@ -9,6 +9,7 @@ import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -310,6 +311,9 @@ export default function VoltageDropCalculatorPage() {
                 sizes battery, solar and lighting runs from the drop you allow.
               </p>
             </div>
+            <p className={P}>
+              For an exam you work it out by hand. Here are <PracticeLink topics={['drop']}>ten practice questions on voltage drop</PracticeLink>, with every answer worked out.
+            </p>
           </section>
 
           <section aria-labelledby="distance" className="space-y-5">

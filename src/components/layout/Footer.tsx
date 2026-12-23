@@ -61,6 +61,7 @@ const footerLinks = {
     { name: 'View All Guides', href: '/guides', isViewAll: true },
   ],
   resources: [
+    { name: 'Electrician Practice Test', href: '/guides/electrician-practice-test' },
     { name: 'NEC Edition by State', href: '/guides/nec-code-compliance' },
     { name: 'Voltage Drop Formula', href: '/guides/voltage-drop-formula' },
     { name: 'Three-Phase Voltage Drop', href: '/guides/three-phase-voltage-drop' },

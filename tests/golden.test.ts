@@ -47,6 +47,7 @@ import * as fillAreasEngine from '../src/lib/calculations/fill-areas';
 import * as pullSizeEngine from '../src/lib/calculations/pull-size';
 import * as burialDepthEngine from '../src/lib/calculations/burial-depth';
 import * as highLegEngine from '../src/lib/calculations/high-leg';
+import * as practiceTestEngine from '../src/lib/calculations/practice-test';
 import * as motorFlc from '../src/lib/calculations/motor-flc';
 import * as ohmsLaw from '../src/lib/calculations/ohms-law';
 import * as power from '../src/lib/calculations/power';
@@ -684,6 +685,7 @@ describe('engines', () => {
     'pull-size': pullSizeEngine,
     'burial-depth': burialDepthEngine,
     'high-leg': highLegEngine,
+    'practice-test': practiceTestEngine,
     'service-lookup': serviceLookup,
     'voltage-drop': voltageDrop,
     'nec-voltage-drop': necVoltageDrop,

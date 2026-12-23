@@ -8,6 +8,7 @@ import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -407,6 +408,9 @@ export default function ConduitFillChartPage() {
                 methodology page
               </Link>{' '}
               shows the arithmetic.
+            </p>
+            <p className={P}>
+              To practice reading the tables for an exam, take <PracticeLink topics={['conduit']}>ten questions on conduit</PracticeLink>.
             </p>
           </section>
 

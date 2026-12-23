@@ -3,7 +3,7 @@ ref,kind,edition,topic,domain,status,render_note
 310.15(B)(1)(1),table,2023,Ambient temperature correction factors (30 °C basis),nec-310-15-corrections,verified,Render as 'Table 310.15(B)(1)(1)'
 310.15(C)(1),table,2023,Adjustment factors for more than three current-carrying conductors,nec-310-15-corrections,verified,Render as 'Table 310.15(C)(1)'
 310.12,table,2023,Single-phase dwelling services and main power feeders (83% table),nec-310-12,verified,Section and table; 2026 label Table 310.12(A)
-250.66,table,2023,Grounding electrode conductor for AC systems,nec-250-grounding,verified,Render as 'Table 250.66'; do not state 250.66(A)/(B) limits
+250.66,table,2023,Grounding electrode conductor for AC systems,nec-250-grounding,verified,Render as 'Table 250.66'; the limits of 250.66(A) and (B) have rows of their own (WSZ-058)
 250.122,table,2023,Minimum size equipment grounding conductors,nec-250-grounding,verified,Render as 'Table 250.122'; don't state a 2026 relabel
 240.4(D),section,2023,Small-conductor overcurrent protection limits (2023-cycle SD SR-8285),nec-240-4-d,verified,"All eight items with their 2023 numbers; (D)(1) 18 AWG Cu, (D)(2) 16 AWG Cu and (D)(3) 14 AWG CCA only together with their conditions"
 240.4(D)(3),section,2023,14 AWG copper-clad aluminum (10 A),nec-240-4-d,verified,Only for 14 AWG CCA
@@ -204,3 +204,35 @@ Article 411,article,2023,Low-Voltage Lighting,nec-411,verified,Read whole as pub
 400.22(C),section,2023,"White, gray or, on appliance cords, light blue insulation",nec-cord-colors,verified,
 400.22(F),section,2023,"Ridges, grooves or white stripes outside",nec-cord-colors,verified,
 400.23,section,2023,"Green, or green with yellow stripes, for the ground of a cord only",nec-cord-colors,verified,
+210.8(A),section,2023,Ground-fault protection for receptacles in the listed places of a dwelling,nec-outlet-rules,verified,
+210.11(C)(1),section,2023,Two or more 20 A small-appliance branch circuits in a dwelling,nec-outlet-rules,verified,
+210.52(A)(1),section,2023,Receptacles along walls: no point more than 6 ft away,nec-outlet-rules,verified,
+210.52(C)(1),section,2023,Receptacles along kitchen countertops: no point more than 24 in away,nec-outlet-rules,verified,
+220.14(I),section,2023,180 VA for each receptacle yoke,nec-outlet-rules,verified,
+110.26(A)(1),table,2023,Depth of the working space by voltage to ground and condition,nec-working-space,verified,Render as Table 110.26(A)(1) or 110.26(A)(1)
+110.26(A)(2),section,2023,Width of the working space,nec-working-space,verified,
+110.26(A)(3),section,2023,Height of the working space,nec-working-space,verified,
+250.53(A)(2),section,2023,A second electrode unless a single rod measures 25 ohms or less,nec-ground-rods,verified,
+250.53(A)(3),section,2023,Two rods at least 6 ft apart,nec-ground-rods,verified,
+250.53(A)(4),section,2023,8 ft of a rod in contact with the soil,nec-ground-rods,verified,
+250.66(A),section,2023,"Conductor that goes only to rods, pipes or plates: not larger than 6 AWG copper or 4 AWG aluminum",nec-ground-rods,verified,
+250.66(B),section,2023,Conductor that goes only to a concrete-encased electrode: not larger than 4 AWG copper,nec-ground-rods,verified,
+334.30,section,2023,NM cable: secured every 4 1/2 ft and within 12 in of a box,nec-nm-support,verified,
+314.28(A)(2),section,2023,Size of a box for angle or U pulls,nec-emt-pull-box,verified,
+358.30(A),section,2023,EMT: fastened every 10 ft and within 3 ft of a box,nec-emt-pull-box,verified,
+300.4(A)(1),section,2023,Bored holes 1 1/4 in from the edge of the wood,nec-wiring-holes,verified,
+230.24(B),section,2023,Height of overhead service conductors above grade,nec-service-taps,verified,
+240.21(B)(1),section,2023,Feeder taps up to 10 ft,nec-service-taps,verified,
+450.3(B),table,2023,Largest overcurrent device for a transformer of 1000 V or less,nec-transformer-switch,verified,Render as Table 450.3(B)
+404.8(A),section,2023,Height of switch handles,nec-transformer-switch,verified,
+422.13,section,2023,Circuit of a storage water heater at 125 %,nec-appliance-circuits,verified,
+424.4(B),section,2023,Conductors of fixed electric heating at 125 %,nec-appliance-circuits,verified,
+430.24,section,2023,Conductors that supply several motors,nec-430-circuits,verified,
+430.32(A)(1),section,2023,Overload device of a motor from its nameplate current,nec-430-circuits,verified,
+430.52(C)(1),table,2023,"Largest breaker or fuse of a motor circuit, percent of the table current",nec-430-circuits,verified,Render as Table 430.52(C)(1)
+430.52(C)(1)(a),section,2023,Next higher standard rating allowed,nec-430-circuits,verified,
+Article 100,article,2023,"Definitions: in sight from, continuous load",nec-working-space,verified,
+310.12(A),section,2023,Service conductors of a dwelling: ampacity at least 83 % of the service rating (100 A through 400 A),nec-310-12,verified,"NFPA 2026-cycle CMP-6 public inputs, p. 30, base text of PI 1038"
+220.61(B)(1),section,2023,Neutral load of household ranges and dryers at 70 %,nec-220-load-calcs,verified,"NFPA 2026-cycle CMP-2 public inputs, p. 429 (PI 4311)"
+220.84(A),section,2023,Conditions of the optional method for multifamily dwellings,nec-220-load-calcs,verified,"NFPA 2026-cycle CMP-2 public inputs, p. 432 (PI 4311)"
+220.84(B),table,2023,Demand factors for three or more dwelling units,nec-220-load-calcs,verified,Render as Table 220.84(B)

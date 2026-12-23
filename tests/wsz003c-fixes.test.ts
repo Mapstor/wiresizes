@@ -10,8 +10,9 @@ import { attributionParts } from '../src/lib/verified/registry';
 
 describe('unit symbols', () => {
   it('withUnit takes every unit symbol of the list', () => {
-    // 22 since WSZ-006: m and km for the wire resistance calculator's metric lengths
-    assert.equal(UNIT_SYMBOLS.length, 39);
+    // 22 since WSZ-006: m and km for the wire resistance calculator's metric lengths; WSZ-053 added the small currents and
+    // powers of the resistor page, WSZ-058 square inches and inches spelled out
+    assert.equal(UNIT_SYMBOLS.length, 42);
     for (const unit of UNIT_SYMBOLS) assert.equal(withUnit(2, unit), `2 ${unit}`);
   });
 

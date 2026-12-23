@@ -6,6 +6,7 @@ import { CombinedSchema } from '@/components/seo/CombinedSchema';
 import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
 import { OhmsLawTool } from '@/components/calculators/OhmsLawTool';
@@ -188,6 +189,9 @@ export default function OhmsLawPage() {
             </h3>
             <p className={P} data-src={CALC}>
               I = V ÷ R = {I(TWELVE.current)}; P = V² ÷ R = {W(TWELVE.power)}.
+            </p>
+            <p className={P}>
+              Studying for an exam? Here are <PracticeLink topics={['theory']}>ten practice questions on Ohm&apos;s law and power</PracticeLink>, with every answer worked out.
             </p>
           </section>
 

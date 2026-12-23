@@ -1068,12 +1068,12 @@ electrical wire colors,1600,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 
 house wiring colors,1300,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",informational,wire-color-code,secondary,,auto,
 neutral wire color,1300,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",informational,wire-color-code,secondary,,auto,"SERP 2026-12-23: supplier blogs, a forum, allaboutcircuits, Mister Sparky, Leviton"
 wire color chart,1300,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",informational,wire-color-code,tertiary,,auto,
-journeyman electrical test,2400,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,primary,,queued,
-journeyman electrician practice test,1300,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,secondary,,auto,
-electrician practice exams,1000,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,secondary,,auto,
+journeyman electrical test,2400,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,primary,,verified-merge,
+journeyman electrician practice test,1300,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,secondary,,verified-merge,"SERP 2026-12-23: Google shows a practice quiz of its own (ten questions, made by AI) above the results; then prep sites that sell a course (tests.com, getlicenseready.com, voltexam.com, dakotaprep.com)"
+electrician practice exams,1000,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,secondary,,verified-merge,"KWP folds ""electrician practice test"" into it; SERP 2026-12-23: the same quiz by Google first"
 journeyman's exam,1000,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,secondary,,auto,
-nec practice questions,590,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,secondary,,auto,
-master electrician exam prep,480,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,secondary,,auto,
+nec practice questions,590,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,secondary,,verified-merge,"SERP 2026-12-23 for ""nec practice test"": an AI Overview that links sites, then the same prep sites"
+master electrician exam prep,480,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,secondary,,verified-merge,"SERP 2026-12-23 for ""master electrician practice test"": an AI Overview that links sites, then the same prep sites: one page for both licenses"
 electrical panel clearance,1000,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",informational,,discard,below-floor-backlog,na,
 extension cord gauge chart,880,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",informational,,discard,below-floor-backlog,na,
 speaker wire gauge chart,880,,,,"KWP read in Chrome 2026-12-22 (US, English, Dec 2025 to Nov 2026)",informational,,discard,below-floor-backlog,na,
@@ -1162,3 +1162,10 @@ light switch wire colors,140,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec
 old house wire colors,140,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",informational,wire-color-code,tertiary,,auto,
 romex wire color chart,140,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",informational,wire-color-code,tertiary,,auto,
 480v wire colors,110,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",informational,wire-color-code,tertiary,,auto,
+test for electrician,12100,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,tertiary,,auto,"broad: KWP groups electrician tests of every kind under it, the apprentices’ aptitude test included"
+free journeyman electrical practice test,880,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,tertiary,,auto,
+journeyman electrician exam prep,720,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,tertiary,,auto,
+ohms law practice problems,590,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,tertiary,,auto,"topic Ohm’s law of the test, and two of the worked problems"
+electrical exam prep,480,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,tertiary,,auto,
+master electrical exam,480,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,tertiary,,auto,
+series circuit practice problems,320,,,,"KWP read in Chrome 2026-12-23 (US, English, Dec 2025 to Nov 2026)",tool,electrician-practice-test,tertiary,,auto,"topic Ohm’s law of the test, and the first worked problem"

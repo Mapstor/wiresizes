@@ -60,6 +60,13 @@ import { FILL_NOTES, FILL_PERCENT, RACEWAYS } from '@/lib/verified/nec-annex-c';
 import { HIGH_LEG_CALC, deltaVolts } from '@/lib/calculations/high-leg';
 import { PLACE_VOLTS } from '@/lib/wire-colors';
 import { PHASE_OWNERS } from '@/lib/verified/phase-color-owners';
+import {
+  ANGLE_PULL, BORED_HOLE, CONTINUOUS_LOAD, COUNTERTOP_RECEPTACLES, EMT_SUPPORT, FOOTING_WIRE, FREE_CONDUCTOR, IN_SIGHT, MOTOR_DOMAIN, MOTOR_OVERLOAD, MOTOR_WIRE, NM_SUPPORT, RECEPTACLE_LOAD,
+  ROD_DEPTH, ROD_RESISTANCE, ROD_SPACING, ROD_WIRE, SERVICE_DROP, SMALL_APPLIANCE_CIRCUITS, SPACE_HEAT, SWITCH_HEIGHT, TAP_10_FT, TRANSFORMER_PRIMARY, WALL_RECEPTACLES, WATER_HEATER,
+  WORKING_DEPTH, WORKING_HEIGHT, WORKING_WIDTH,
+} from '@/lib/verified/nec-exam-rules';
+import { CALIFORNIA_PASS, STATE_EXAMS, TEXAS_PASS, TEXAS_TOPICS } from '@/lib/verified/electrician-exams';
+import { MAKERS } from '@/lib/calculations/practice-test';
 import { NEMA_CONFIGS } from '@/lib/verified/nema-receptacle-configs';
 import { AMPACITY_COLUMNS, TABLE_310_16_ROWS, TABLE_310_16_SIZES, TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
 import { NEC_2017_TABLE_DOMAIN, SAME_AMPACITIES } from '@/lib/verified/nec-2017-table';
@@ -181,6 +188,10 @@ const NO_AREAS = RACEWAYS.filter((r) => !MIXED_RACEWAYS.includes(r.id));
 if (NO_AREAS.map((r) => r.id).join() !== 'lfnc-c') throw new Error('methodology: the raceways without inside areas changed');
 // The high leg of a 120/240 V delta system (WSZ-057)
 const HIGH_LEG_EXAMPLE = deltaVolts(PLACE_VOLTS.delta.line);
+// The practice test (WSZ-058): how many kinds of questions it has, and the depths of 110.26(A)(1) it asks about
+const PRACTICE_KINDS = { all: MAKERS.length, calc: MAKERS.filter((m) => m.kind === 'calc').length };
+const [DEPTH_1, DEPTH_2, DEPTH_3] = WORKING_DEPTH.v.depth_ft['151-600'];
+const HARDEST_TOPIC = TEXAS_TOPICS[TEXAS_TOPICS.length - 1];
 const inch2 = (v: number, digits: number) => (
   <span className="whitespace-nowrap">
     <Num v={v} src={FILL_AREA_CALC} format={{ fixed: digits }} /> in²
@@ -317,6 +328,7 @@ const TOC = [
   METHODOLOGY_EXTRA_SECTIONS.hotTubMethod,
   METHODOLOGY_EXTRA_SECTIONS.acMethod,
   METHODOLOGY_EXTRA_SECTIONS.welderMethod,
+  METHODOLOGY_EXTRA_SECTIONS.practiceMethod,
   ...METHODOLOGY_SECTIONS.map(({ id, title, domain }) => ({ id, title, domain })),
   METHODOLOGY_EXTRA_SECTIONS.notCovered,
   METHODOLOGY_EXTRA_SECTIONS.errors,
@@ -340,7 +352,7 @@ const HP_EATON_LAST = (() => {
 })();
 
 export default function MethodologyPage() {
-  const { method, breakerMethod, loadMethod, rangeMethod, dryerMethod, hpMethod, garageMethod, boxFillMethod, conduitFillMethod, fillAreasMethod, rvMethod, wellPumpMethod, hotTubMethod, acMethod, welderMethod, notCovered, errors } = METHODOLOGY_EXTRA_SECTIONS;
+  const { method, breakerMethod, loadMethod, rangeMethod, dryerMethod, hpMethod, garageMethod, boxFillMethod, conduitFillMethod, fillAreasMethod, rvMethod, wellPumpMethod, hotTubMethod, acMethod, welderMethod, practiceMethod, notCovered, errors } = METHODOLOGY_EXTRA_SECTIONS;
   return (
     <div className={LOOK_PAGE}>
     <div className="container pb-16">
@@ -1036,6 +1048,35 @@ export default function MethodologyPage() {
               the manual&apos;s minimum wire.
             </li>
             <li>One welder on its own circuit, single phase, copper; no temperature or bundling correction.</li>
+          </Limits>
+        </section>
+
+        <section id={practiceMethod.id} data-src="calc:practice-test" aria-labelledby={`${practiceMethod.id}-title`} className="scroll-mt-24 space-y-4">
+          <h2 id={`${practiceMethod.id}-title`} className={H2}>
+            {practiceMethod.title}
+          </h2>
+          <p>
+            The{' '}
+            <Link href="/guides/electrician-practice-test" className={LINK}>
+              electrician practice test
+            </Link>{' '}
+            has {PRACTICE_KINDS.all} kinds of questions. In {PRACTICE_KINDS.calc} of them you work something out, in the other {PRACTICE_KINDS.all - PRACTICE_KINDS.calc} you look a rule up. None is copied from an exam or a book.
+          </p>
+          <ol className="list-decimal space-y-2 pl-6 marker:font-bold marker:text-cut-line">
+            <li>The six letters and digits in a test&apos;s link decide every random choice, so the same link always brings up the same test.</li>
+            <li>Each kind picks its values within limits that make sense for the job, such as a breaker size that exists and a run a house can have.</li>
+            <li>
+              The right answer comes from the same calculation the matching calculator or guide uses. A look-up question takes its answer from the rules in the sections below.
+            </li>
+            <li>
+              The three wrong answers are what a common mistake gives: a correction left out, a wrong column, the next size too low. Two answers that would look alike, or a wrong one that happens to be right, send the kind back
+              for new values.
+            </li>
+            <li>A mixed test has six questions to work out for every four to look up. Within each of the two, no topic comes twice until every topic has had its turn.</li>
+          </ol>
+          <Limits>
+            <li>An exception or an optional method counts only where the question names it.</li>
+            <li>The questions follow the topics that the exam bulletins list. They are not real exam questions, and a score here does not predict one there.</li>
           </Limits>
         </section>
 
@@ -2419,9 +2460,158 @@ export default function MethodologyPage() {
           </p>
           <SourceFacts s={section('nec-2017-430-22')} />
           <Limits>
-            <li>The section was not read in a later edition, so the page names the 2017 one.</li>
+            <li>
+              NFPA&apos;s own text of the section was not read in a later edition, so the page names the 2017 one. What newer papers say is under{' '}
+              <SectionLink domain="nec-430-circuits">Motor circuits, NEC 2023</SectionLink>.
+            </li>
             <li>Its rules for other duty cycles, multispeed and wye-start motors are not used.</li>
           </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-430-circuits">
+          <p data-src={MOTOR_DOMAIN}>
+            The practice test sizes a motor circuit in three steps. The conductors carry at least <Val v={MOTOR_WIRE.percent} unit="%" src={MOTOR_DOMAIN} /> of the motor&apos;s current in the NEC tables (430.22). The overload
+            device is set at up to <Val v={MOTOR_OVERLOAD.percent} unit="%" src={MOTOR_DOMAIN} /> of the current on the nameplate where the service factor is {MOTOR_OVERLOAD.serviceFactor} or more or the temperature rise{' '}
+            <Val v={MOTOR_OVERLOAD.riseC} unit="°C" src={MOTOR_DOMAIN} /> or less, and at up to <Val v={MOTOR_OVERLOAD.otherPercent} unit="%" src={MOTOR_DOMAIN} /> for other motors (430.32(A)(1)). The breaker follows Table 430.52(C)(1), and
+            where its value is not a standard rating the next higher one is allowed.
+          </p>
+          <p>
+            The breaker rule is read from public inputs to the 2026 edition, which reprint the 2023 text. For 430.22 and 430.32(A)(1) we read the 2017 edition and two articles that EC&amp;M wrote on the 2023 code; none of NFPA&apos;s
+            drafts of 2023 and none of its public inputs for 2026 touches the percentages.
+          </p>
+          <SourceFacts s={section('nec-430-circuits')} />
+          <Limits>
+            <li>Other duty cycles, multispeed motors and wye-start motors are not used.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-outlet-rules">
+          <p data-src="nec-outlet-rules">
+            In the living rooms, bedrooms and other rooms the section lists, no point along a wall is more than <Val v={WALL_RECEPTACLES.v.max_ft_from_receptacle} unit="ft" src="nec-outlet-rules" /> from a receptacle (210.52(A)(1)). Along a kitchen countertop the limit is{' '}
+            <Val v={COUNTERTOP_RECEPTACLES.v.max_in_from_receptacle} unit="inches" src="nec-outlet-rules" /> (210.52(C)(1)). A home has at least two <Val v={SMALL_APPLIANCE_CIRCUITS.v.amps} unit="A" src="nec-outlet-rules" />{' '}
+            small-appliance circuits (210.11(C)(1)), and a receptacle outside the small-appliance and laundry circuits counts for <Val v={RECEPTACLE_LOAD.v.va_per_yoke} unit="VA" src="nec-outlet-rules" /> per yoke (220.14(I)). Section
+            210.8(A) names the places in a home where a receptacle needs ground-fault protection.
+          </p>
+          <SourceFacts s={section('nec-outlet-rules')} />
+        </SourceSection>
+
+        <SourceSection domain="nec-working-space">
+          <p data-src="nec-working-space">
+            Section 110.26(A) keeps a space clear in front of equipment that someone may work on while it is live. It is as wide as the equipment and at least <Val v={WORKING_WIDTH.v.min_in} unit="inches" src="nec-working-space" />, and as
+            high as the equipment and at least <Val v={WORKING_HEIGHT.v.min_ft} unit="ft" src="nec-working-space" />. How deep it is depends on the voltage to ground and on what stands across from it: from 151 to 600 V it is{' '}
+            <Val v={DEPTH_1} unit="ft" src="nec-working-space" /> with nothing live or grounded there, <Val v={DEPTH_2} unit="ft" src="nec-working-space" /> with grounded parts and <Val v={DEPTH_3} unit="ft" src="nec-working-space" /> with
+            live ones.
+          </p>
+          <p data-src="nec-working-space">
+            Article 100 gives two definitions the test asks about. Equipment is in sight when it can be seen and is not more than <Val v={IN_SIGHT.v.max_ft} unit="ft" src="nec-working-space" /> away. A load is continuous when its maximum
+            current is expected to last {CONTINUOUS_LOAD.v.hours} hours or more.
+          </p>
+          <SourceFacts s={section('nec-working-space')} />
+        </SourceSection>
+
+        <SourceSection domain="nec-ground-rods">
+          <p data-src="nec-ground-rods">
+            A ground rod has at least <Val v={ROD_DEPTH.v.min_ft} unit="ft" src="nec-ground-rods" /> of its length in the soil (250.53(A)(4)). A single rod gets a second electrode unless it measures{' '}
+            <Val v={ROD_RESISTANCE.v.max_ohms} unit="Ω" src="nec-ground-rods" /> or less (250.53(A)(2)), and two rods stand at least <Val v={ROD_SPACING.v.min_ft} unit="ft" src="nec-ground-rods" /> apart (250.53(A)(3)). The wire that
+            goes only to rods need not be larger than <Size s={ROD_WIRE.v.max_cu} /> copper (250.66(A)), the one that goes only to a footing not larger than <Size s={FOOTING_WIRE.v.max_cu} /> copper (250.66(B)).
+          </p>
+          <SourceFacts s={section('nec-ground-rods')} />
+          <Limits>
+            <li>
+              The ground wire calculator reads the size of the wire to the electrodes from Table 250.66 (see <SectionLink domain="nec-250-grounding">Ground wire sizes</SectionLink>) and leaves these two exceptions out for now.
+            </li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-nm-support">
+          <p data-src="nec-nm-support">
+            Section 334.30 has NM cable fastened every <Val v={NM_SUPPORT.v.every_ft} unit="ft" src="nec-nm-support" /> or less and within <Val v={NM_SUPPORT.v.from_box_in} unit="inches" src="nec-nm-support" /> of each box or fitting.
+          </p>
+          <SourceFacts s={section('nec-nm-support')} />
+        </SourceSection>
+
+        <SourceSection domain="nec-emt-pull-box">
+          <p data-src="nec-emt-pull-box">
+            Section 358.30(A) has EMT fastened every <Val v={EMT_SUPPORT.v.every_ft} unit="ft" src="nec-emt-pull-box" /> or less and within <Val v={EMT_SUPPORT.v.from_box_ft} unit="ft" src="nec-emt-pull-box" /> of each box. In a box
+            where conductors of <Size s={ANGLE_PULL.v.min_awg} /> or larger turn a corner, the distance from a conduit to the opposite wall is at least {ANGLE_PULL.v.times} times the trade size of the largest one in the row, plus the
+            sizes of the others in that row (314.28(A)(2)).
+          </p>
+          <SourceFacts s={section('nec-emt-pull-box')} />
+          <Limits>
+            <li>The rule for straight pulls was not read in 2023 wording, so the test has no question on it.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-wiring-holes">
+          <p data-src="nec-wiring-holes">
+            A hole for a cable in a stud or joist keeps <Val v={BORED_HOLE.v.min_in} unit="inches" src="nec-wiring-holes" format={{ fixed: 2 }} /> to the edge of the wood, or a steel plate covers it (300.4(A)(1)). At a box at least{' '}
+            <Val v={FREE_CONDUCTOR.v.min_in} unit="inches" src="nec-wiring-holes" /> of each wire stay free, measured from where it leaves its cable or conduit (300.14).
+          </p>
+          <SourceFacts s={section('nec-wiring-holes')} />
+        </SourceSection>
+
+        <SourceSection domain="nec-service-taps">
+          <p data-src="nec-service-taps">
+            Overhead service conductors hang at least <Val v={SERVICE_DROP.v.walk_ft} unit="ft" src="nec-service-taps" /> above a walk, <Val v={SERVICE_DROP.v.drive_ft} unit="ft" src="nec-service-taps" /> above a driveway or yard and{' '}
+            <Val v={SERVICE_DROP.v.truck_ft} unit="ft" src="nec-service-taps" /> above a street, each up to a voltage to ground that 230.24(B) sets. A feeder tap of up to <Val v={TAP_10_FT.v.max_ft} unit="ft" src="nec-service-taps" />{' '}
+            carries its load and the rating of the equipment it ends in and, where it leaves its enclosure, at least one-tenth of the rating of the breaker or fuse ahead of it (240.21(B)(1)).
+          </p>
+          <SourceFacts s={section('nec-service-taps')} />
+          <Limits>
+            <li>Longer feeder taps are not used: no clean 2023 wording was read.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-transformer-switch">
+          <p data-src="nec-transformer-switch">
+            Table 450.3(B) limits the breaker or fuse of a transformer. With protection on the primary side alone it is <Val v={TRANSFORMER_PRIMARY.v.primary_only.from_9A} unit="%" src="nec-transformer-switch" /> of a rated current of 9 A or
+            more, with the next higher standard rating allowed, and <Val v={TRANSFORMER_PRIMARY.v.primary_only.under_9A} unit="%" src="nec-transformer-switch" /> below that. The handle of a switch, or of a breaker used as one, is at most{' '}
+            <span className="whitespace-nowrap">
+              <Val v={SWITCH_HEIGHT.v.max_ft} unit="ft" src="nec-transformer-switch" /> <Val v={SWITCH_HEIGHT.v.max_in} unit="in" src="nec-transformer-switch" />
+            </span>{' '}
+            above the floor in its highest position (404.8(A)).
+          </p>
+          <SourceFacts s={section('nec-transformer-switch')} />
+        </SourceSection>
+
+        <SourceSection domain="nec-appliance-circuits">
+          <p data-src="nec-appliance-circuits">
+            The circuit of a storage water heater of up to {WATER_HEATER.v.max_gal} gallons is sized at <Val v={WATER_HEATER.v.percent} unit="%" src="nec-appliance-circuits" /> of its rating (422.13), and that of fixed electric heating at{' '}
+            <Val v={SPACE_HEAT.v.percent} unit="%" src="nec-appliance-circuits" /> of the heaters and their motors (424.4(B)).
+          </p>
+          <SourceFacts s={section('nec-appliance-circuits')} />
+        </SourceSection>
+
+        <SourceSection domain="state-exam-bulletins">
+          <p>
+            For {STATE_EXAMS.length} states we opened the exam bulletin or the licensing page and noted the questions, the time, the passing score and the edition of the NEC. Where an exam has two parts, the practice test page adds up their
+            questions and minutes. Each state&apos;s name{' '}
+            <Link href="/guides/electrician-practice-test" className={LINK}>
+              in its table
+            </Link>{' '}
+            links the paper the row comes from.
+          </p>
+          <SourceFacts s={section('state-exam-bulletins')} />
+          <Limits>
+            <li>States and exam companies change these papers without notice. We read them again twice a year.</li>
+            <li>For the other states we found no current paper of the state that gives the questions, the time and the passing score together, or two papers that disagree (Idaho).</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="tdlr-exam-results">
+          <p data-src="tdlr-exam-results">
+            Texas reports to its advisory board how many tries at each part of the journeyman exam pass, and the average score per topic of people who sit it for the first time. From September 2025 to March 2026 there were{' '}
+            <Num v={TEXAS_PASS.calculations.attempts} src="tdlr-exam-results" /> tries at the calculations part. The percentage we show for a topic is its average score divided by its number of scored questions; the lowest is{' '}
+            {HARDEST_TOPIC.topic}, <Num v={HARDEST_TOPIC.mean} src="tdlr-exam-results" /> of {HARDEST_TOPIC.max}.
+          </p>
+          <SourceFacts s={section('tdlr-exam-results')} />
+        </SourceSection>
+
+        <SourceSection domain="dir-exam-results">
+          <p data-src="dir-exam-results">
+            California published the results of its general electrician exam for {CALIFORNIA_PASS.year}, with first tries and repeats apart. We found no report for a later year.
+          </p>
+          <SourceFacts s={section('dir-exam-results')} />
         </SourceSection>
 
         <SourceSection domain="eia-power-glossary">
@@ -2834,6 +3024,10 @@ export default function MethodologyPage() {
             <li>Welder supply conductors by the NEC&apos;s own rule, groups of welders and resistance welders.</li>
             <li>Three-phase and larger submersible well pump motors, and other pump makers&apos; tables.</li>
           </ul>
+          <p>
+            A few single rules on some of these topics were read for the practice test: see <SectionLink domain="nec-ground-rods">Ground rods</SectionLink>, <SectionLink domain="nec-working-space">Space to work in</SectionLink>,{' '}
+            <SectionLink domain="nec-service-taps">Overhead service wires</SectionLink> and <SectionLink domain="nec-430-circuits">Motor circuits</SectionLink>.
+          </p>
         </section>
 
         <section id={errors.id} aria-labelledby={`${errors.id}-title`} className="scroll-mt-24 space-y-4">

@@ -8,6 +8,7 @@ import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -302,6 +303,9 @@ export default function BoxFillCalculatorPage() {
             >
               <BoxFillBars />
             </Figure>
+            <p className={P}>
+              Studying for an exam? Try <PracticeLink topics={['boxes']}>ten practice questions on boxes</PracticeLink>, pull boxes among them.
+            </p>
           </section>
 
           <section aria-labelledby="metal-boxes" className="space-y-5">

@@ -1,0 +1,628 @@
+{
+ "id": "electrician-exams",
+ "title": "State journeyman electrician exams: questions, minutes, passing score and code edition, from each state’s own exam bulletin",
+ "status": "verified",
+ "retrieved": "2026-12-23",
+ "domain": "state-exam-bulletins",
+ "evidence": "research/sources/round10/WSZ-058-exam-facts.md",
+ "method": "Each row was read in the document it links. States whose document gives no question count (Alaska, North Dakota, Wisconsin, Nebraska, South Dakota, Vermont, Wyoming) or whose documents disagree (Idaho: 75 in the bulletin, 70 in the older rule) are left out.",
+ "open_book_note": "Every one of the 20 exams lets you use the code book, except the theory part in New Mexico. California, Colorado and Minnesota provide the book.",
+ "states": [
+  {
+   "code": "AL",
+   "state": "Alabama",
+   "license": "Electrical Journeyman",
+   "parts": [
+    {
+     "name": null,
+     "questions": 80,
+     "minutes": 240
+    }
+   ],
+   "pass_pct": 75,
+   "nec": [
+    "2023"
+   ],
+   "url": "https://provexam.com/test-information/alabama-electrical/bulletin.pdf",
+   "document": "Candidate Information Bulletin (Prov for the Alabama Electrical Contractors Board)",
+   "document_date": "2026-10-31",
+   "note": null,
+   "also": null
+  },
+  {
+   "code": "AR",
+   "state": "Arkansas",
+   "license": "Journeyman Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 60,
+     "minutes": 180
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2023",
+    "2026"
+   ],
+   "url": "https://provexam.com/test-information/arkansas-electrical/bulletin.pdf",
+   "document": "Candidate Information Bulletin (Prov for the Arkansas Department of Labor)",
+   "document_date": "2026-12-09",
+   "note": "the 2026 NEC from January 1, 2027",
+   "also": null
+  },
+  {
+   "code": "CA",
+   "state": "California",
+   "license": "General Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 100,
+     "minutes": 270
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2023"
+   ],
+   "url": "https://www.dir.ca.gov/dlse/ecu/ECU_TestInfo.htm",
+   "document": "Test information, Department of Industrial Relations, with its Candidate Information Bulletin of September 2026",
+   "document_date": "2026-09",
+   "note": null,
+   "also": "https://www.pearsonvue.com/content/dam/VUE/vue/en/documents/clients/ecu/candidate-info-bulletin.pdf"
+  },
+  {
+   "code": "CO",
+   "state": "Colorado",
+   "license": "Journeyman Wireman",
+   "parts": [
+    {
+     "name": null,
+     "questions": 90,
+     "minutes": 240
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2026"
+   ],
+   "url": "https://test-takers.psiexams.com/api/content/bulletin/3395",
+   "document": "Candidate Information Bulletin (PSI for the Colorado State Electrical Board)",
+   "document_date": "2026-06-18",
+   "note": "up to 10 more questions that do not count, with 30 more minutes; the 2026 NEC since August 1, 2026",
+   "also": null
+  },
+  {
+   "code": "CT",
+   "state": "Connecticut",
+   "license": "E-2 Unlimited Electrical Journeyperson",
+   "parts": [
+    {
+     "name": null,
+     "questions": 80,
+     "minutes": 210
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2020",
+    "2023"
+   ],
+   "url": "https://test-takers.psiexams.com/api/content/bulletin/84",
+   "document": "Candidate Information Bulletin (PSI for the Connecticut Department of Consumer Protection)",
+   "document_date": "2026-02-04",
+   "note": null,
+   "also": null
+  },
+  {
+   "code": "DE",
+   "state": "Delaware",
+   "license": "Journeyperson Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 70,
+     "minutes": 180
+    }
+   ],
+   "pass_pct": 75,
+   "nec": [
+    "2023"
+   ],
+   "url": "https://provexam.com/test-information/delaware-division-of-professional-regulation/bulletin.pdf",
+   "document": "Candidate Information Bulletin (Prov for the Delaware Division of Professional Regulation)",
+   "document_date": "2026-10-31",
+   "note": null,
+   "also": null
+  },
+  {
+   "code": "HI",
+   "state": "Hawaii",
+   "license": "Journey Worker Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 70,
+     "minutes": 180
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2020"
+   ],
+   "url": "https://test-takers.psiexams.com/api/content/bulletin/10698",
+   "document": "Electrician Examinations Candidate Information Bulletin (PSI for the Hawaii DCCA)",
+   "document_date": "2024-03-22",
+   "note": null,
+   "also": null
+  },
+  {
+   "code": "IA",
+   "state": "Iowa",
+   "license": "Journeyman Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 80,
+     "minutes": 180
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2023"
+   ],
+   "url": "https://test-takers.psiexams.com/api/content/bulletin/3552",
+   "document": "Candidate Information Bulletin (PSI for the Iowa Electrical Examining Board)",
+   "document_date": "2025-09-19",
+   "note": "8 more questions that do not count, with 30 more minutes",
+   "also": null
+  },
+  {
+   "code": "MD",
+   "state": "Maryland",
+   "license": "Journeyperson Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 70,
+     "minutes": 210
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2020"
+   ],
+   "url": "https://test-takers.psiexams.com/api/content/bulletin/8041",
+   "document": "Qualification Information Bulletin (PSI for the Maryland State Board of Electricians)",
+   "document_date": "2024-09-01",
+   "note": null,
+   "also": null
+  },
+  {
+   "code": "MI",
+   "state": "Michigan",
+   "license": "Journeyman Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 80,
+     "minutes": 150
+    }
+   ],
+   "pass_pct": 75,
+   "nec": [
+    "2023"
+   ],
+   "url": "https://test-takers.psiexams.com/api/content/bulletin/4375",
+   "document": "Candidate Information Bulletin (PSI for Michigan LARA)",
+   "document_date": "2026-08-20",
+   "note": null,
+   "also": null
+  },
+  {
+   "code": "MN",
+   "state": "Minnesota",
+   "license": "Class A Journeyworker Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 80,
+     "minutes": 330
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2026"
+   ],
+   "url": "https://dli.mn.gov/sites/default/files/pdf/boe-011526-comparison-chart.pdf",
+   "document": "Comparison chart of the Minnesota Board of Electricity, January 15, 2026",
+   "document_date": "2026-01-15",
+   "note": "the 2026 NEC since September 8, 2026",
+   "also": "https://www.dli.mn.gov/business/electrical-contractors"
+  },
+  {
+   "code": "MT",
+   "state": "Montana",
+   "license": "Journeyman Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 60,
+     "minutes": 180
+    }
+   ],
+   "pass_pct": 75,
+   "nec": [
+    "2020"
+   ],
+   "url": "https://boards.bsd.dli.mt.gov/_docs/ele/exam-info-sheet.pdf",
+   "document": "Candidate Information Bulletin (PSI for the Montana State Electrical Board)",
+   "document_date": "2022-06-21",
+   "note": null,
+   "also": "https://boards.bsd.dli.mt.gov/electrical/license-information/exam-information"
+  },
+  {
+   "code": "NH",
+   "state": "New Hampshire",
+   "license": "Journeyman Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 110,
+     "minutes": 270
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2020"
+   ],
+   "url": "https://provexam.com/test-information/new-hampshire-electrical/bulletin.pdf",
+   "document": "Candidate Information Bulletin (Prov for New Hampshire)",
+   "document_date": "2026-10-31",
+   "note": "a second version uses the 2017 NEC",
+   "also": null
+  },
+  {
+   "code": "NM",
+   "state": "New Mexico",
+   "license": "EE-98J Journeyman",
+   "parts": [
+    {
+     "name": "Code",
+     "questions": 50,
+     "minutes": 145
+    },
+    {
+     "name": "Theory",
+     "questions": 50,
+     "minutes": 120
+    }
+   ],
+   "pass_pct": 75,
+   "nec": [
+    "2020"
+   ],
+   "url": "https://test-takers.psiexams.com/api/content/bulletin/814",
+   "document": "Candidate Information Bulletin (PSI for the New Mexico Construction Industries Division)",
+   "document_date": "2023-04-13",
+   "note": "each part is passed on its own; the theory part is closed book",
+   "also": null
+  },
+  {
+   "code": "OK",
+   "state": "Oklahoma",
+   "license": "Unlimited Electrical Journeyman",
+   "parts": [
+    {
+     "name": null,
+     "questions": 100,
+     "minutes": 240
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2023"
+   ],
+   "url": "https://oklahoma.gov/content/dam/ok/en/cib/documents/your-industry/psi-candidate-information-bulletin-2023.pdf",
+   "document": "Candidate Information Bulletin (PSI for the Oklahoma Construction Industries Board)",
+   "document_date": "2026-09-11",
+   "note": null,
+   "also": null
+  },
+  {
+   "code": "OR",
+   "state": "Oregon",
+   "license": "General Journeyman Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 52,
+     "minutes": 180
+    }
+   ],
+   "pass_pct": 75,
+   "nec": [],
+   "url": "https://apps.oregon.gov/SOS/LicenseDirectory/LicenseDetail/626",
+   "document": "Oregon License Directory, General Journeyman Electrician; the passing score from the Building Codes Division",
+   "document_date": "2026-01-23",
+   "note": "the state sends the edition with its approval letter",
+   "also": "https://www.oregon.gov/bcd/licensing"
+  },
+  {
+   "code": "TX",
+   "state": "Texas",
+   "license": "Journeyman Electrician",
+   "parts": [
+    {
+     "name": "NEC knowledge",
+     "questions": 59,
+     "minutes": 130
+    },
+    {
+     "name": "Calculations",
+     "questions": 26,
+     "minutes": 110
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2026"
+   ],
+   "url": "https://test-takers.psiexams.com/api/content/bulletin/1682",
+   "document": "Electrician Candidate Information Bulletin (PSI for the Texas Department of Licensing and Regulation)",
+   "document_date": "2026-09-01",
+   "note": "each part is passed on its own; 5 of the 85 questions do not count",
+   "also": "https://www.tdlr.texas.gov/electricians/elecexam.htm"
+  },
+  {
+   "code": "UT",
+   "state": "Utah",
+   "license": "Journeyman Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 100,
+     "minutes": 240
+    }
+   ],
+   "pass_pct": 75,
+   "nec": [
+    "2023"
+   ],
+   "url": "https://provexam.com/test-information/utah-electrical/bulletin.pdf",
+   "document": "Candidate Information Bulletin (Prov for the Utah Division of Professional Licensing)",
+   "document_date": "2026-10-31",
+   "note": "there is a practical exam too",
+   "also": null
+  },
+  {
+   "code": "VA",
+   "state": "Virginia",
+   "license": "Journeyman Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 70,
+     "minutes": 210
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2020"
+   ],
+   "url": "https://test-takers.psiexams.com/api/content/bulletin/476",
+   "document": "Individual License and Certification Candidate Information Bulletin (PSI for the Virginia Board for Contractors)",
+   "document_date": "2026-11-16",
+   "note": null,
+   "also": null
+  },
+  {
+   "code": "WA",
+   "state": "Washington",
+   "license": "01 General Electrician",
+   "parts": [
+    {
+     "name": "NEC and theory",
+     "questions": 60,
+     "minutes": 180
+    },
+    {
+     "name": "State laws",
+     "questions": 17,
+     "minutes": 60
+    }
+   ],
+   "pass_pct": 70,
+   "nec": [
+    "2020"
+   ],
+   "url": "https://lni.wa.gov/licensing-permits/_docs/display_bulletin.pdf",
+   "document": "Electrical Certification Candidate Information Bulletin (PSI for Washington L&I)",
+   "document_date": "2025-10-30",
+   "note": "each part is passed on its own",
+   "also": "https://www.lni.wa.gov/licensing-permits/electrical/electrical-licensing-exams-education/electrical-examination"
+  }
+ ],
+ "masters": [
+  {
+   "code": "TX",
+   "license": "Master Electrician",
+   "parts": [
+    {
+     "name": "NEC knowledge",
+     "questions": 75,
+     "minutes": 150
+    },
+    {
+     "name": "Calculations",
+     "questions": 33,
+     "minutes": 170
+    }
+   ],
+   "pass_pct": 70
+  },
+  {
+   "code": "VA",
+   "license": "Master Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 90,
+     "minutes": 270
+    }
+   ],
+   "pass_pct": 70
+  },
+  {
+   "code": "MD",
+   "license": "Master Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 90,
+     "minutes": 240
+    }
+   ],
+   "pass_pct": 70
+  },
+  {
+   "code": "IA",
+   "license": "Master Electrician",
+   "parts": [
+    {
+     "name": null,
+     "questions": 100,
+     "minutes": 240
+    }
+   ],
+   "pass_pct": 70
+  }
+ ],
+ "texas": {
+  "domain": "tdlr-exam-results",
+  "as_of": "2026-03-31",
+  "document": "Staff Report for the Electrical Safety and Licensing Advisory Board, May 12, 2026",
+  "url": "https://www.tdlr.texas.gov/electricians/agendas/2026-05-12-elc-staff-reports.pdf",
+  "counted": {
+   "calculations": 24,
+   "knowledge": 56
+  },
+  "attempts": {
+   "from": "2025-09",
+   "to": "2026-03",
+   "calculations": [
+    [
+     616,
+     2696
+    ],
+    [
+     614,
+     2503
+    ],
+    [
+     277,
+     983
+    ]
+   ],
+   "knowledge": [
+    [
+     562,
+     2607
+    ],
+    [
+     578,
+     2554
+    ],
+    [
+     243,
+     1053
+    ]
+   ]
+  },
+  "first_time": {
+   "calculations": {
+    "total_max": 24.0,
+    "total_mean": 13.15,
+    "topics": [
+     [
+      "branch",
+      "Branch circuits and conductors",
+      4,
+      2.19
+     ],
+     [
+      "theory",
+      "Electrical theory",
+      2,
+      1.56
+     ],
+     [
+      "controls",
+      "Control devices and disconnects",
+      1,
+      0.49
+     ],
+     [
+      "equipment",
+      "Appliances, heating and air conditioning",
+      2,
+      1.07
+     ],
+     [
+      "feeders",
+      "Feeders",
+      3,
+      1.45
+     ],
+     [
+      "services",
+      "Services, grounding and transformers",
+      4,
+      2.08
+     ],
+     [
+      "wiring",
+      "Conduit and boxes",
+      2,
+      1.23
+     ],
+     [
+      "motors",
+      "Motors and generators",
+      2,
+      1.01
+     ],
+     [
+      "renewable",
+      "EV chargers and solar",
+      1,
+      0.66
+     ],
+     [
+      "special",
+      "RV parks, marinas and special equipment",
+      3,
+      1.41
+     ]
+    ]
+   },
+   "knowledge": {
+    "total_max": 56.0,
+    "total_mean": 34.11
+   }
+  },
+  "instruction": "Texas tells candidates to leave out code exceptions and optional calculation methods unless a question names them."
+ },
+ "california": {
+  "domain": "dir-exam-results",
+  "year": 2023,
+  "document": "California Electrical Examinations, Statistical Overview 2023",
+  "url": "https://www.dir.ca.gov/dlse/ECU/ElectricianExamOverview2023.pdf",
+  "general": {
+   "attempts": 4150,
+   "first_time_pct": 51.22,
+   "repeat_pct": 39.75
+  }
+ }
+}

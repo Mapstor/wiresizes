@@ -8,6 +8,7 @@ import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -305,6 +306,9 @@ export default function CircuitBreakerCalculatorPage() {
                 <Val v={NEXT_SIZE_UP.run.minOcpdA} unit="A" src={CALC} /> the load needs (210.19(A)).
               </span>{' '}
               The calculator shows both.
+            </p>
+            <p className={P}>
+              To practice these steps, take <PracticeLink topics={['breakers']}>ten practice questions on breakers</PracticeLink>.
             </p>
           </section>
 

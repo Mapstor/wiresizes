@@ -233,6 +233,7 @@ export function Consent() {
     <div
       ref={bannerRef}
       role="region"
+      data-cookie-banner=""
       aria-label="Cookie choice"
       className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-ink bg-white font-display"
     >

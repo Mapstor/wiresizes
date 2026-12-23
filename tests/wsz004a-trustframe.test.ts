@@ -59,10 +59,11 @@ describe('page dates', () => {
     '/guides/conduit-fill-chart': '2026-12-22',
     '/guides/conduit-burial-depth': '2026-12-22',
     '/guides/wire-color-code': '2026-12-23',
+    '/guides/electrician-practice-test': '2026-12-23',
   };
 
   it('every route was published on 2026-02-22, or on the day it was added, and modified on or after it', () => {
-    assert.equal(Object.keys(DATES).length, 64);
+    assert.equal(Object.keys(DATES).length, 65);
     for (const [route, { published, modified }] of Object.entries(DATES)) {
       assert.equal(published, ADDED_LATER[route] ?? '2026-02-22', route);
       assert.match(modified, /^\d{4}-\d{2}-\d{2}$/, route);
@@ -72,10 +73,11 @@ describe('page dates', () => {
 
   it('the legal pages carry the day of their last body-text change; every other route its own', () => {
     // WSZ-007d changed the address on all four to info@wiresizes.com (the owner, 2026-11-15); WSZ-045 added
-    // Microsoft Clarity to /privacy (2026-12-16), and WSZ-049 the calculators' answers to its Analytics line
+    // Microsoft Clarity to /privacy (2026-12-16), WSZ-049 the calculators' answers to its Analytics line, and WSZ-058 the
+    // practice test, which keeps answers in the browser tab
     const legal: Record<string, string> = {
       '/contact': '2026-11-15',
-      '/privacy': '2026-12-22',
+      '/privacy': '2026-12-23',
       '/terms': '2026-11-15',
       '/disclaimer': '2026-11-15',
     };

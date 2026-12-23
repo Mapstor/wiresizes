@@ -7,6 +7,7 @@ import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -278,6 +279,9 @@ export default function VoltageDropFormulaPage() {
                 </p>
               </Step>
             </ol>
+            <p className={P}>
+              To check that it sticks, do <PracticeLink topics={['drop']}>ten practice questions on voltage drop</PracticeLink>. Each one shows its working and what goes wrong in the other answers.
+            </p>
           </section>
 
           <section aria-labelledby="dc" className="space-y-4">

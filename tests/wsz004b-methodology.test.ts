@@ -64,6 +64,8 @@ describe('METHODOLOGY_SECTIONS', () => {
       '/guides/voltage-drop-formula',
       '/guides/three-phase-voltage-drop',
       '/guides/copper-vs-aluminum-wire',
+      // WSZ-058: the questions on terminals
+      '/guides/electrician-practice-test',
     ]);
   });
 
@@ -97,6 +99,8 @@ describe('METHODOLOGY_SECTIONS', () => {
       '/guides/copper-vs-aluminum-wire',
       // WSZ-053: the notes' 5 %, beside an article that sets no drop
       '/calculators/landscape-lighting-voltage-drop-calculator',
+      // WSZ-058: the questions on continuous loads
+      '/guides/electrician-practice-test',
     ]);
   });
 
