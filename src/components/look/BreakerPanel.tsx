@@ -7,6 +7,7 @@
 import type { CSSProperties } from 'react';
 import { clsx } from 'clsx';
 import { INSULATION } from '@/lib/insulation';
+import { PANEL, panelHeight, panelRowHeight, panelWires } from '@/lib/panel-drawing';
 
 export type BreakerState = 'open' | 'chosen' | 'right' | 'wrong';
 export interface Breaker {
@@ -16,45 +17,23 @@ export interface Breaker {
 
 const STATE_WORDS: Record<BreakerState, string> = { open: 'open', chosen: 'answered', right: 'right', wrong: 'wrong' };
 
-const W = 360;
-/** The enclosure starts and ends this far inside the drawing: the wires lead out of it. */
-const OUT = 15;
-const GUTTER = 36;
-const MAIN = 106;
+const { width: W, out: OUT, main: MAIN } = PANEL;
 const TUBE = '#c4bdb5';
 
-/** Rows of a panel with this many breakers, and how high each one is. */
-const rowHeight = (n: number) => (n <= 12 ? 46 : n <= 26 ? 31 : 22);
-
-function Wires({ breakers, rows, h, H }: { breakers: Breaker[]; rows: number; h: number; H: number }) {
-  const upper = Math.ceil(rows / 2);
-  const pitch = Math.min(12, (GUTTER - 6) / upper);
-  const wide = Math.min(6, pitch * 0.56);
-  return breakers.map((b, i) => {
-    const row = Math.floor(i / 2);
-    const up = row < upper;
-    // the rows nearest the way out take the lane next to the breakers, so no wire crosses another
-    const lane = up ? row : rows - 1 - row;
-    const x = GUTTER - 3 - (lane + 0.5) * pitch;
-    const y = OUT + MAIN + (row + 0.5) * h;
-    const r = Math.min(9, pitch * 0.8);
-    const end = up ? 0 : H;
-    const d = `M${GUTTER + 1} ${y}H${(x + r).toFixed(1)}Q${x.toFixed(1)} ${y} ${x.toFixed(1)} ${up ? y - r : y + r}V${end}`;
-    const tone = INSULATION[row % 2 ? 'red' : 'black'];
-    return (
-      <g key={i} fill="none" transform={i % 2 ? `matrix(-1 0 0 1 ${W} 0)` : undefined}>
-        {/* not live yet: an outline, or one thin line where fifty wires share the gutters */}
-        <path d={d} stroke={TUBE} strokeWidth={wide < 2.4 ? 0.9 : wide + 1.2} />
-        {wide >= 2.4 && <path d={d} stroke="#ffffff" strokeWidth={wide - 1} />}
-        {b.state === 'right' && (
-          <>
-            <path d={d} pathLength={1} className="panel-live" stroke={tone.rim} strokeWidth={wide + 1.6} />
-            <path d={d} pathLength={1} className="panel-live" stroke={tone.fill} strokeWidth={wide} />
-          </>
-        )}
-      </g>
-    );
-  });
+function Wires({ breakers }: { breakers: Breaker[] }) {
+  return panelWires(breakers.length).map(({ d, right, width, tone }, i) => (
+    <g key={i} fill="none" transform={right ? `matrix(-1 0 0 1 ${W} 0)` : undefined}>
+      {/* not live yet: an outline, or one thin line where fifty wires share the gutters */}
+      <path d={d} stroke={TUBE} strokeWidth={width < 2.4 ? 0.9 : width + 1.2} />
+      {width >= 2.4 && <path d={d} stroke="#ffffff" strokeWidth={width - 1} />}
+      {breakers[i].state === 'right' && (
+        <>
+          <path d={d} pathLength={1} className="panel-live" stroke={INSULATION[tone].rim} strokeWidth={width + 1.6} />
+          <path d={d} pathLength={1} className="panel-live" stroke={INSULATION[tone].fill} strokeWidth={width} />
+        </>
+      )}
+    </g>
+  ));
 }
 
 export function BreakerPanel({
@@ -73,9 +52,8 @@ export function BreakerPanel({
   className?: string;
 }) {
   const n = breakers.length;
-  const rows = Math.ceil(n / 2);
-  const h = rowHeight(n);
-  const H = OUT + MAIN + rows * h + 24 + OUT;
+  const h = panelRowHeight(n);
+  const H = panelHeight(n);
   // the ten of a long test a phone shows: those around the question on show
   const ten = Math.floor(Math.max(0, at) / 10);
   const size = n <= 12 ? 'l' : n <= 26 ? 'm' : 's';
@@ -91,7 +69,7 @@ export function BreakerPanel({
             <path d={`M${w.x} 0V46`} stroke={w.tone.fill} strokeWidth={12} />
           </g>
         ))}
-        <Wires breakers={breakers} rows={rows} h={h} H={H} />
+        <Wires breakers={breakers} />
         <path d={`M1 ${OUT}H${W - 1}V${H - OUT}H1Z`} fill="none" stroke="#111111" strokeWidth={2} />
       </svg>
       <p className="panel-main" aria-live="off">

@@ -25,6 +25,7 @@ const { SCENES, SCENE_WIDTH, runPath } = await import('../src/lib/burial-scene.t
 const { pile } = await import('../src/components/look/pile.ts');
 const { COPPER, INSULATION } = await import('../src/lib/insulation.ts');
 const { fanStrands } = await import('../src/lib/wire-fan.ts');
+const { PANEL, panelHeight, panelRowHeight, panelWires } = await import('../src/lib/panel-drawing.ts');
 
 const WIDTH = 1600;
 const HEIGHT = 1200;
@@ -83,6 +84,10 @@ td .p svg{flex:none}
 td .p.o{flex-direction:column;align-items:flex-start;gap:7px}
 tr.five td{border-bottom-color:#8f877f}
 tbody tr:last-child td{border-bottom:3px solid #111}
+td.s{font-family:Archivo,Arial,sans-serif;font-weight:800;letter-spacing:-.015em;text-align:left;padding-left:2px}
+th.s{text-align:left;padding-left:2px}
+tr.group td{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:1.06em;letter-spacing:-.02em;text-align:left;padding:11px 0 3px 2px;border-bottom:1.5px solid #111;vertical-align:bottom}
+tbody tr.group:first-child td{padding-top:7px}
 .foot{font-size:19px;line-height:1.38;color:#2b2b2b;margin-top:15px}
 .foot .src{color:#666;font-size:16px;margin-top:5px}
 .panel table{height:auto}
@@ -472,6 +477,42 @@ function jackets(a) {
   return `<svg width="${W}" height="${2 * rowH - 18}" viewBox="0 0 ${W} ${2 * rowH - 18}" font-family="Archivo">${SIDE}${parts.join('')}</svg>`;
 }
 
+/** The practice test's panel (src/components/look/BreakerPanel.tsx) on white: a topic on every breaker, or nothing written on it. */
+function breakerPanel({ n, tripped, names, main }, width) {
+  const H = panelHeight(n);
+  const h = panelRowHeight(n);
+  const { width: W, out } = PANEL;
+  const top = out + PANEL.main;
+  const ink = '#111111';
+  const feed = [-19, 19].map((dx, k) => {
+    const c = INSULATION[k ? 'red' : 'black'];
+    return `<path d="M${W / 2 + dx} 0V46" stroke="${c.rim}" stroke-width="13.6"/><path d="M${W / 2 + dx} 0V46" stroke="${c.fill}" stroke-width="12"/>`;
+  });
+  const wires = panelWires(n).map((w, i) => {
+    const d = names ? w.d : w.d.replace(/^M[\d.]+/, 'M57'); // up to the breaker where no number stands between them
+    const c = INSULATION[w.tone];
+    const line = (color, sw) => `<path d="${d}" stroke="${color}" stroke-width="${sw}"/>`;
+    return `<g${w.right ? ` transform="matrix(-1 0 0 1 ${W} 0)"` : ''}>${i === tripped ? line('#8f877f', w.width + 1.4) + line('#fff', w.width - 1) : line(c.rim, w.width + 1.6) + line(c.fill, w.width)}</g>`;
+  });
+  const breakers = Array.from({ length: n }, (_, i) => {
+    const right = i % 2 === 1;
+    const y = top + Math.floor(i / 2) * h;
+    const [x, tall] = [right ? 182 : 56, h - 6];
+    const off = i === tripped;
+    const box = right ? x + 5 : x + 122 - 27;
+    const lever = off ? 7 : 1.5 + (right ? 0 : 11);
+    const name = names
+      ? `<text x="${right ? x + 115 : x + 7}" y="${y + h / 2 + 5}" text-anchor="${right ? 'end' : 'start'}" fill="${off ? ink : '#fff'}" font-size="14.5" font-weight="600" letter-spacing="-.15">${esc(names[i])}</text><text x="${right ? 313.5 : 46.5}" y="${y + h / 2 + 5}" text-anchor="middle" fill="${ink}" font-size="13.5" font-weight="700">${i + 1}</text>`
+      : '';
+    return `<rect x="${x + (off ? 1.25 : 0)}" y="${y + 3 + (off ? 1.25 : 0)}" width="${122 - (off ? 2.5 : 0)}" height="${tall - (off ? 2.5 : 0)}" fill="${off ? '#fff' : ink}" stroke="${off ? ink : 'none'}" stroke-width="2.5"/><rect x="${box + 0.75}" y="${y + h / 2 - 10.25}" width="20.5" height="20.5" fill="none" stroke="${off ? ink : '#fff'}" stroke-width="1.5"/><rect x="${box + lever}" y="${y + h / 2 - 9.5}" width="8" height="19" fill="${off ? ink : '#fff'}"/>${name}`;
+  });
+  // the main breaker carries the score, or its own handle, up for on
+  const middle = names
+    ? `<text x="${W / 2}" y="78" text-anchor="middle" fill="#fff" font-size="18" font-weight="800" letter-spacing="-.2">${esc(main)}</text>`
+    : `<rect x="${W / 2 - 13}" y="54" width="26" height="36" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="${W / 2 - 11.5}" y="55.5" width="23" height="13" fill="#fff"/>`;
+  return `<svg width="${width}" height="${((width * H) / W).toFixed(1)}" viewBox="0 0 ${W} ${H}" font-family="Archivo"><rect width="${W}" height="${H}" fill="#fff"/><g fill="none">${feed.join('')}${wires.join('')}<path d="M1 ${out}H${W - 1}V${H - out}H1Z" stroke="${ink}" stroke-width="2"/></g><rect x="${W / 2 - 80}" y="45" width="160" height="54" fill="${ink}"/>${middle}${breakers.join('')}</svg>`;
+}
+
 /** Pieces of wire, or of cable in its jacket, set before a cell's words. */
 function pieces(cell, h) {
   const piece = (ins) => {
@@ -493,6 +534,8 @@ function art(a, table) {
       return `${bundles(a)}<p class="cap">${prose(a.caption)}</p>`;
     case 'jackets':
       return `${jackets(a)}<p class="cap">${prose(a.caption)}</p>`;
+    case 'panel':
+      return `${breakerPanel({ n: a.breakers.length, tripped: a.tripped, names: a.breakers, main: a.main }, 528)}<p class="cap">${prose(a.caption)}</p>`;
     case 'spiral':
       return spiral(432);
     case 'discs':
@@ -528,7 +571,7 @@ function table(t, fontPx) {
     if (c.group && last && last.group === c.group) last.span++;
     else groups.push({ group: c.group ?? null, span: 1, column: c, i });
   });
-  const cls = (c, i) => (c.words ? 'w' : i === 0 ? 'k' : c.names ? 'k n' : '');
+  const cls = (c, i) => (c.words ? 'w' : c.strong ? 's' : i === 0 ? 'k' : c.names ? 'k n' : '');
   const label = (c) => esc(c.label).replace('\n', '<br>');
   const share = t.columns.reduce((s, c) => s + (c.w ?? 1), 0);
   const cols = `<colgroup>${t.columns.map((c) => `<col style="width:${((100 * (c.w ?? 1)) / share).toFixed(3)}%">`).join('')}</colgroup>`;
@@ -549,14 +592,14 @@ function table(t, fontPx) {
     if (c.ins) return `<td class="${cls(col, i)}"><span class="p${c.ins.length > 2 ? ' o' : ''}">${pieces(c, Math.round((fontPx ?? 24) * 0.72))}<span>${esc(c.t)}</span></span></td>`;
     const text = typeof c === 'string' ? c : c.t;
     const inner =
-      typeof c === 'string'
+      typeof c === 'string' || c.v
         ? esc(text)
         : `<span class="c"><i style="width:${drawn[i].disc.toFixed(1)}px">${discSvg(c.d, c.metal ?? 'cu', t.pxPerIn)}</i><span style="min-width:${drawn[i].chars}ch">${esc(text)}</span></span>`;
     return `<td class="${cls(col, i)}">${inner}</td>`;
   };
-  const body = t.rows
-    .map((r, k) => `<tr class="${(k + 1) % 5 === 0 && k + 1 < t.rows.length && t.rows.length > 7 ? 'five' : ''}">${r.map(cell).join('')}</tr>`)
-    .join('');
+  const five = (k) => !t.groups && (k + 1) % 5 === 0 && k + 1 < t.rows.length && t.rows.length > 7;
+  const group = (k) => (t.groups ?? []).filter((g) => g.at === k).map((g) => `<tr class="group"><td colspan="${t.columns.length}">${esc(g.title)}</td></tr>`).join('');
+  const body = t.rows.map((r, k) => `${group(k)}<tr class="${five(k) ? 'five' : ''}">${r.map(cell).join('')}</tr>`).join('');
   return `${t.title ? `<h2>${esc(t.title)}</h2>` : ''}<table${fontPx ? ` style="font-size:${fontPx}px"` : ''}>${cols}<thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
 
@@ -565,6 +608,8 @@ function drawingHtml(a) {
   let inner;
   if (a.kind === 'run') return cardHtml(buriedRun(a));
   if (a.kind === 'fan') return cardHtml(fanCard(a));
+  // the panel through the whole height of the card, its rows in the middle
+  if (a.kind === 'panel') return cardHtml(`<div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden">${breakerPanel({ n: a.breakers, tripped: a.tripped }, 700)}</div>`);
   if (a.kind === 'spiral') inner = spiral(478, false);
   else if (a.kind === 'raceway') inner = raceway(a, 236);
   else if (a.kind === 'pull') inner = pulled(a, 236);
@@ -588,7 +633,7 @@ const siteCardHtml = () =>
 
 /** The figures' size from the room each row gets, between 20 and 30 px. */
 function rowFont(tables) {
-  const rows = tables.reduce((s, t) => s + t.rows.length, 0);
+  const rows = tables.reduce((s, t) => s + t.rows.length + (t.groups?.length ?? 0), 0);
   const heads = tables.reduce((s, t) => s + (t.columns.some((c) => c.group) ? 84 : 46) + (t.title ? 40 : 0), 0) + 30 * (tables.length - 1);
   const rowH = (HEIGHT - 54 - 46 - 120 - heads) / rows;
   return { rowH, px: Math.max(20, Math.min(30, Math.floor(rowH * 0.58))) };

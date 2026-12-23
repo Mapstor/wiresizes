@@ -287,12 +287,12 @@ A chart sits in a Figure (caption, 2 px ink rule, source line) next to the ruled
 - **Table bars:** under each figure in an ampere column, a 5 px bar on a fixed track (44 px on phones, 88 px from 640 px) that ends under the figure, so every column in the table shares one scale.
 
 ### Chart Picture
-A page's chart as one PNG to save, print or find through image search (31 on 28 pages, drawn by `npm run charts` from the same data as the tables). It is a finished object, not a panel of the page: this is the one place where ink becomes a ground.
+A page's chart as one PNG to save, print or find through image search (32 on 29 pages, drawn by `npm run charts` from the same data as the tables). It is a finished object, not a panel of the page: this is the one place where ink becomes a ground.
 - **Layout:** 1600 by 1200 px. Left, an ink panel 640 px wide with the title in Archivo 800 at up to 112 px, one line of what it covers, a drawing and wiresizes.com over a white rule; right, one or two ruled tables on white, notes, and the source line at 16 px.
-- **Drawing:** conductors cut across at one scale, Cut Copper and Cut Aluminum. Where a page has none to draw (motors, kVA, kW, box volumes), a second table, the formula or bars take its place.
-- **Tables:** the Ruled Table; a drawn wire stands on its own axis left of its size. The figures that decide the answer sit on Marked Row (#f5e3d3) in bold, and a note says what the mark means.
+- **Drawing:** conductors cut across at one scale, Cut Copper and Cut Aluminum. Where a page has none to draw (motors, kVA, kW, box volumes), a second table, the formula or bars take its place. The practice test's cheat sheet shows the test itself, its panel on white.
+- **Tables:** the Ruled Table; a drawn wire stands on its own axis left of its size. The figures that decide the answer sit on Marked Row (#f5e3d3) in bold, and a note says what the mark means. A long list keeps its groups as headings inside the table, Archivo 800 over an ink rule, with its figures in Archivo 800 as on the page (the cheat sheet's 35 numbers).
 - **On the page:** after the table it repeats, the width of the column, a 1 px hairline round it, then the caption under the 2 px ink rule: "The … chart as one picture, sources included. Open it full size or save it." The table stays the readable version, above all on a phone.
-- **Drawing alone** (public/drawings, 1200 by 630 px): the same wires on ink without a word, for sharing tags and structured data; the 40 to 200 A guides add the ground wire, which tells one rating from another. Every other page shares the site card: the name in Archivo 800 beside the Copper Spiral.
+- **Drawing alone** (public/drawings, 1200 by 630 px): the same wires on ink without a word, for sharing tags and structured data; the 40 to 200 A guides add the ground wire, which tells one rating from another; the practice test's is its panel with nine breakers on and one tripped. Every other page shares the site card: the name in Archivo 800 beside the Copper Spiral.
 
 ### Calculator
 A calculator is a form on the page, not a card: a 2 px ink rule above it, no frame, no fill.
