@@ -45,9 +45,31 @@ describe('what the code fixes', () => {
   });
 
   it('no page file says the NEC gives the phase colors', () => {
-    assert.match(PAGE, /The NEC names none of these colors/);
+    assert.match(PAGE, /The NEC names no phase colors/);
     const files = ['../src/app/guides/wire-color-code/page.tsx', '../src/components/calculators/WireColorFinder.tsx', '../src/app/methodology/page.tsx', '../public/llms.txt', '../src/lib/chart-pictures.ts'];
     for (const f of files) assert.doesNotMatch(read(f), /NEC (requires|asks for|calls for|says|wants) (brown|black, red)/i, f);
+  });
+});
+
+describe('where a color can deceive', () => {
+  const FINDER = read('../src/components/calculators/WireColorFinder.tsx');
+
+  it('green is the ground, but the code lets a two-wire cord be green all over (400.23; 250.119(A), Exception No. 2)', () => {
+    assert.match(FINDER, /place === 'cord' && color === 'green' \? 'the ground, unless the cord is green all over'/);
+    assert.match(FINDER, /Green all over\? Then it is no ground\./);
+    const row = COLOR_ROWS.find((r) => r.id === 'green');
+    assert.deepEqual([row?.what, row?.by], ['Ground. Only a two-wire cord without one may be green all over.', '250.119, 400.23']);
+    assert.match(PAGE, /such a cord has no ground \(400\.23\)/);
+    // below 50 V green may do another job (Exception No. 1), so the chart says what it is about
+    assert.match(PAGE, /All of it is about power wiring/);
+    for (const text of [FINDER, PAGE]) assert.doesNotMatch(text, /never anything else|In a cord, green or green/);
+  });
+
+  it('a white wire can be hot without its tape: where it is connected decides, not the mark', () => {
+    assert.match(FINDER, /'hot if it is on a screw, else neutral' : 'hot in two-wire cable, else neutral'/);
+    assert.match(FINDER, /both are hot, even if nobody has taped the white one/);
+    assert.match(FINDER, /A white wire joined to a black one is hot: it feeds a switch\./);
+    for (const text of [FINDER, PAGE, ...COLOR_ROWS.map((r) => r.what)]) assert.doesNotMatch(text, /hot (only where|if it is taped|when it is taped)|white is when it is taped/i);
   });
 });
 
@@ -205,7 +227,7 @@ describe('the tables', () => {
   it('thirteen rows, and the code’s own colors name their section', () => {
     assert.equal(COLOR_ROWS.length, 13);
     const by = Object.fromEntries(COLOR_ROWS.map((r) => [r.id, r.by]));
-    assert.deepEqual([by.white, by.green, by.orange, by.yellow], ['200.6, 200.7', '250.119', 'Custom; high leg 110.15', 'Custom']);
+    assert.deepEqual([by.white, by.green, by.orange, by.yellow], ['200.6, 200.7', '250.119, 400.23', 'Custom; high leg 110.15', 'Custom']);
     // what a row says of a color is what the finder says
     for (const c of WIRE_COLORS) {
       const row = COLOR_ROWS.find((r) => r.id === c.id);

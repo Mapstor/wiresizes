@@ -94,7 +94,7 @@ const TOC: ([string, string] | [string, string, string])[] = [
   ['romex', 'Romex cable colors'],
   ['switch', 'Light switch wire colors'],
   ['two-forty', 'Colors in a 240 V circuit', VOLTS],
-  ['three-phase', '3-phase wire color code'],
+  ['three-phase', '3-phase wire color code', PHASE],
   ['owners', 'Who decides the hot colors'],
   ['tape', 'When tape counts'],
   ['cords', 'Power cords and dc'],
@@ -173,7 +173,8 @@ export default function WireColorCodePage() {
             </h2>
             <p className={P} data-src={PHASE}>
               The NEC fixes the look of two wires, the neutral and the ground. <strong>Of a hot wire it asks only that nobody can take it for one of those two</strong> (310.6(C)). The hot colors below are
-              what electricians and building owners have settled on.
+              what electricians and building owners have settled on.{' '}
+              <span data-src={CODE}>All of it is about power wiring: in a thermostat&apos;s or another low-voltage cable, green may stand for something else (250.119(A)).</span>
             </p>
             <TextTable
               id="color-chart"
@@ -217,12 +218,12 @@ export default function WireColorCodePage() {
                 <strong>A switch loop.</strong> Where the power comes to the light first, the white wire of a two-wire cable takes it on to the switch. It needs the same tape.
               </li>
               <li data-src={NIOSH_DOMAIN}>
-                <strong>A mistake.</strong> NIOSH&apos;s manual for apprentices tells of a maintenance man who pulled the fuse of the black wire at a <V v={277} src={NIOSH_DOMAIN} /> light and began to strip
+                <strong>A mistake.</strong> NIOSH&apos;s student manual tells of a maintenance man who pulled the fuse of the black wire at a <V v={277} src={NIOSH_DOMAIN} /> light and began to strip
                 the white one. Somebody had connected them the wrong way round, and it killed him.
               </li>
             </ul>
             <p className={P} data-src={TEST_DOMAIN}>
-              So the color is a hint and the tester decides. The Electrical Safety Foundation&apos;s order: switch the breaker off, test from the black wires to the grounded box, from the black wires to the
+              So the color is a hint, tape may be missing, and the tester decides. The Electrical Safety Foundation&apos;s order: switch the breaker off, test from the black wires to the grounded box, from the black wires to the
               white ones, and from the white wires to the box. Test a red wire like a black one.
             </p>
             <SourceLine domains={[NIOSH_DOMAIN, CODE, TEST_DOMAIN]} />
@@ -395,7 +396,7 @@ export default function WireColorCodePage() {
           </section>
 
           <section aria-labelledby="three-phase" className="space-y-5">
-            <h2 id="three-phase" className={H2}>
+            <h2 id="three-phase" className={H2} data-src={PHASE}>
               3-phase wire color code
             </h2>
             <p className={P} data-src={OWNERS}>
@@ -424,7 +425,7 @@ export default function WireColorCodePage() {
             <SourceLine domains={[OWNERS, VOLTS]} />
             <ul className={LOOK_LIST_PAIR}>
               <li data-src={PHASE}>
-                <strong>The NEC names none of these colors.</strong> Where a building has more than one voltage, it wants every hot wire marked by phase and system at each connection, by color, tape or tag
+                <strong>The NEC names no phase colors.</strong> Where a building has more than one voltage, it wants every hot wire marked by phase and system at each connection, by color, tape or tag
                 (<Ref s="210.5(C)(1)" />; <Ref s="215.12(C)" /> for feeders).
               </li>
               <li data-src={PHASE}>
@@ -554,7 +555,8 @@ export default function WireColorCodePage() {
                 light blue neutral in cords sold with appliances (<Ref s="400.22(C)" />). In a panel, blue is a hot wire.
               </p>
               <p className={P} data-src={CORD}>
-                <strong>Flat lamp cord often has one color for both wires.</strong> Feel the outside. The side with ridges, a groove or a white stripe is the neutral, the smooth one is hot (<Ref s="400.22(F)" />).
+                <strong>Flat lamp cord often has one color for both wires,</strong> and that color may be green: such a cord has no ground (400.23). Feel the outside. The side with ridges, a groove or a
+                white stripe is the neutral, the smooth one is hot (<Ref s="400.22(F)" />). Treat the green wires of a light string as hot too.
               </p>
               <p className={P} data-src={PHASE}>
                 <strong>On dc, red is positive and black is negative.</strong> The NEC says so for branch circuits over <V v={DC_POLARITY.overVolts} src={PHASE} /> and wires up to{' '}
@@ -600,13 +602,13 @@ export default function WireColorCodePage() {
                 Black and red are hot, white is the neutral, and green or bare is the ground. An ordinary 120 V circuit has the same wires without the red one.
               </Question>
               <Question q="What color is the hot wire?" src={NIOSH_DOMAIN}>
-                Black as a rule, then red, and blue in conduit. Any color can be hot except white, gray and green, and even white is when it is taped.
+                Black as a rule, then red, and blue in conduit. Any color but white, gray and green may be hot, and a cable&apos;s white wire can be hot too.
               </Question>
               <Question q="What color is the neutral wire?" src={CODE}>
                 White or gray. In the cord of an imported appliance, light blue.
               </Question>
               <Question q="What color is the ground wire?" src={CODE}>
-                Green, green with yellow stripes, or bare copper. A wire in one of these colors is never anything else.
+                Green, green with yellow stripes, or bare copper. In house wiring the code keeps green for it alone. A two-wire cord, though, may be green all over and have no ground.
               </Question>
               <Question q="Which wire is hot when both are the same color?" src={CORD}>
                 On a lamp cord, the smooth side. The side with ridges, a groove or a stripe is the neutral. On two black wires in a box, only a tester can tell.

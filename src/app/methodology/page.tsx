@@ -2147,6 +2147,10 @@ export default function MethodologyPage() {
           <SourceFacts s={section('nec-conductor-colors')} />
           <Limits>
             <li>The other ways to mark a neutral, in mineral-insulated, aerial and photovoltaic cable and in fixture wire, are not shown.</li>
+            <li>
+              Section 250.119(A) has three exceptions for green: signal cable under 50 V ac or 60 V dc, cords without a ground, and traffic signals.
+              The guide names the first two.
+            </li>
             <li>The 2026 edition numbers 200.6 as 200.7, and 200.7 as 200.8. The site uses the 2023 numbers.</li>
           </Limits>
         </SourceSection>
@@ -2178,8 +2182,9 @@ export default function MethodologyPage() {
         <SourceSection domain="nec-cord-colors">
           <p>
             Section 400.22 of the NEC says how a flexible cord shows its neutral: by white or gray insulation, by light blue in cords that come
-            with an appliance, or by ridges, grooves or white stripes outside. Section 400.23 keeps green for the ground. Both are read in public
-            inputs to the 2023 edition, which reprint the 2020 text; neither draft of that edition changed them.
+            with an appliance, or by ridges, grooves or white stripes outside. Section 400.23 keeps green for the ground, but a two-wire cord
+            whose insulation is also its jacket may be green and have none. Both are read in public inputs to the 2023 edition, which reprint the
+            2020 text; neither draft of that edition changed them.
           </p>
           <SourceFacts s={section('nec-cord-colors')} />
           <Limits>

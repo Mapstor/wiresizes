@@ -7,6 +7,7 @@ import { Size } from '@/components/content/Size';
 import { COPPER, INSULATION } from '@/lib/insulation';
 import type { Insulation } from '@/lib/insulation';
 import { TAPE_ROWS } from '@/lib/wire-colors-page';
+import { COLOR_RULE_DOMAIN } from '@/lib/verified/nec-wire-colors';
 import { NM_CABLES, NM_DOMAIN } from '@/lib/verified/nm-cable-southwire';
 import type { NmCable } from '@/lib/verified/nm-cable-southwire';
 import { conductor } from '@/lib/verified/awg';
@@ -156,6 +157,7 @@ function TapePlot({ narrow }: { narrow: boolean }) {
       role="img"
       aria-labelledby={`${id}-title`}
       className={clsx('h-auto w-full font-display', narrow ? 'swap-sm-narrow' : 'swap-sm-wide')}
+      data-src={COLOR_RULE_DOMAIN}
     >
       <title id={`${id}-title`}>
         A neutral and a ground wire in several sizes: up to 6 AWG white and green all along, from 4 AWG up black wires with white and green tape near their ends.

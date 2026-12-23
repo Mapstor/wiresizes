@@ -75,10 +75,10 @@ export interface ColorRow {
 }
 /** Every color with its job and who fixes it, the code's own colors first. */
 export const COLOR_ROWS: ColorRow[] = [
-  { id: 'white', chips: ['white'], name: 'White', what: 'Neutral. Hot only where a cable’s white wire is re-marked.', by: '200.6, 200.7', src: COLOR_RULE_DOMAIN },
+  { id: 'white', chips: ['white'], name: 'White', what: 'Neutral. A cable’s white wire can be hot too, and should then be re-marked.', by: '200.6, 200.7', src: COLOR_RULE_DOMAIN },
   { id: 'gray', chips: ['gray'], name: 'Gray', what: 'Neutral, above all at 277/480 V. In old work it may be hot.', by: '200.6, 200.7', src: COLOR_RULE_DOMAIN },
   { id: 'white-stripe', chips: ['white-stripe'], name: 'White with a stripe', what: 'Neutral. The stripe tells its system or circuit.', by: '200.6(D)', src: COLOR_RULE_DOMAIN },
-  { id: 'green', chips: ['green'], name: 'Green', what: 'Ground, never anything else.', by: '250.119', src: COLOR_RULE_DOMAIN },
+  { id: 'green', chips: ['green'], name: 'Green', what: 'Ground. Only a two-wire cord without one may be green all over.', by: '250.119, 400.23', src: COLOR_RULE_DOMAIN },
   { id: 'green-yellow', chips: ['green-yellow'], name: 'Green with yellow', what: 'Ground. The usual one in imported cords.', by: '250.119, 400.23', src: COLOR_RULE_DOMAIN },
   { id: 'bare', chips: ['bare'], name: 'Bare copper', what: 'Ground. In service cable the neutral may be bare too.', by: '250.119, 230.41', src: PHASE_RULE_DOMAIN },
   { id: 'black', chips: ['black'], name: 'Black', what: 'Hot. Phase A at 120/208 V. On dc, negative.', by: 'Custom; dc 210.5(C)(2)', src: PHASE_RULE_DOMAIN },

@@ -19,7 +19,7 @@ NFPA files at https://docinfofiles.nfpa.org/files/AboutTheCodes/70/, page number
 | 408.3(E)(1), (F)(1) | 70_A2025_NEC_P10_FD_PrelimFR p. 131 (FR-8946) | The high leg is phase B in panels; the caution label |
 | 110.15 | 70_A2025_NEC_P01_PISubmittals p. 225 (input 755) | High leg orange or by other effective means wherever it is connected and the neutral is present |
 | 310.6(C) | 70_A2022_NEC_P06_FD_BallotFinal p. 91 (FR-8344) | A hot wire is clearly told from the neutral and the ground; no color named |
-| 400.22(C), (F), 400.23 | 70_A2022_NEC_P06_FD_PIResponses pp. 1025, 1026 (2020 text) | The neutral and the ground of cords. The First Draft of the 2023 cycle has six revisions in Article 400, none in these sections; its Second Draft touched 400.4 only; no 2026 input touches them |
+| 400.22(C), (F), 400.23 | 70_A2022_NEC_P06_FD_PIResponses pp. 1025, 1026 (2020 text) | The neutral and the ground of cords; a cord whose insulation is its jacket and that has no separate ground may be green (400.23, and 250.119(A), Exception No. 2: "Type SPT-2, 2 conductor"). The First Draft of the 2023 cycle has six revisions in Article 400, none in these sections; its Second Draft touched 400.4 only; no 2026 input touches them |
 
 ## NEC (2026 edition)
 

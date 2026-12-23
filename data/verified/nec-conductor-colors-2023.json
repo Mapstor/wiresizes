@@ -57,7 +57,7 @@
  },
  "cords": {
   "neutral": { "ref": "400.22", "colors": ["white", "gray"], "appliance_color": "light blue", "surface": ["ridges", "grooves", "white stripes"], "rule_summary": "One conductor of a cord carries a mark as the neutral: white or gray insulation; light blue in jacketed cords furnished with appliances; or, on flat cords whose insulation is the jacket, ridges, grooves or white stripes outside." },
-  "ground": { "ref": "400.23", "rule_summary": "Green, or green with yellow stripes, is for the ground only." }
+  "ground": { "ref": "400.23", "rule_summary": "Green, or green with yellow stripes, is for the ground only. A cord whose insulation is its jacket and that has no separate ground may be green (250.119(A), Exception No. 2, names two-conductor SPT-2 as an example)." }
  },
  "edition_2026": {
   "high_leg": { "ref": "110.15", "rule_summary": "Marked orange so that orange is visible at all splices and terminations; other means no longer replace the color.", "record": "SR-7619; the City of McKinney, Texas, lists it among the changes of the issued edition: 'High-leg conductors must be orange'" },

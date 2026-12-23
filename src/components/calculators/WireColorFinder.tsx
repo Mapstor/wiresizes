@@ -56,7 +56,7 @@ export function WireColorFinder({ dims, source }: { dims: FanDims; source: React
             className="mt-6 min-h-[90px] text-balance font-display text-[27px] font-extrabold leading-[1.1] tracking-[-0.025em] text-ink sm:min-h-[75px] sm:text-[34px] lg:mt-7 lg:min-h-0 lg:text-[38px] lg:leading-[1.05]"
             data-src={VOLTS}
           >
-            {name} {spot.at}: <Answer meaning={meaning} place={place} />
+            {name} {spot.at}: <Answer color={color} meaning={meaning} place={place} />
           </p>
         </div>
         <WireFan
@@ -86,14 +86,14 @@ export function WireColorFinder({ dims, source }: { dims: FanDims; source: React
 
 const V = ({ v, src = VOLTS }: { v: number; src?: string }) => <Val v={v} unit="V" src={src} />;
 
-function Answer({ meaning, place }: { meaning: WireMeaning; place: WirePlace }) {
+function Answer({ color, meaning, place }: { color: WireColor; meaning: WireMeaning; place: WirePlace }) {
   switch (meaning.role) {
     case 'neutral':
       return 'the neutral';
     case 'ground':
-      return 'the ground';
+      return place === 'cord' && color === 'green' ? 'the ground, unless the cord is green all over' : 'the ground';
     case 'either':
-      return 'the neutral, or hot if it is taped';
+      return place === 'switch' ? 'hot if it is on a screw, else neutral' : 'hot in two-wire cable, else neutral';
     case 'positive':
       return 'positive';
     case 'negative':
@@ -145,13 +145,19 @@ function Rule({ color, place, meaning }: { color: WireColor; place: WirePlace; m
         </p>
       );
     case 'ground':
+      if (place === 'cord' && color === 'green')
+        return (
+          <p data-src={CORD_RULE_DOMAIN}>
+            <strong>The code fixes it, with one way out.</strong> In a cord, green is for the ground. Only a two-wire cord whose insulation is its jacket may be green and have no ground (400.23).
+          </p>
+        );
       return place === 'cord' && color !== 'bare' ? (
         <p data-src={CORD_RULE_DOMAIN}>
-          <strong>The code fixes it.</strong> In a cord, green or green with yellow stripes is for the ground and nothing else (400.23).
+          <strong>The code fixes it.</strong> In a cord, green with yellow stripes is for the ground and nothing else (400.23).
         </p>
       ) : (
         <p data-src={CODE}>
-          <strong>The code fixes it.</strong> A ground is bare, green, or green with yellow stripes, and a wire so colored may never be a hot or a neutral (250.119(A)).
+          <strong>The code fixes it.</strong> A ground is bare, green, or green with yellow stripes, and in power wiring a wire so colored may never be a hot or a neutral (250.119(A)).
         </p>
       );
     case 'neutral':
@@ -180,6 +186,13 @@ function Rule({ color, place, meaning }: { color: WireColor; place: WirePlace; m
         </p>
       );
     default:
+      if (place === 'cord')
+        return (
+          <p data-src={CORD_RULE_DOMAIN}>
+            <strong>Custom, not code.</strong> The code marks the neutral and the ground of a cord and leaves the hot wire its color (400.22, 400.23). Where both wires look the same, the side with
+            ridges, a groove or a stripe is the neutral.
+          </p>
+        );
       return (
         <p data-src={CODE}>
           <strong>Custom, not code.</strong> The NEC keeps white and gray for the neutral and green for the ground (200.7, 250.119). Every other color may be hot, and the code doesn&apos;t say which is
@@ -196,6 +209,12 @@ function Here({ color, place, meaning }: { color: WireColor; place: WirePlace; m
       return (
         <p data-src={CORD_RULE_DOMAIN}>
           <strong>Unusual in a cord.</strong> The ground there wears green, or green with yellow stripes (400.23).
+        </p>
+      );
+    if (place === 'cord' && color === 'green')
+      return (
+        <p data-src={CORD_RULE_DOMAIN}>
+          <strong>Green all over? Then it is no ground.</strong> A two-wire cord has none, and both its wires carry current. Treat the green wires of a light string as hot too.
         </p>
       );
     return (
@@ -221,7 +240,7 @@ function Here({ color, place, meaning }: { color: WireColor; place: WirePlace; m
       if (color === 'white')
         return (
           <p data-src={SWITCH_DOMAIN}>
-            <strong>It goes to the silver screw.</strong> It carries the current back, so treat it as live while the breaker is on.
+            <strong>It goes to the silver screw.</strong> It carries the current back, so treat it as live while the breaker is on. A white wire joined to a black one is hot: it feeds a switch.
           </p>
         );
       if (color === 'gray') return <OldGray />;
@@ -242,7 +261,8 @@ function Here({ color, place, meaning }: { color: WireColor; place: WirePlace; m
       if (color === 'white')
         return (
           <p data-src={CODE}>
-            <strong>Taped, it is the feed to the switch.</strong> The code allows it there and never for the wire back to the light. Untaped and joined to other white wires, it is the neutral.
+            <strong>On a screw it is hot:</strong> the feed to a single switch or a traveler between two, and the code wants it taped. Joined to other white wires in the back of the box, it is the
+            neutral.
           </p>
         );
       if (color === 'gray') return <OldGray />;
@@ -269,7 +289,7 @@ function Here({ color, place, meaning }: { color: WireColor; place: WirePlace; m
       if (color === 'white')
         return (
           <p data-src={NM_DOMAIN}>
-            <strong>Look at the rest of the cable.</strong> With black and white only, both are hot and the white one needs tape. With black, red and white, white is the neutral.
+            <strong>Look at the rest of the cable.</strong> With black and white only, both are hot, even if nobody has taped the white one. With black, red and white, white is the neutral.
           </p>
         );
       if (color === 'gray') return <OldGray />;
