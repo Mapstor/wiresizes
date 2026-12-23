@@ -124,7 +124,7 @@ describe('WSZ-010b the page', () => {
     const route = ROUTES.find((r) => r.path === ROUTE);
     assert.ok(route);
     assert.equal(route.group, 'load-calcs');
-    assert.deepEqual((PAGE_DATES as Record<string, { published: string; modified: string }>)[ROUTE], { published: '2026-11-15', modified: '2026-11-15' });
+    assert.deepEqual((PAGE_DATES as Record<string, { published: string; modified: string }>)[ROUTE], { published: '2026-11-15', modified: '2026-12-23' }); // WSZ-057: the link to the wire color code
     const withdrawals = readFileSync(join(process.cwd(), 'research', 'wsz002-withdrawals.csv'), 'utf8');
     assert.ok(!withdrawals.includes(`${ROUTE},`));
     const page = readFileSync(join(process.cwd(), 'src', 'app', 'calculators', 'range-calculator', 'page.tsx'), 'utf8');

@@ -59,6 +59,7 @@ const BOX_FILL = '/calculators/box-fill-calculator';
 const CONDUIT_FILL = '/calculators/conduit-fill-calculator';
 const CONDUIT_CHART = '/guides/conduit-fill-chart';
 const BURIAL = '/guides/conduit-burial-depth';
+const COLORS = '/guides/wire-color-code';
 const RV_HOOKUP = '/calculators/rv-hookup-calculator';
 const WELL_PUMP = '/calculators/well-pump-calculator';
 const HOT_TUB = '/calculators/hot-tub-calculator';
@@ -107,7 +108,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'ampacity',
     domain: 'nec-310-16',
     title: 'Ampacity',
-    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_CHART, CONDUIT_FILL],
+    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_CHART, CONDUIT_FILL, COLORS],
   },
   {
     id: 'corrections',
@@ -275,7 +276,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'conduit-fill',
     domain: 'nec-ch9-fill',
     title: 'Conduit fill',
-    citedOn: [CONDUIT_FILL, CONDUIT_CHART, SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GUIDE_50],
+    citedOn: [CONDUIT_FILL, CONDUIT_CHART, SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GUIDE_50, COLORS],
   },
   {
     id: 'conduit-areas',
@@ -287,7 +288,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'steel-conduit',
     domain: 'mfr-steel-conduit',
     title: 'Steel conduit in inches (Wheatland Tube)',
-    citedOn: [CONDUIT_CHART, BURIAL],
+    citedOn: [CONDUIT_CHART, BURIAL, COLORS],
   },
   {
     id: 'pvc-conduit',
@@ -299,7 +300,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'nm-cable',
     domain: 'mfr-southwire-nm',
     title: 'NM-B cable in inches (Southwire)',
-    citedOn: [CONDUIT_FILL],
+    citedOn: [CONDUIT_FILL, COLORS],
   },
   {
     id: 'pge-service-conduit',
@@ -377,7 +378,79 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'cable-ampacity',
     domain: 'nec-cable-rules',
     title: 'NM cable and neutral counting',
-    citedOn: [GUIDE_100, GUIDE_EV, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_40, GUIDE_60, KW_TO_AMPS, DROP_CHART],
+    citedOn: [GUIDE_100, GUIDE_EV, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_40, GUIDE_60, KW_TO_AMPS, DROP_CHART, COLORS],
+  },
+  {
+    id: 'neutral-ground-colors',
+    domain: 'nec-conductor-colors',
+    title: 'Neutral and ground colors',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'hot-wire-marks',
+    domain: 'nec-phase-colors',
+    title: 'Hot wire and dc colors in the code',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'high-leg',
+    domain: 'nec-high-leg',
+    title: 'The high leg',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'cord-marks',
+    domain: 'nec-cord-colors',
+    title: 'Colors in cords',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'phase-colors',
+    domain: 'phase-color-owners',
+    title: 'Phase colors of seven owners',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'house-wire-voltages',
+    domain: 'niosh-2009-113',
+    title: 'Wires in a house (NIOSH)',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'switch-wiring',
+    domain: 'uh-switch-wiring',
+    title: 'Outlet and switch wiring (University of Hawaiʻi)',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'osha-colors',
+    domain: 'osha-1910-304',
+    title: 'Neutral and ground in workplaces (OSHA)',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'testing-wires',
+    domain: 'esfi-test-wires',
+    title: 'Testing wires (ESFI)',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'cords-abroad',
+    domain: 'iet-cord-colors',
+    title: 'Appliance leads abroad (IET)',
+    citedOn: [COLORS],
+  },
+  {
+    id: 'jacket-colors',
+    domain: 'nema-nm-jackets',
+    title: 'NM-B jacket colors (NEMA)',
+    citedOn: [COLORS, AWG_CHART],
+  },
+  {
+    id: 'cerrowire-nm',
+    domain: 'mfr-cerrowire-nm',
+    title: 'NM-B jacket colors by cable (Cerrowire)',
+    citedOn: [COLORS],
   },
   {
     id: 'ev-charging',
@@ -497,7 +570,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'nominal-voltages',
     domain: 'us-nominal-voltages',
     title: 'Nominal system voltages',
-    citedOn: [WIRE_SIZE, VOLTAGE_DROP, THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, HP_TO_AMPS, POWER_CALCS, NEC_DROP, THREE_PHASE_DROP],
+    citedOn: [WIRE_SIZE, VOLTAGE_DROP, THREE_PHASE, SINGLE_VS_THREE, POWER_FACTOR, KW_TO_AMPS, KVA_TO_AMPS, VOLTS_TO_AMPS, WATTS_TO_AMPS, AMPS_TO_WATTS, HP_TO_AMPS, POWER_CALCS, NEC_DROP, THREE_PHASE_DROP, COLORS],
   },
   {
     id: 'conversions',
@@ -527,7 +600,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'nec-2026',
     domain: 'nec-2026-edition',
     title: 'Changes in the 2026 NEC',
-    citedOn: [EDITIONS, TABLE_310_16, RESIDENTIAL_LOAD, GUIDE_EV, METALS],
+    citedOn: [EDITIONS, TABLE_310_16, RESIDENTIAL_LOAD, GUIDE_EV, METALS, COLORS],
   },
 ];
 

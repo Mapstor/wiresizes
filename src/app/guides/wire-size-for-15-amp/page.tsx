@@ -357,7 +357,10 @@ export default function WireSizeFor15AmpPage() {
               </h3>
               <p className={P} data-src={CABLE}>
                 <Size s={G.cu} /> copper NM cable, which 334.80 holds to the <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> column:{' '}
-                <A v={G.cuRow.a60} src={AMP} />, the breaker&apos;s rating.
+                <A v={G.cuRow.a60} src={AMP} />, the breaker&apos;s rating. To tell it by the color of its jacket, see{' '}
+                <Link href="/guides/wire-color-code#romex" className={LINK}>
+                  Romex cable colors
+                </Link>.
               </p>
             </div>
             <div className="space-y-1.5">

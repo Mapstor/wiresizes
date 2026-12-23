@@ -265,6 +265,12 @@ export const ROUTES: readonly SiteRoute[] = [
     line: 'How deep to bury PVC, rigid metal and EMT conduit, cable and low-voltage wire under a lawn, driveway, slab or street, NEC Table 300.5(A), drawn to scale, and how deep to dig for each conduit size.',
   },
   {
+    path: '/guides/wire-color-code',
+    group: 'tables',
+    name: 'Wire Color Code',
+    line: 'What each electrical wire color means in houses, light switches, cords and on three-phase systems, which colors the NEC fixes and which are custom, with the colors of Romex cable.',
+  },
+  {
     path: '/guides/nec-code-compliance',
     group: 'tables',
     name: 'NEC Edition by State',

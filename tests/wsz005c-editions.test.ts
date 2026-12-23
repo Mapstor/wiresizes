@@ -161,12 +161,14 @@ describe('the 2026 changes and the pages that state them', () => {
     assert.deepEqual(cited['nec-adoption'], pages);
     assert.deepEqual(cited[NEC_2026_ISSUANCE_DOMAIN], pages);
     // WSZ-010a: the residential load calculator cites the Article 220 → Article 120 move; WSZ-008e: the EV charger guide
-    // cites the 2026 210.8(F) limit; WSZ-052: the copper and aluminum guide cites the smallest sizes of 310.5
+    // cites the 2026 210.8(F) limit; WSZ-052: the copper and aluminum guide cites the smallest sizes of 310.5; WSZ-057: the
+    // wire color guide cites the neutral's colored stripe
     assert.deepEqual(cited[NEC_2026_DOMAIN], [
       '/calculators/residential-load-calculator',
       '/guides/copper-vs-aluminum-wire',
       '/guides/nec-code-compliance',
       '/guides/nec-table-310-16',
+      '/guides/wire-color-code',
       '/guides/wire-size-for-ev-charger',
     ]);
   });

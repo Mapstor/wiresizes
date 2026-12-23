@@ -28,6 +28,7 @@ const LOOK_GUIDES = new Set([
   '/guides/voltage-drop-chart',
   '/guides/conduit-fill-chart',
   '/guides/conduit-burial-depth',
+  '/guides/wire-color-code',
   '/guides/nec-voltage-drop',
   '/guides/voltage-drop-formula',
   '/guides/three-phase-voltage-drop',

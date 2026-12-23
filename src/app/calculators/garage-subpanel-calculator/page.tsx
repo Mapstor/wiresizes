@@ -350,7 +350,11 @@ export default function GarageSubpanelCalculatorPage() {
               A feeder to a separate building, such as a detached garage, runs four wires: the two hots, the neutral and an equipment grounding
               conductor. Under 250.32(B)(1), the equipment grounding conductor runs with the feeder, connects to the garage&apos;s disconnecting means
               and to its grounding electrodes, and is sized from Table 250.122. The neutral is not connected to the equipment grounding conductor or
-              to the grounding electrode at the garage.
+              to the grounding electrode at the garage. The{' '}
+              <Link href="/guides/wire-color-code#tape" className={LINK}>
+                wire color code
+              </Link>{' '}
+              tells which of the four may be marked with tape.
             </p>
             <Figure
               caption={

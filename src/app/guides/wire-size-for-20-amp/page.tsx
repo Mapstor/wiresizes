@@ -297,7 +297,10 @@ export default function WireSizeFor20AmpPage() {
               </h3>
               <p className={P} data-src={CABLE}>
                 <Size s={G.cu} /> copper NM cable: it carries <A v={G.cuRow.a60} src={AMP} /> in the{' '}
-                <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> column 334.80 holds it to.
+                <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> column 334.80 holds it to. To tell it by the color of its jacket, see{' '}
+                <Link href="/guides/wire-color-code#romex" className={LINK}>
+                  Romex cable colors
+                </Link>.
               </p>
             </div>
             <div className="space-y-1.5">

@@ -18,6 +18,7 @@ import { articleDates } from '@/lib/page-dates';
 import { shareImages } from '@/lib/page-picture';
 import { AWG_CONSTANTS, AWG_DEFINITION, AWG_TABLE, KCMIL_TABLE, awgRow, sizeKeyFromAwgName } from '@/lib/verified/awg';
 import type { AwgRow, SizeKey } from '@/lib/verified/awg';
+import { JACKETS_SINCE, JACKET_BY_SIZE, JACKET_DOMAIN, NO_JACKET_CODE_FROM } from '@/lib/verified/house-wire-colors';
 import { max240_4D } from '@/lib/verified/nec-240-4-d';
 import { AMPACITY_COLUMNS, TABLE_310_16_ROWS, TABLE_310_16_SIZES, columnKey, table31016 } from '@/lib/verified/nec-310-16';
 import { attribution } from '@/lib/verified/registry';
@@ -77,7 +78,7 @@ const OCPD = 'nec-240-4-d';
 const CALC = 'calc:awg-geometry';
 /** The drop of a low-voltage run, VD = 2 × I × L × R, the low voltage calculator's formula. */
 const DC = 'calc:dc-sizing';
-const SOURCE_DOMAINS = [GEO, RES, IEC, AMP, OCPD];
+const SOURCE_DOMAINS = [GEO, RES, IEC, AMP, OCPD, JACKET_DOMAIN];
 
 
 function row(key: SizeKey): AwgRow {
@@ -965,6 +966,18 @@ export default function AwgWireSizeChartPage() {
                 <p className={P} data-src={GEO}>
                   They are the gauges written 0 and 0000, one size and four sizes thicker than <Size s="1" />. <Size s="4/0" /> is the largest AWG
                   size, at <Val v={SIZE_0000.area_cmil} unit="cmil" src={GEO} />; the next common size is <Size s="250" />.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <h3 className={H3}>What size is yellow, white or orange Romex?</h3>
+                <p className={P} data-src={JACKET_DOMAIN}>
+                  Since {JACKETS_SINCE}, makers have given NM-B cable a {JACKET_BY_SIZE['14']} jacket for <Size s="14" />, {JACKET_BY_SIZE['12']} for <Size s="12" /> and{' '}
+                  {JACKET_BY_SIZE['10']} for <Size s="10" />. From <Size s={NO_JACKET_CODE_FROM} /> up there is no set color, and the size printed on the
+                  jacket decides in any case. Cable with three wires has colors of its own, in the{' '}
+                  <Link href="/guides/wire-color-code#romex" className={LINK}>
+                    wire color code
+                  </Link>
+                  .
                 </p>
               </div>
               <div className="space-y-1.5">

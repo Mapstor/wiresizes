@@ -227,7 +227,12 @@ export default function DryerCalculatorPage() {
               <span data-src={MFR_DOMAIN}>
                 Whirlpool&apos;s instructions list both, and say the NEC requires the 4-wire connection for homes built after 1996, dryer circuits
                 remodeled after 1996 and all mobile homes.
-              </span>
+              </span>{' '}
+              The{' '}
+              <Link href="/guides/wire-color-code#two-forty" className={LINK}>
+                wire color code
+              </Link>{' '}
+              tells the hot wires, the neutral and the ground of the cable apart.
             </p>
             <h3 className={H3}>GFCI protection</h3>
             <p className={P} data-src={EXC}>

@@ -257,6 +257,11 @@ export default function WireSizeFor30AmpPage() {
               </li>
               <li data-src={NEMA}>
                 The <Cfg c={f630.config} /> is the {f630.volts} V receptacle with two hots and a ground, for equipment with no neutral.
+                The{' '}
+                <Link href="/guides/wire-color-code#two-forty" className={LINK}>
+                  wire color code
+                </Link>{' '}
+                shows what that means for a cable&apos;s white wire.
               </li>
             </ul>
           </section>

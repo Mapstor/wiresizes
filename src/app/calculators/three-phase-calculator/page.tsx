@@ -292,7 +292,11 @@ export default function ThreePhaseCalculatorPage() {
               two of them: √3 times the voltage from one line to the neutral, about <Num v={SQRT3} src={CALC} format={SIG} /> times. On a <Wye w={WYE_208} /> system that is{' '}
               <Val v={WYE_208.lineVolts} unit="V" src={VOLTS} /> between lines and <Val v={WYE_208.neutralVolts} unit="V" src={VOLTS} /> to
               neutral; on <Wye w={WYE_480} />, <Val v={WYE_480.lineVolts} unit="V" src={VOLTS} /> and{' '}
-              <Val v={WYE_480.neutralVolts} unit="V" src={VOLTS} />.
+              <Val v={WYE_480.neutralVolts} unit="V" src={VOLTS} />. Which wire is which phase shows in its color: the{' '}
+              <Link href="/guides/wire-color-code#three-phase" className={LINK}>
+                three-phase wire colors
+              </Link>{' '}
+              differ between the two systems.
             </p>
             <p className={P} data-src={MIT}>
               The power formula takes its √3 from the same place. Each phase delivers its line-to-neutral voltage times the line current, so

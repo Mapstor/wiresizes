@@ -1,34 +1,35 @@
 {
   "id": "mfr-southwire-nm",
-  "title": "Copper Type NM-B cable with a ground: overall width as Southwire lists it",
+  "title": "Copper Type NM-B cable with a ground: overall width, conductor and insulation diameters, wire and jacket colors as Southwire lists them",
   "status": "VERIFIED-MFR-2025",
-  "retrieved": "2026-12-22",
+  "retrieved": "2026-12-23",
   "source": {
     "publisher": "Southwire",
     "document": "SPEC 10028, Romex Brand SIMpull Copper Type NM-B Cable",
     "updated": "2025-10-07",
     "revision": "1.000.052",
     "url": "https://cabletechsupport.southwire.com/tile/42/spec/10028/?country=US",
-    "read": "2026-12-22, Table 1 'Weights and Measurements', column 'Approx. OD', read with WebFetch; the search engine's copies of the same table (tiles 42 and 55) and Southwire's product page BW7 (width in mils) agree on 14/2, 14/3, 12/2, 12/3, 10/3, 8/2, 8/3, 6/2, 6/3, 4/3 and 2/3"
+    "read": "2026-12-22, Table 1 'Weights and Measurements', column 'Approx. OD', read with WebFetch; the search engine's copies of the same table (tiles 42 and 55) and Southwire's product page BW7 (width in mils) agree on 14/2, 14/3, 12/2, 12/3, 10/3, 8/2, 8/3, 6/2, 6/3, 4/3 and 2/3. 2026-12-23, in Chrome: the columns 'Diameter Over Conductor', 'Diameter Over Insulation', 'Insulation Color' and 'Jacket Color' (letters BK, WE, RD, BE, YW, PE, OE, PK), and the color code and jacket legend above the table, which name the colors"
   },
-  "columns": "cable: insulated conductors' size and number; ground: the bare ground's size (column 'Ground'); width_in: the longer side of a flat cable, or the diameter of a round one, nominal, in; height_in: the shorter side, null for a round cable",
+  "columns": "cable: insulated conductors' size and number; ground: the bare ground's size (column 'Ground'); width_in: the longer side of a flat cable, or the diameter of a round one, nominal, in; height_in: the shorter side, null for a round cable; conductor_in and insulated_in: diameter over the conductor and over its insulation; wires: insulation colors, the ground is bare copper; jacket: the jacket's color",
   "cables": [
-    { "cable": "14/2", "ground": "14", "width_in": 0.372, "height_in": 0.176 },
-    { "cable": "14/3", "ground": "14", "width_in": 0.478, "height_in": 0.176 },
-    { "cable": "12/2", "ground": "12", "width_in": 0.422, "height_in": 0.19 },
-    { "cable": "12/3", "ground": "12", "width_in": 0.524, "height_in": 0.19 },
-    { "cable": "10/2", "ground": "10", "width_in": 0.505, "height_in": 0.218 },
-    { "cable": "10/3", "ground": "10", "width_in": 0.63, "height_in": 0.22 },
-    { "cable": "8/2", "ground": "10", "width_in": 0.628, "height_in": 0.278 },
-    { "cable": "8/3", "ground": "10", "width_in": 0.585, "height_in": null },
-    { "cable": "6/2", "ground": "10", "width_in": 0.7, "height_in": 0.314 },
-    { "cable": "6/3", "ground": "10", "width_in": 0.672, "height_in": null },
-    { "cable": "4/3", "ground": "8", "width_in": 0.844, "height_in": null },
-    { "cable": "2/3", "ground": "8", "width_in": 0.887, "height_in": null }
+    { "cable": "14/2", "ground": "14", "width_in": 0.372, "height_in": 0.176, "conductor_in": 0.064, "insulated_in": 0.094, "wires": ["black", "white"], "jacket": "white" },
+    { "cable": "14/3", "ground": "14", "width_in": 0.478, "height_in": 0.176, "conductor_in": 0.064, "insulated_in": 0.094, "wires": ["black", "red", "white"], "jacket": "blue" },
+    { "cable": "12/2", "ground": "12", "width_in": 0.422, "height_in": 0.19, "conductor_in": 0.081, "insulated_in": 0.111, "wires": ["black", "white"], "jacket": "yellow" },
+    { "cable": "12/3", "ground": "12", "width_in": 0.524, "height_in": 0.19, "conductor_in": 0.081, "insulated_in": 0.111, "wires": ["black", "red", "white"], "jacket": "purple" },
+    { "cable": "10/2", "ground": "10", "width_in": 0.505, "height_in": 0.218, "conductor_in": 0.102, "insulated_in": 0.142, "wires": ["black", "white"], "jacket": "orange" },
+    { "cable": "10/3", "ground": "10", "width_in": 0.63, "height_in": 0.22, "conductor_in": 0.102, "insulated_in": 0.142, "wires": ["black", "red", "white"], "jacket": "pink" },
+    { "cable": "8/2", "ground": "10", "width_in": 0.628, "height_in": 0.278, "conductor_in": 0.142, "insulated_in": 0.202, "wires": ["black", "white"], "jacket": "black" },
+    { "cable": "8/3", "ground": "10", "width_in": 0.585, "height_in": null, "conductor_in": 0.142, "insulated_in": 0.202, "wires": ["black", "red", "white"], "jacket": "black" },
+    { "cable": "6/2", "ground": "10", "width_in": 0.7, "height_in": 0.314, "conductor_in": 0.178, "insulated_in": 0.238, "wires": ["black", "white"], "jacket": "black" },
+    { "cable": "6/3", "ground": "10", "width_in": 0.672, "height_in": null, "conductor_in": 0.178, "insulated_in": 0.238, "wires": ["black", "red", "white"], "jacket": "black" },
+    { "cable": "4/3", "ground": "8", "width_in": 0.844, "height_in": null, "conductor_in": 0.225, "insulated_in": 0.305, "wires": ["black", "red", "white"], "jacket": "black" },
+    { "cable": "2/3", "ground": "8", "width_in": 0.887, "height_in": null, "conductor_in": 0.283, "insulated_in": 0.363, "wires": ["black", "red", "white"], "jacket": "black" }
   ],
   "statements": {
     "dry": "may be used for both exposed and concealed work in dry locations",
     "tolerance": "All dimensions are nominal and subject to normal manufacturing tolerances."
   },
-  "not_used": "The cables with two circuits or four conductors (14/2/2, 14/4, 12/4, 10/4), weights, pulling tensions and ampacities."
+  "four_conductor": { "14/2/2": ["black", "white", "red", "white-red"], "12/4, 10/4": ["black", "red", "blue", "white"] },
+ "not_used": "The dimensions of the cables with two circuits or four conductors (14/2/2, 14/4, 12/4, 10/4), weights, pulling tensions and ampacities."
 }

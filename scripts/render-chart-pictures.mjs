@@ -23,6 +23,8 @@ const { CHART_PICTURES, pagePicture, pictureDrawing, pictureSources, pictureValu
 const { AWG_DEFINITION, AWG_TABLE, conductor, sizeKeyFromAwgName } = await import('../src/lib/verified/awg.ts');
 const { SCENES, SCENE_WIDTH, runPath } = await import('../src/lib/burial-scene.ts');
 const { pile } = await import('../src/components/look/pile.ts');
+const { COPPER, INSULATION } = await import('../src/lib/insulation.ts');
+const { fanStrands } = await import('../src/lib/wire-fan.ts');
 
 const WIDTH = 1600;
 const HEIGHT = 1200;
@@ -75,6 +77,10 @@ td .none{color:#b9b2ab}
 td .c{display:flex;height:1em;align-items:center;justify-content:flex-end;gap:12px}
 td .c i{flex:none;display:flex;align-items:center;justify-content:center}
 td .c svg{flex:none}
+td .p{display:flex;align-items:center;gap:11px}
+td .p i{flex:none;display:flex;gap:4px}
+td .p svg{flex:none}
+td .p.o{flex-direction:column;align-items:flex-start;gap:7px}
 tr.five td{border-bottom-color:#8f877f}
 tbody tr:last-child td{border-bottom:3px solid #111}
 .foot{font-size:19px;line-height:1.38;color:#2b2b2b;margin-top:15px}
@@ -335,8 +341,158 @@ function buriedRun(art) {
   return `<svg width="${W}" height="${CARD.height}" viewBox="0 0 ${W} ${CARD.height}">${parts.join('')}</svg>`;
 }
 
+// Wires in their insulation (WSZ-057): the color guide's drawings, white on ink
+
+/** One hanging or bent wire along a path that ends in a vertical piece at (x, end): insulation, its cut, copper under it. */
+function strand({ d, x, end, tip, wire, copper, ins, onInk = true }) {
+  const t = INSULATION[ins];
+  const rim = onInk ? t.rimOnInk : t.rim;
+  const line = (path, color, width) => `<path d="${path}" fill="none" stroke="${color}" stroke-width="${width.toFixed(2)}"/>`;
+  if (ins === 'bare') {
+    const down = `${d.slice(0, d.lastIndexOf('V'))}V${end + tip}`;
+    return line(down, onInk ? COPPER.dark : COPPER.rim, copper + 2) + line(down, COPPER.mid, copper) + line(down, COPPER.light, copper * 0.28);
+  }
+  return (
+    line(d, rim, wire + 2.4) +
+    line(d, t.fill, wire) +
+    (t.stripe ? line(d, t.stripe, wire * 0.36) : '') +
+    `<rect x="${(x - copper / 2).toFixed(2)}" y="${end}" width="${copper.toFixed(2)}" height="${tip}" rx="${(copper * 0.16).toFixed(2)}" fill="url(#side)"/>` +
+    `<rect x="${(x - wire / 2 - 1.2).toFixed(2)}" y="${end - 0.8}" width="${(wire + 2.4).toFixed(2)}" height="1.6" fill="${rim}"/>`
+  );
+}
+const SIDE = `<defs><linearGradient id="side" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${COPPER.light}"/><stop offset="0.45" stop-color="${COPPER.mid}"/><stop offset="1" stop-color="${COPPER.dark}"/></linearGradient></defs>`;
+
+/** The wires led out of a conduit and dressed at right angles; the conduit cut open in the panel's upper edge. */
+function fanDrawing(a, s) {
+  const n = a.wires.length;
+  const wire = a.dims.wireIn * s.perIn;
+  const copper = a.dims.copperIn * s.perIn;
+  const [od, id] = [a.dims.outsideIn * s.perIn, a.dims.insideIn * s.perIn];
+  const strands = fanStrands(s, a.dims, n);
+  const order = a.wires.map((_, i) => i).sort((p, q) => Math.min(p, n - 1 - p) - Math.min(q, n - 1 - q));
+  const wall = (od - id) / 2;
+  const mid = s.width / 2;
+  return (
+    order.map((i) => strand({ d: strands[i].d, x: strands[i].x, end: s.end, tip: s.tip, wire, copper, ins: a.wires[i].ins })).join('') +
+    [-1, 1].map((side) => `<rect x="${(mid + (side * (od + id)) / 4 - wall / 2).toFixed(2)}" y="0" width="${wall.toFixed(2)}" height="${s.mouth}" fill="#cbc4bb"/>`).join('') +
+    `<rect x="0" y="${s.mouth - 1.5}" width="${(mid - od / 2).toFixed(2)}" height="3" fill="#fff"/><rect x="${(mid + od / 2).toFixed(2)}" y="${s.mouth - 1.5}" width="${(mid - od / 2).toFixed(2)}" height="3" fill="#fff"/>` +
+    [-1, 1].map((side) => `<rect x="${(mid + side * (od / 2 + 4) - s.nut / 2).toFixed(2)}" y="${s.mouth}" width="${s.nut}" height="${(s.nut / 3).toFixed(1)}" rx="1" fill="#cbc4bb"/>`).join('')
+  );
+}
+
+/** The chart's panel: twelve named wires and what each group of them does. */
+function fan(a) {
+  const s = { width: 528, pad: 0, perIn: 146, mouth: 34, bend: 25, gap: 4, end: 292, tip: 32, nut: 22 };
+  const strands = fanStrands(s, a.dims, a.wires.length);
+  const column = s.width / a.wires.length;
+  const names = s.end + s.tip + 18;
+  const base = names + 180;
+  const labels = a.wires.map((w, i) => `<text transform="translate(${strands[i].x - 7} ${names}) rotate(90)" fill="#fff" font-size="21" font-weight="600" letter-spacing="-.2">${esc(w.name)}</text>`);
+  let from = 0;
+  const jobs = a.jobs.map((j) => {
+    const [x0, x1] = [from * column + 5, (from + j.n) * column - 5];
+    from += j.n;
+    return `<rect x="${x0}" y="${base}" width="${x1 - x0}" height="3" fill="#d6904f"/><text x="${(x0 + x1) / 2}" y="${base + 32}" text-anchor="middle" fill="#fff" font-size="25" font-weight="800" letter-spacing="-.5">${esc(j.name)}</text>`;
+  });
+  const H = base + 42;
+  return `<svg width="${s.width}" height="${H}" viewBox="0 0 ${s.width} ${H}" font-family="Archivo">${SIDE}${fanDrawing(a, s)}${labels.join('')}${jobs.join('')}</svg>`;
+}
+
+/** The same without a word, for the page's sharing tags. */
+function fanCard(a) {
+  const s = { width: CARD.width, pad: 26, perIn: 246, mouth: 66, bend: 44, gap: 8, end: 492, tip: 60, nut: 38 };
+  return `<svg width="${CARD.width}" height="${CARD.height}" viewBox="0 0 ${CARD.width} ${CARD.height}">${SIDE}${fanDrawing(a, s)}</svg>`;
+}
+
+/** Bundles of straight wires hanging from one line, a letter under each. */
+function bundles(a) {
+  const W = 528;
+  const perIn = 226;
+  const wire = a.dims.wireIn * perIn;
+  const copper = a.dims.copperIn * perIn;
+  const top = 48;
+  const end = 318;
+  const tip = 40;
+  const H = end + tip + 46;
+  const gap = 40;
+  const room = (W - gap * (a.bundles.length - 1)) / a.bundles.length;
+  const parts = a.bundles.map((b, k) => {
+    const left = k * (room + gap);
+    const column = room / b.wires.length;
+    const hang = b.wires.map((w, i) => {
+      const x = left + (i + 0.5) * column;
+      return (
+        strand({ d: `M${x} ${top}V${end}`, x, end, tip, wire, copper, ins: w.ins }) +
+        `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">${esc(w.label)}</text>`
+      );
+    });
+    return `<text x="${left}" y="27" fill="#fff" font-size="30" font-weight="800" letter-spacing="-.6">${esc(b.name)}</text>${hang.join('')}<rect x="${left}" y="${top - 3}" width="${room}" height="4" fill="#fff"/>`;
+  });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Archivo">${SIDE}${parts.join('')}</svg>`;
+}
+
+/** Cables with the jacket cut back over the wires in them, in two rows. */
+function jackets(a) {
+  const W = 528;
+  const perIn = 152;
+  const cut = 98;
+  const end = 158;
+  const tip = 26;
+  const rowH = end + tip + 60;
+  const rows = [a.cables.slice(0, 4), a.cables.slice(4)];
+  const parts = rows.flatMap((row, r) =>
+    row.map((c, i) => {
+      const column = W / rows[0].length;
+      const cx = (i + 0.5) * column;
+      const y = r * rowH;
+      const across = c.wires.map((w) => (w === 'bare' ? c.groundIn : c.wireIn) * perIn);
+      const total = across.reduce((x, w) => x + w, 0);
+      const between = c.wires.length - 1;
+      const gap = Math.min(10, (column - 8 - total) / between);
+      const inner = (c.widthIn * perIn - 8 - total) / between;
+      let left = cx - (total + gap * between) / 2;
+      let inside = cx - (total + inner * between) / 2;
+      const wires = c.wires.map((w, k) => {
+        const x = left + across[k] / 2;
+        const x0 = inside + across[k] / 2;
+        left += across[k] + gap;
+        inside += across[k] + inner;
+        const d = `M${x0.toFixed(2)} ${y + cut - 4}C${x0.toFixed(2)} ${y + cut + 16} ${x.toFixed(2)} ${y + cut + 12} ${x.toFixed(2)} ${y + cut + 34}V${y + end}`;
+        return strand({ d, x, end: y + end, tip, wire: c.wireIn * perIn, copper: (w === 'bare' ? c.groundIn : c.copperIn) * perIn, ins: w });
+      });
+      const t = INSULATION[c.jacket];
+      const w = c.widthIn * perIn;
+      return (
+        wires.join('') +
+        `<path d="M${(cx - w / 2).toFixed(2)} ${y}V${y + cut - 6}a6 6 0 0 0 6 6h${(w - 12).toFixed(2)}a6 6 0 0 0 6 -6V${y}" fill="${t.fill}" stroke="${t.rimOnInk}" stroke-width="2"/>` +
+        `<text x="${cx}" y="${y + end + tip + 32}" text-anchor="middle" fill="#fff" font-size="27" font-weight="800" letter-spacing="-.5">${esc(c.name)}</text>`
+      );
+    }),
+  );
+  return `<svg width="${W}" height="${2 * rowH - 18}" viewBox="0 0 ${W} ${2 * rowH - 18}" font-family="Archivo">${SIDE}${parts.join('')}</svg>`;
+}
+
+/** Pieces of wire, or of cable in its jacket, set before a cell's words. */
+function pieces(cell, h) {
+  const piece = (ins) => {
+    const t = INSULATION[ins];
+    const [w, tip] = cell.jacket ? [46, 0] : [33, 14];
+    const bare = ins === 'bare';
+    return `<svg width="${w + tip + 2}" height="${h + 2}" viewBox="-1 -1 ${w + tip + 2} ${h + 2}">${
+      cell.jacket ? '' : `<rect x="${bare ? 0 : w - 2}" y="${h * 0.19}" width="${bare ? w + tip : tip + 2}" height="${h * 0.62}" rx="1.5" fill="${COPPER.mid}" stroke="${COPPER.rim}"/><rect x="${bare ? 1 : w}" y="${h * 0.32}" width="${bare ? w + tip - 2 : tip - 2}" height="${h * 0.16}" fill="${COPPER.light}"/>`
+    }${bare ? '' : `<rect x="0" y="0" width="${w}" height="${h}" rx="${cell.jacket ? 5 : 1.5}" fill="${t.fill}" stroke="${t.rim}" stroke-width="1.6"/>`}${t.stripe ? `<rect x="1" y="${h * 0.34}" width="${w - 2}" height="${h * 0.32}" fill="${t.stripe}"/>` : ''}</svg>`;
+  };
+  return `<i>${cell.ins.map(piece).join('')}</i>`;
+}
+
 function art(a, table) {
   switch (a.kind) {
+    case 'fan':
+      return `${fan(a)}<p class="cap">${prose(a.caption)}</p>`;
+    case 'bundles':
+      return `${bundles(a)}<p class="cap">${prose(a.caption)}</p>`;
+    case 'jackets':
+      return `${jackets(a)}<p class="cap">${prose(a.caption)}</p>`;
     case 'spiral':
       return spiral(432);
     case 'discs':
@@ -390,6 +546,7 @@ function table(t, fontPx) {
     const col = t.columns[i];
     if (c === null) return `<td class="${cls(col, i)}"><span class="none">–</span></td>`;
     if (c.mark) return `<td class="${cls(col, i)} m"><b>${esc(c.t)}</b></td>`;
+    if (c.ins) return `<td class="${cls(col, i)}"><span class="p${c.ins.length > 2 ? ' o' : ''}">${pieces(c, Math.round((fontPx ?? 24) * 0.72))}<span>${esc(c.t)}</span></span></td>`;
     const text = typeof c === 'string' ? c : c.t;
     const inner =
       typeof c === 'string'
@@ -407,6 +564,7 @@ function table(t, fontPx) {
 function drawingHtml(a) {
   let inner;
   if (a.kind === 'run') return cardHtml(buriedRun(a));
+  if (a.kind === 'fan') return cardHtml(fanCard(a));
   if (a.kind === 'spiral') inner = spiral(478, false);
   else if (a.kind === 'raceway') inner = raceway(a, 236);
   else if (a.kind === 'pull') inner = pulled(a, 236);
@@ -441,7 +599,7 @@ function pageHtml(p) {
   const weight = (t) => t.rows.length + (t.columns.some((c) => c.group) ? 1.6 : 0.9) + (t.title ? 0.8 : 0);
   return `<!doctype html><html lang="en"><meta charset="utf-8"><title>${esc(p.id)}</title><style>${CSS}</style><body>
 <div class="panel"><h1>${p.title.map((l) => `<span>${esc(l)}</span>`).join('')}</h1><p class="sub">${prose(p.sub)}</p><div class="art">${art(p.art, table)}</div><div class="brand">wiresizes.com</div></div>
-<div class="main"><div class="tables">${p.tables.map((t) => `<div class="t" style="flex:${weight(t).toFixed(1)} 1 0">${table(t, px)}</div>`).join('')}</div>
+<div class="main"><div class="tables">${p.tables.map((t) => `<div class="t" style="flex:${weight(t).toFixed(1)} 1 0">${table(t, Math.min(px, t.maxPx ?? px))}</div>`).join('')}</div>
 <div class="foot">${p.notes.map((n) => `<p>${prose(n)}</p>`).join('')}<p class="src">Source: ${prose(pictureSources(p))}.</p></div></div></body></html>`;
 }
 

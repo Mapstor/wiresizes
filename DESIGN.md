@@ -184,12 +184,17 @@ Charts take their colors by the job the color does, and every set was checked wi
 - **Connector Gray** (connector-gray): the line joining a pair of dots.
 - **Neutral bars**: a single series of bars (the adjustment percents) in Edition Mid, so copper keeps its meaning.
 
+### Insulation colors
+What a wire or a cable jacket is really wrapped in, for drawings of wires and nothing else (`src/lib/insulation.ts`): black #211f1e, red #c4262b, blue #2457a6, light blue #86bfe6, brown #7a4825, orange #f07c18, yellow #f5ca15, purple #70419b, pink #ee86ac, white #fdfcfa, gray #9a9896, green #1b8748 (with a #f7d61f stripe for green and yellow). Each has a rim, a darker step of itself, so white and yellow hold on white paper, and a lighter rim for ink ground.
+
 ### Named Rules
 **The One Metal Rule.** Copper is the only accent color in a page's text, links and drawings. It appears as drawn conductors, link underlines, the text selection (Cut Copper at 30 %) and a marked table row (Marked Row, Cut Copper at 25 % on white), never as a background behind prose or controls, and no second accent joins it outside charts.
 
 **The Material Color Rule.** In a chart, a series that stands for a metal wears that metal's color: copper for copper, Aluminum Blue for aluminum or copper-clad aluminum. Aluminum Blue appears nowhere else on the site; every other chart color is copper or a gray from the ramps above, and text in a chart stays ink or Muted Gray.
 
 **The Measured Copper Rule.** Outside charts, a copper disc always stands for a real conductor at a stated scale (diameter in inches from the data times a fixed pixels-per-inch). Copper circles are never ornament; in a chart a 10 px copper dot marks one copper value on an axis.
+
+**The Insulation Rule.** Insulation and cable jackets wear their real color, and only as a drawn wire or cable: never as text, a background, a key or a rule. The color's name always stands beside it in words, so nobody has to see it to read the page. Copper stays the only accent everywhere else (The One Metal Rule).
 
 ## Typography
 
@@ -282,7 +287,7 @@ A chart sits in a Figure (caption, 2 px ink rule, source line) next to the ruled
 - **Table bars:** under each figure in an ampere column, a 5 px bar on a fixed track (44 px on phones, 88 px from 640 px) that ends under the figure, so every column in the table shares one scale.
 
 ### Chart Picture
-A page's chart as one PNG to save, print or find through image search (24 on 23 pages, drawn by `npm run charts` from the same data as the tables). It is a finished object, not a panel of the page: this is the one place where ink becomes a ground.
+A page's chart as one PNG to save, print or find through image search (31 on 28 pages, drawn by `npm run charts` from the same data as the tables). It is a finished object, not a panel of the page: this is the one place where ink becomes a ground.
 - **Layout:** 1600 by 1200 px. Left, an ink panel 640 px wide with the title in Archivo 800 at up to 112 px, one line of what it covers, a drawing and wiresizes.com over a white rule; right, one or two ruled tables on white, notes, and the source line at 16 px.
 - **Drawing:** conductors cut across at one scale, Cut Copper and Cut Aluminum. Where a page has none to draw (motors, kVA, kW, box volumes), a second table, the formula or bars take its place.
 - **Tables:** the Ruled Table; a drawn wire stands on its own axis left of its size. The figures that decide the answer sit on Marked Row (#f5e3d3) in bold, and a note says what the mark means.
@@ -304,6 +309,12 @@ A conduit cut across with the reader's own wires lying in it, all to scale: the 
 
 ### Buried Run (conduit burial depth guide)
 The ground cut open along a trench, one column for each place of Table 300.5(A) from the house to the street, with the conduit stepping down and up to the cover each one asks for. Depths and the conduit are to scale (8.6 px an inch, 7 px on phones), what stands on the ground is not: a table, a car and a truck in ink. The soil is a warm near-white with pebbles, the only tinted ground on the site; the chosen place is a column in Marked Row, its depth in Archivo 800. The conduit is cut open too, so the copper shows in it; a cable lies in the soil by itself. Another choice moves the run to its new depths in one motion, and the wire is pulled through once as the drawing appears; both are still under reduced motion. Phones get five places instead of six, swapped at 768 px.
+
+### Dressed Wires (wire color code)
+Twelve wires led out of a conduit and bent at right angles the way an electrician dresses a panel: 12 AWG THHN from trade size 3/4 EMT, diameters to scale (132 px an inch, 92 on phones), each in its insulation down to a stripped copper end; the bare one is copper all along. The outermost wire turns out first, so none crosses another. The wires a place normally has hang at full length, the others are pulled back 32 px, the chosen one comes down 20 px further in a column of Marked Row. Under each stands its name, and under the usual ones their job: at 16 px and more on a wide screen, turned upright on phones, where the drawing swaps at 640 px. A tap on a wire picks it; the two menus beside the drawing do the same for everyone. Another choice slides the ends and the column to their places in one motion; the wires come out of the conduit once as the drawing appears; both are still under reduced motion.
+- **Wire Chip:** a 40 by 14 px piece of wire, or of cable jacket with round corners, before a color's name in a table: insulation with its rim, a stripped end in Cut Copper. Where a cell lists three phases, the three chips stand in a row over their names.
+- **Cables cut back and tape** (the same page): NM-B cables with their jackets cut back over the wires inside (seven, six on phones), and neutrals and grounds colored all along or taped at the end, widths to scale.
+- **Opening:** from 1280 px the answer stands at the right of the H1, bottom lines level, so title, answer, menus and drawing fit on a laptop's first screen.
 
 ### Metal Swap (copper and aluminum guide)
 A slider over the copper sizes, 44 px high to the touch: a 2 px ink track, a 22 by 30 px ink handle with a 4 px white gap around it, the sizes under it in 13 px (eight of them on a phone, the chosen one in ink). It stands beside the page's opening paragraph from 1024 px, with the answer in a sentence under it. Below, three columns: the copper, the aluminum with its rating, the aluminum that loses no more voltage, each as a stranded cut end with every strand drawn, diameters and strand counts from NEC Chapter 9 Table 8, one scale for all three, a dashed ink ring for the copper's size on the aluminum. Their figures stand under them in Azeret Mono with 6 px bars in the metal's color, one scale per row. The row of conductors is only as high as the largest of the three. Conductors, row and bars change in 0.35 s on an exponential ease-out (none under reduced motion).
@@ -340,7 +351,7 @@ All 44 AWG sizes from 4/0 to 40 as cut conductors at one scale (455 px per inch 
 
 ### Don't:
 - **Don't** add shadows, rounded cards, tinted panels or gradients behind text (The Flat Sheet Rule).
-- **Don't** add a second accent color outside charts; the blue of the older pages goes as they move to this look (The One Metal Rule).
+- **Don't** add a second accent color outside charts; the blue of the older pages goes as they move to this look (The One Metal Rule). A drawn wire's insulation is not an accent (The Insulation Rule).
 - **Don't** use Aluminum Blue for anything but aluminum in a chart (The Material Color Rule).
 - **Don't** draw copper circles that are not conductors at a stated scale (The Measured Copper Rule).
 - **Don't** put small capital-letter labels above headings, number the sections, or put icons beside links.

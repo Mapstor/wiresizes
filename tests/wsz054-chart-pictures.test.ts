@@ -57,7 +57,7 @@ test('each page has one drawing without words, 1200 × 630, named after the page
     assert.equal(shortHash(png), m.file);
     assert.deepEqual(pngSize(png), [1200, 630]);
   }
-  assert.equal(names.length, 23);
+  assert.equal(names.length, 24);
   assert.deepEqual(readdirSync(new URL('../public/drawings', import.meta.url)).sort(), names.sort());
   assert.deepEqual(pngSize(file('src/assets/site-card.png')), [1200, 630]);
   // copper, aluminum and the ground wire of the 50 A guide, in words
@@ -87,6 +87,10 @@ test('the numbers in the pictures are the tables’ own', () => {
   assert.deepEqual(row('conduit-size-chart', 0, '6'), ['6', '1/2', '3/4', '3/4', '1', '1', '1-1/4']);
   assert.deepEqual(row('conduit-size-chart', 1, '3/0'), ['3/0', '1-1/2', '1-1/2', '2', '2', '2-1/2', '3']);
   assert.deepEqual(row('burial-depth-chart', 0, 'Lawn or other open ground'), ['Lawn or other open ground', '24', '6', '18', '12', '6']);
+  assert.deepEqual(row('wire-color-code-chart', 0, 'Orange'), ['Orange', 'Hot. The high leg of a 120/240 V delta. Phase B at 277/480 V.', 'Custom; high leg 110.15']);
+  assert.deepEqual(row('3-phase-wire-color-code-chart', 0, '277/480 V'), ['277/480 V', 'brown', 'orange', 'yellow', 'gray']);
+  assert.deepEqual(row('3-phase-wire-color-code-chart', 1, 'San Francisco'), ['San Francisco', 'black, red, blue', 'brown, orange, yellow', 'purple']);
+  assert.deepEqual(row('romex-color-code-chart', 0, '12 AWG'), ['12 AWG', '12/2 yellow', '12/3 purple', '20 A']);
   assert.deepEqual(row('motor-full-load-amps-chart', 0, '10'), ['10', '32.2', '30.8', '28', '14', '11']);
   assert.deepEqual(row('service-wire-size-chart-nec-table-310-12', 0, '200 A'), ['200 A', '2/0', '1-1/2', '4/0', '1-1/2', '4']);
   assert.deepEqual(row('ser-cable-size-chart', 0, '2-2-2-4'), ['2-2-2-4', '75', '90', '90 A', '100 A']);

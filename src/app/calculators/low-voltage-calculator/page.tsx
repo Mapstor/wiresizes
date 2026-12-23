@@ -392,7 +392,11 @@ export default function LowVoltageCalculatorPage() {
             </p>
             <p className={P}>
               <strong>Not covered:</strong> boats, vehicles and RVs follow wiring standards of their own, and the fuse or breaker that protects
-              the run is a separate choice.
+              the run is a separate choice. The{' '}
+              <Link href="/guides/wire-color-code#cords" className={LINK}>
+                wire color code
+              </Link>{' '}
+              tells which wire is positive.
             </p>
           </section>
 
