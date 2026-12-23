@@ -979,10 +979,10 @@ const evCharger = maker('ev-charger', 'appliances', 'calc', (r, head) => {
     number(right, 'A', undefined, undefined, OCPD),
     [
       number(nextStandard(i), 'A', undefined, ['You left out the ', pct(EV_OCPD_PERCENT, NEC_625_DOMAIN), '. Charging runs for hours.']),
-      number(standardAbove(right), 'A', undefined, ['It would do, but it is not the smallest.']),
+      number(standardAbove(right), 'A', undefined, ['More than the load needs. The question asks for the smallest.']),
       number(nextStandard(i * 1.5), 'A', undefined, ['You added half. The code asks for ', pct(EV_OCPD_PERCENT, NEC_625_DOMAIN), '.']),
       number(nextStandard(i * 0.8), 'A', undefined, ['You took ', pct(80, G), ' of the charger. It is the breaker that may carry only ', pct(80, G), ' of its rating.']),
-      number(standardAbove(standardAbove(right)), 'A', undefined, ['It would do, but it is not the smallest.']),
+      number(standardAbove(standardAbove(right)), 'A', undefined, ['More than the load needs. The question asks for the smallest.']),
     ],
   );
 });
@@ -1012,9 +1012,9 @@ const waterHeater = maker('water-heater', 'appliances', 'calc', (r, head) => {
     number(right, 'A', undefined, undefined, OCPD),
     [
       number(nextStandard(i), 'A', undefined, ['You left out the ', pct(WATER_HEATER.v.percent, D), ' for storage water heaters.']),
-      number(standardAbove(right), 'A', undefined, ['It would do, but it is not the smallest.']),
+      number(standardAbove(right), 'A', undefined, ['More than the load needs. The question asks for the smallest.']),
       number(nextStandard((w / 120) * 1.25), 'A', undefined, ['You divided by ', volts(120), '. The heater runs on ', volts(v), '.']),
-      number(standardAbove(standardAbove(right)), 'A', undefined, ['It would do, but it is not the smallest.']),
+      number(standardAbove(standardAbove(right)), 'A', undefined, ['More than the load needs. The question asks for the smallest.']),
       number(standardBelow(right) as number, 'A', undefined, ['Too small: ', val(need, 'A', G, { upTo: 2 }), ' is needed.']),
       number(nextStandard(i * 0.8), 'A', undefined, ['You took ', pct(80, G), ' of the heater’s current. The breaker needs more than it, not less.']),
     ],

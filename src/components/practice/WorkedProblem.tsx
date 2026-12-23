@@ -11,7 +11,7 @@ import type { Problem } from '@/lib/practice-test-page';
 export function WorkedProblem({ problem: { id, title, q, topic, name } }: { problem: Problem }) {
   const right = q.options[q.right];
   return (
-    <section aria-labelledby={id} className="border-t border-cut-rule-dark pt-4">
+    <section aria-labelledby={id} data-src="calc:practice-test" className="border-t border-cut-rule-dark pt-4">
       <h3 id={id} className={clsx(LOOK_H3, 'scroll-mt-24')}>
         {title}
       </h3>
@@ -21,7 +21,7 @@ export function WorkedProblem({ problem: { id, title, q, topic, name } }: { prob
           <ValText parts={q.ask} />
         </strong>
       </p>
-      {q.figure && <QuestionDrawing figure={q.figure} id={`${id}-figure`} className="mt-4 !max-w-[280px]" />}
+      {q.figure && <QuestionDrawing figure={q.figure} id={`${id}-figure`} className="mt-4 !max-w-[292px]" />}
       <ol aria-label="The answers to choose from" className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 text-[17px] text-ink">
         {q.options.map((o, k) => (
           <li key={k}>

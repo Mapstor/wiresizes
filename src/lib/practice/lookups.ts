@@ -982,7 +982,7 @@ const plateOrTable = maker('plate-or-table', 'motors', 'code', (r, head) => {
     [
       words(overload ? table : plate, [overload ? 'The tables size the wires and the breaker. The overload device protects this very motor.' : 'The nameplate is only for the overload device.']),
       words('The larger of the two', ['The code does not let you choose: each current has its job.']),
-      words('The starting current', ['Nothing is sized by the starting current. The breaker’s ', pct(250, D), ' of the table current makes room for it.']),
+      words('The starting current', ['Neither goes by the starting current. The breaker’s ', pct(250, D), ' of the table current makes room for it.']),
     ],
   );
 });

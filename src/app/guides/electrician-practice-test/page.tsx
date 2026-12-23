@@ -117,7 +117,7 @@ export default function PracticeTestPage() {
           </p>
         </header>
 
-        <section aria-label="Practice test" className="mt-6 border-t-2 border-ink pt-5 sm:mt-7 sm:pt-6">
+        <section aria-label="Practice test" data-src="calc:practice-test" className="mt-6 border-t-2 border-ink pt-5 sm:mt-7 sm:pt-6">
           <PracticeTest first={FIRST_QUESTIONS} facts={EXAM_FACTS} />
         </section>
 
@@ -452,14 +452,14 @@ export default function PracticeTestPage() {
               How the questions are made
             </h2>
             <div className={LOOK_PAIR}>
-              <p className={P}>
+              <p className={P} data-src="calc:practice-test">
                 <strong>None of them comes from a real exam, a prep book or a question bank.</strong> The test picks the values, this site&apos;s calculators work out the answer, and the wrong answers are what you get
                 with a common mistake. There are {KINDS.all} kinds of questions, {KINDS.calc} to work out and {KINDS.code} to look up, so a new test has new numbers every time.
               </p>
               <p className={P} data-src={TEXAS.domain}>
                 Each value comes from the 2023 NEC or a source listed at the foot of this page. As on the Texas exam, an exception or an optional method counts only where the question names it.{' '}
-                <Link href="/methodology" className={LINK}>
-                  How this site checks its numbers
+                <Link href="/methodology#practice-method" className={LINK}>
+                  The method, step by step
                 </Link>
               </p>
               <p className={P}>
@@ -499,6 +499,9 @@ export default function PracticeTestPage() {
               </Question>
               <Question q="Can I print this practice test or save it as a PDF?" src="calc:practice-test">
                 Yes. “Print the test above” puts the questions first and the answers with their working on a page of their own. Choose “Save as PDF” in the print window to keep it as a file.
+              </Question>
+              <Question q="Is the practice test free?" src="calc:practice-test">
+                Yes, all {KINDS.all} kinds of questions, both levels and the printed sheet. There is no sign-up, no email to give and nothing to buy.
               </Question>
               <Question q="Can I practice one topic only?" src="calc:practice-test">
                 Yes. Choose the topics under “Make your own test”, or press “Only the topics I missed” when you see your result.
