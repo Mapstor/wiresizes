@@ -327,7 +327,12 @@ export default function RangeCalculatorPage() {
                 Whirlpool recommends the 4-wire {WHIRLPOOL_RANGE.receptacle4Wire} and allows the 3-wire {WHIRLPOOL_RANGE.receptacle3Wire} only where
                 local codes permit. Frigidaire calls for the 4-wire connection in mobile homes, new installations and recreational vehicles, and where
                 local codes do not permit grounding through the neutral.
-              </span>
+              </span>{' '}
+              The{' '}
+              <Link href="/guides/wire-color-code#two-forty" className={LINK}>
+                wire color code
+              </Link>{' '}
+              tells the hot wires, the neutral and the ground of the cable apart.
             </p>
             <p className={P} data-src={EXC}>
               The 2023 NEC requires GFCI protection for the branch circuit or outlet that supplies an electric range, a wall-mounted oven or a

@@ -56,6 +56,7 @@ const footerLinks = {
     { name: 'NEC Voltage Drop', href: '/guides/nec-voltage-drop' },
     { name: 'Conduit Fill Chart', href: '/guides/conduit-fill-chart' },
     { name: 'Conduit Burial Depth', href: '/guides/conduit-burial-depth' },
+    { name: 'Wire Color Code', href: '/guides/wire-color-code' },
     { name: 'Copper vs Aluminum Wire', href: '/guides/copper-vs-aluminum-wire' },
     { name: 'View All Guides', href: '/guides', isViewAll: true },
   ],

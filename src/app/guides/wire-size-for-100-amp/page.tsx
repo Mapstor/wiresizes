@@ -458,7 +458,11 @@ export default function WireSizeFor100AmpPage() {
               equipment grounding conductor. Under 250.32(B)(1), the equipment grounding conductor runs with the feeder, connects to the
               building&apos;s disconnecting means and to its grounding electrodes, and is sized from Table 250.122:{' '}
               <Pair cu={EGC.table.cu} al={EGC.table.alCca} /> for <Val v={EGC.ocpdA} unit="A" src={GND} />. The neutral is not connected to
-              the equipment grounding conductor or to the grounding electrode at that building.
+              the equipment grounding conductor or to the grounding electrode at that building. The{' '}
+              <Link href="/guides/wire-color-code#tape" className={LINK}>
+                wire color code
+              </Link>{' '}
+              tells which of the four may be marked with tape.
             </p>
             <p className={P} data-src={SEP}>
               The building has its own grounding electrode system (250.32(A)), unless a single branch circuit with an equipment grounding

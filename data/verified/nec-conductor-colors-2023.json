@@ -1,0 +1,67 @@
+{
+ "id": "nec-conductor-colors-2023",
+ "title": "Wire colors in the NEC (2023): the neutral (200.6, 200.7, 200.10), the ground (250.119), hot wires (310.6(C), 210.5(C), 215.12(C)), the high leg (110.15, 230.56, 408.3) and cords (400.22, 400.23)",
+ "status": "VERIFIED-2023 (WSZ-057): public inputs of the 2026 cycle and First Revisions of the 2023 cycle, read as text; 400.22 and 400.23 as the 2020 edition prints them, which neither draft of the 2023 cycle revised",
+ "retrieved": "2026-12-23",
+ "source": {
+  "publisher": "NFPA",
+  "base": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/",
+  "records": [
+   { "refs": ["200.6(A)", "200.7(C)", "200.10(B)", "250.119"], "file": "70_A2025_NEC_P05_PISubmittals.pdf", "pages": "81 (input 180), 85 (input 3643), 419 (input 3001)" },
+   { "refs": ["200.6(A)", "200.6(B)", "200.7(C)(1)", "200.10(B)", "250.119"], "file": "70_A2022_NEC_P05_FD_BallotFinal.pdf", "pages": "24 (FR-8029), 28 (FR-8275), 31 (FR-8277), 134 (FR-8200)" },
+   { "refs": ["210.5(C)(1)", "210.5(C)(2)"], "file": "70_A2025_NEC_P02_PISubmittals.pdf", "pages": "67 (input 781), 68 (input 782)" },
+   { "refs": ["215.12(C)", "230.56"], "file": "70_A2025_NEC_P10_PISubmittals.pdf", "pages": "77 (input 3061), 305 (input 85)" },
+   { "refs": ["408.3(E)(1)", "408.3(F)(1)"], "file": "70_A2025_NEC_P10_FD_PrelimFR.pdf", "pages": "131 (FR-8946)" },
+   { "refs": ["110.15"], "file": "70_A2025_NEC_P01_PISubmittals.pdf", "pages": "225 (input 755)" },
+   { "refs": ["310.6(C)"], "file": "70_A2022_NEC_P06_FD_BallotFinal.pdf", "pages": "91 (FR-8344)" },
+   { "refs": ["400.22", "400.23"], "file": "70_A2022_NEC_P06_FD_PIResponses.pdf", "pages": "1025 and 1026" },
+   { "refs": ["110.15 (2026)"], "file": "70_A2025_NEC_P01_SD_PrelimSR.pdf", "pages": "29 (SR-7619)" },
+   { "refs": ["200.6(A)(9) (2026)"], "file": "70_A2025_NEC_P05_FD_PrelimFR.pdf", "pages": "82 (FR-8638)" }
+  ],
+  "evidence": "research/sources/round9/WSZ-057-wire-colors.md"
+ },
+ "neutral": {
+  "small": { "ref": "200.6(A)", "max_awg": "6", "stripes": 3, "colors": ["white", "gray"], "rule_summary": "Insulation of a neutral of 6 AWG or smaller is white or gray all along, or carries three white or gray stripes along its whole length on a color other than green." },
+  "large": { "ref": "200.6(B)", "min_awg": "4", "rule_summary": "A neutral of 4 AWG or larger is colored the same way, or gets a white or gray marking around it at its ends when it is installed." },
+  "systems": { "ref": "200.6(D)", "rule_summary": "Where neutrals of different voltage systems share a raceway or box, each system's neutral is told apart, for instance white, gray, or white or gray with a colored stripe that isn't green." },
+  "only": { "ref": "200.7(A)", "rule_summary": "White, gray and three white or gray stripes are for the neutral only, except as 200.7(B) and (C) allow." },
+  "white_hot": { "ref": "200.7(C)(1)", "from_volts": 50, "rule_summary": "In a cable, a white or gray wire may be hot when it is permanently re-marked around its insulation with tape, paint or the like in a color other than white, gray or green, at its ends and wherever it can be seen and reached. In a switch loop that wire may only be the supply to the switch, not the return to the light." },
+  "gray_note": { "ref": "200.7(C)", "rule_summary": "A note warns that gray may have been used for hot wires in the past." },
+  "terminal": { "ref": "200.10(B)", "rule_summary": "On receptacles and plugs the neutral's terminal is white or silver in color, or marked white or W." }
+ },
+ "ground": {
+  "general": { "ref": "250.119(A)", "rule_summary": "The equipment ground is bare, covered or insulated; if covered, it is green, or green with one or more yellow stripes. A wire so colored is never a hot or a neutral, with three exceptions: signal cables under 50 V ac or 60 V dc, cords without a ground, and traffic signals.", "exception_volts_ac": 50, "exception_volts_dc": 60 },
+  "large": { "ref": "250.119(B)", "min_awg": "4", "rule_summary": "A ground of 4 AWG or larger in another color is marked at each end and wherever it can be reached: insulation stripped off, colored green, or green tape or labels around it." },
+  "cable": { "ref": "250.119(C)", "rule_summary": "In a multiconductor cable an insulated wire of any size may be marked as the ground in the same three ways." }
+ },
+ "hot": {
+  "any": { "ref": "310.6(C)", "rule_summary": "A hot wire is finished to be clearly distinguishable from the neutral and the ground. The section names no color." },
+  "systems": { "ref": "210.5(C)(1)", "feeder_ref": "215.12(C)", "rule_summary": "Only where a building has more than one voltage system must each hot wire be identified by phase and system at every termination, connection and splice, by color, tape, tags or other approved means, with the method documented or posted at the panel and not handwritten. No color is named." }
+ },
+ "dc": {
+  "ref": "210.5(C)(2)",
+  "over_volts": 60,
+  "max_awg": "6",
+  "positive": "red",
+  "negative": "black",
+  "rule_summary": "On dc branch circuits of more than 60 V, wires of 6 AWG or smaller show their polarity: positive red, or a red stripe, or printed + or POSITIVE; negative black, or a black stripe, or printed - or NEGATIVE. The stripe and the print stand on a color other than green, white or gray."
+ },
+ "high_leg": {
+  "ref": "110.15",
+  "service_ref": "230.56",
+  "color": "orange",
+  "phase": "B",
+  "phase_ref": "408.3(E)(1)",
+  "label_ref": "408.3(F)(1)",
+  "rule_summary": "On a 4-wire delta system with a grounded midpoint, the conductor with the higher voltage to ground is marked orange or by other effective means wherever it is connected and the neutral is present. In panels it is the B phase."
+ },
+ "cords": {
+  "neutral": { "ref": "400.22", "colors": ["white", "gray"], "appliance_color": "light blue", "surface": ["ridges", "grooves", "white stripes"], "rule_summary": "One conductor of a cord carries a mark as the neutral: white or gray insulation; light blue in jacketed cords furnished with appliances; or, on flat cords whose insulation is the jacket, ridges, grooves or white stripes outside." },
+  "ground": { "ref": "400.23", "rule_summary": "Green, or green with yellow stripes, is for the ground only. A cord whose insulation is its jacket and that has no separate ground may be green (250.119(A), Exception No. 2, names two-conductor SPT-2 as an example)." }
+ },
+ "edition_2026": {
+  "high_leg": { "ref": "110.15", "rule_summary": "Marked orange so that orange is visible at all splices and terminations; other means no longer replace the color.", "record": "SR-7619; the City of McKinney, Texas, lists it among the changes of the issued edition: 'High-leg conductors must be orange'" },
+  "neutral_stripe": { "ref": "200.7(A)(9)", "rule_summary": "A white or gray neutral of 6 AWG or smaller may carry a single colored stripe other than green, to show its circuit.", "record": "FR-8638; Minnesota Department of Labor and Industry, Summary of Significant 2026 NEC Changes, line 12, with the 2026 number" },
+  "renumbered": { "200.6": "200.7", "200.7": "200.8" }
+ }
+}

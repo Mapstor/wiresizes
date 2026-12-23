@@ -639,7 +639,10 @@ export default function WireSizeFor50AmpPage() {
               </h3>
               <p className={P} data-src={NEMA}>
                 A <Cfg c={OUT_CFG.f1450.config} /> takes two hots, a neutral and a ground; a <Cfg c={OUT_CFG.f650.config} /> two hots and a ground.
-                Size them like the circuit: <Size s={NM.cu.size} /> copper in NM cable.
+                Size them like the circuit: <Size s={NM.cu.size} /> copper in NM cable. Which color each wire has{' '}
+                <Link href="/guides/wire-color-code#two-forty" className={LINK}>
+                  depends on the cable
+                </Link>.
               </p>
             </div>
             <div className="space-y-1.5">

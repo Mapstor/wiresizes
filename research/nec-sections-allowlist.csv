@@ -180,3 +180,27 @@ Article 411,article,2023,Low-Voltage Lighting,nec-411,verified,Read whole as pub
 310.15(B)(2)(a),table,2017,"Ambient temperature correction factors (30 °C basis) by their number in the 2017 NEC",nec-2017-310-15-b-16,verified,"2017 edition: name the edition; Table 310.15(B)(1)(1) in 2023"
 310.15(B)(3)(a),table,2017,"Adjustment factors for more than three current-carrying conductors by their number in the 2017 NEC",nec-2017-310-15-b-16,verified,"2017 edition: name the edition; Table 310.15(C)(1) in 2023"
 680.11(A),section,2023,"Wiring methods suitable underground within 5 ft of the inside wall of a pool",nec-680-11-underground,verified,"2023-cycle Second Draft SR-8389 (verified-sd2023, D-09); the list only"
+200.6,section,2023,Identification of neutrals (grounded conductors) by color,nec-conductor-colors,verified,2026 number: 200.7
+200.6(A),section,2023,"Neutrals of 6 AWG or smaller: white, gray or three stripes all along",nec-conductor-colors,verified,
+200.6(D),section,2023,Neutrals of different systems told apart,nec-conductor-colors,verified,
+200.7,section,2023,White and gray kept for the neutral,nec-conductor-colors,verified,2026 number: 200.8 (Second Revision 8332)
+200.7(A)(9),section,2026,A white or gray neutral with a single colored stripe,nec-2026-edition,verified,2026 edition: say so
+200.7(C)(1),section,2023,A cable's white wire re-marked as a hot wire; switch loops,nec-conductor-colors,verified,
+200.8,section,2026,"White and gray kept for the neutral, renumbered from 200.7",nec-2026-edition,verified,2026 edition: say so
+200.10(B),section,2023,White or silver terminal for the neutral,nec-conductor-colors,verified,
+210.5(C),section,2023,Identification of hot wires of branch circuits,nec-phase-colors,verified,It names no color for ac: never write that the NEC gives phase colors
+210.5(C)(1),section,2023,Hot wires marked by phase and system where a building has more than one voltage system,nec-phase-colors,verified,No color named
+210.5(C)(2),section,2023,"Polarity of dc branch circuits over 60 V, 6 AWG or smaller: red positive, black negative",nec-phase-colors,verified,
+215.12(C),section,2023,The same as 210.5(C) for feeders,nec-phase-colors,verified,No color named
+230.41,section,2023,Bare neutral in a service cable (Exception),nec-phase-colors,verified,Only the exception for cable
+230.56,section,2023,The high leg at the service,nec-high-leg,verified,
+110.15,section,2023,The high leg of a 4-wire delta system: orange or other effective means,nec-high-leg,verified,2026 edition: orange itself (Second Revision 7619)
+408.3(E)(1),section,2023,Phase order in panels; the high leg is phase B,nec-high-leg,verified,
+250.119,section,2023,Identification of equipment grounding conductors by color,nec-conductor-colors,verified,
+250.119(A),section,2023,"Bare, green or green with yellow stripes, for the ground only",nec-conductor-colors,verified,
+250.119(C),section,2023,Any insulated wire of a cable marked as the ground,nec-conductor-colors,verified,
+310.6(C),section,2023,A hot wire is told from the neutral and the ground,nec-phase-colors,verified,No color named
+400.22,section,2023,How a flexible cord marks its neutral,nec-cord-colors,verified,Read as the 2020 edition prints it; the 2023 cycle left it alone
+400.22(C),section,2023,"White, gray or, on appliance cords, light blue insulation",nec-cord-colors,verified,
+400.22(F),section,2023,"Ridges, grooves or white stripes outside",nec-cord-colors,verified,
+400.23,section,2023,"Green, or green with yellow stripes, for the ground of a cord only",nec-cord-colors,verified,

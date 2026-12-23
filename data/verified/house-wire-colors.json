@@ -1,0 +1,77 @@
+{
+ "id": "house-wire-colors",
+ "title": "Wire colors in houses, cords and cable: what agencies, a university and the makers' association say",
+ "status": "VERIFIED-2026",
+ "retrieved": "2026-12-23",
+ "niosh": {
+  "domain": "niosh-2009-113",
+  "document": "Electrical Safety: Safety and Health for Electrical Trades, Student Manual, DHHS (NIOSH) Publication 2009-113, April 2009",
+  "url": "https://www.cdc.gov/niosh/docs/2009-113/pdfs/2009-113.pdf",
+  "hot_volts": 120,
+  "neutral_volts": 0,
+  "facts": [
+   "p. 2: in most household wiring the black and the red wires are at 120 V and the white wires at 0 V, because they are connected to ground",
+   "p. 4, case report: at a 277 V light a maintenance man took the fuse out of the black wire and began to strip the white one, which a mistake in the installation had made the hot one, and was killed; test that a circuit is off before working on it",
+   "p. 48: grounds are green or green with yellow stripes, neutrals generally white or gray, hot wires any other color, usually black or red"
+  ]
+ },
+ "hawaii": {
+  "domain": "uh-switch-wiring",
+  "document": "Building Maintenance & Construction: Tools and Maintenance Tasks, 5.6 Receptacle & Switch Wiring, Clifford Rutherford, University of Hawai'i Maui College, 2018, CC BY 4.0",
+  "url": "https://pressbooks.oer.hawaii.edu/buildingmaint/chapter/receptacle-switch-wiring/",
+  "facts": [
+   "receptacle: black to the brass-colored terminal, white to the silver screw, bare or green to the green screw",
+   "switch loop: the white wire is used as a hot wire and re-marked at both ends, for instance with black tape around it",
+   "3-way switches with the feed at the first switch: the two travelers are the black and the red wire",
+   "3-way switches with the feed at the light: the travelers are red and white, the white one re-marked at each switch",
+   "a black wire goes to the black common terminal of a 3-way switch: the feed at one switch, the wire to the light at the other"
+  ]
+ },
+ "osha": {
+  "domain": "osha-1910-304",
+  "document": "29 CFR 1910.304(a)(1), Use and identification of grounded and grounding conductors",
+  "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.304",
+  "facts": [
+   "(i) the neutral, (ii) the equipment ground: each identifiable and distinguishable from all other conductors; no color is named"
+  ]
+ },
+ "esfi": {
+  "domain": "esfi-test-wires",
+  "document": "Electrical Safety Workbook, Electrical Safety Foundation International, copy of the New Jersey Department of Community Affairs, p. 2",
+  "url": "https://www.nj.gov/dca/divisions/dhcr/offices/docs/wap/Electrical%20Safety%20Foundation%20International%20(ESFi)%20Electrical%20Safety%20Workbook.pdf",
+  "facts": [
+   "switch off the breaker of the circuit; before touching the wires, test from the black wires to the grounded box and to the white wires, and from the white wires to the grounded box"
+  ]
+ },
+ "iet": {
+  "domain": "iet-cord-colors",
+  "document": "Wiring Matters, March 2021, The history of colour identification of conductors, Institution of Engineering and Technology",
+  "url": "https://electrical.theiet.org/wiring-matters/years/2021/84-march-2021/the-history-of-colour-identification-of-conductors/",
+  "since": 1969,
+  "colors": { "live": "brown", "neutral": "blue", "earth": "green-yellow" },
+  "facts": [
+   "leads of appliances in the UK since 1969: brown live, blue neutral, green-and-yellow earth"
+  ]
+ },
+ "jackets": {
+  "nema": {
+   "domain": "nema-nm-jackets",
+   "document": "NEMA Bulletin No. 94, Type NM-B Cable Jacket Color Coding for Conductor Size Identification, October 2006, revised October 2012",
+   "url": "https://www.nema.org/docs/default-source/technical-document-library/type-nm-b-cable-jacket-color-coding-for-conductor-size-idenification.pdf",
+   "since": 2001,
+   "by_size": { "14": "white", "12": "yellow", "10": "orange" },
+   "none_from": "8",
+   "facts": [
+    "makers have colored NM-B jackets by wire size since 2001",
+    "no specific color for 8 AWG and larger",
+    "neither the NEC nor UL 719 requires the colors; the printed legend, which the NEC does require, tells the size"
+   ]
+  },
+  "cerrowire": {
+   "domain": "mfr-cerrowire-nm",
+   "document": "CerroMax NM-B cable, product page",
+   "url": "https://www.cerrowire.com/?p=174",
+   "by_cable": { "14/2": "white", "14/3": "light blue", "12/2": "yellow", "12/3": "purple", "10/2": "orange", "10/3": "pink", "8/2": "black", "8/3": "black", "6/2": "black", "6/3": "black" }
+  }
+ }
+}

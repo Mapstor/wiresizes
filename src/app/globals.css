@@ -631,6 +631,12 @@
   }
 }
 
+@keyframes fan-out {
+  from {
+    stroke-dashoffset: var(--fan-length);
+  }
+}
+
 @keyframes viz-rise {
   from {
     opacity: 0;
@@ -678,6 +684,22 @@
 
   .buried-line {
     transition: d 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* The dressed wires (WSZ-057, WireFan.tsx): they come out of the conduit once as the drawing appears, the outermost first,
+     and their copper ends follow; after that each end slides along its column to the length its place gives it. */
+  .fan-strand {
+    animation: fan-out 0.9s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+    transition: stroke-dashoffset 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .fan-end {
+    animation: viz-fade 0.25s linear 0.9s backwards;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .fan-column {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* The formula board (WSZ-052): its terms come in one after the other as the page opens, each a delay of its own. */

@@ -57,6 +57,9 @@ import { GARAGE_RATINGS } from '@/lib/calculations/garage-subpanel';
 import { MIXED_RACEWAYS } from '@/lib/calculations/pull-size';
 import { BURIAL_METHODS, BURIAL_PLACES } from '@/lib/verified/nec-300-5';
 import { FILL_NOTES, FILL_PERCENT, RACEWAYS } from '@/lib/verified/nec-annex-c';
+import { HIGH_LEG_CALC, deltaVolts } from '@/lib/calculations/high-leg';
+import { PLACE_VOLTS } from '@/lib/wire-colors';
+import { PHASE_OWNERS } from '@/lib/verified/phase-color-owners';
 import { NEMA_CONFIGS } from '@/lib/verified/nema-receptacle-configs';
 import { AMPACITY_COLUMNS, TABLE_310_16_ROWS, TABLE_310_16_SIZES, TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
 import { NEC_2017_TABLE_DOMAIN, SAME_AMPACITIES } from '@/lib/verified/nec-2017-table';
@@ -72,7 +75,7 @@ import { LOOK_BYLINE, LOOK_BYLINE_LINK, LOOK_H2, LOOK_H3, LOOK_LINK, LOOK_PAGE }
 
 const PGE_ROWS = utility('pge').rows;
 /** Small counts written out in running text. */
-const COUNT_WORDS: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };
+const COUNT_WORDS: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven' };
 
 // /methodology (WSZ-004b): one section per verified source the live calculators cite (src/lib/methodology.ts lists
 // them and the pages that cite each; check-structure 24 holds that list to the built pages), the wire size method,
@@ -176,6 +179,8 @@ const THHN_ADDS = [known(insulationAdds('thhn', '1'), 'insulation on 1 AWG'), kn
 if (INSULATED_ALIKE[0].join() !== '1,1/0,2/0,3/0,4/0' || INSULATED_ALIKE[1].join() !== '250,300,350,400,500') throw new Error('methodology: the insulation groups moved');
 const NO_AREAS = RACEWAYS.filter((r) => !MIXED_RACEWAYS.includes(r.id));
 if (NO_AREAS.map((r) => r.id).join() !== 'lfnc-c') throw new Error('methodology: the raceways without inside areas changed');
+// The high leg of a 120/240 V delta system (WSZ-057)
+const HIGH_LEG_EXAMPLE = deltaVolts(PLACE_VOLTS.delta.line);
 const inch2 = (v: number, digits: number) => (
   <span className="whitespace-nowrap">
     <Num v={v} src={FILL_AREA_CALC} format={{ fixed: digits }} /> in²
@@ -1945,7 +1950,8 @@ export default function MethodologyPage() {
         <SourceSection domain="mfr-southwire-nm">
           <p>
             Southwire&apos;s specification 10028 lists the overall size of its copper NM-B cables. The conduit fill calculator takes the wider
-            side, because a flat cable counts as a circle that wide.
+            side, because a flat cable counts as a circle that wide. The wire color guide draws seven of the cables from the sheet, with the
+            color of the jacket and the wires inside.
           </p>
           <SourceFacts s={section('mfr-southwire-nm')} />
           <Limits>
@@ -2129,6 +2135,144 @@ export default function MethodologyPage() {
               The ampacity rule for UF cable is not covered yet: no NFPA document for the 2026 edition reprints its 2023
               text.
             </li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-conductor-colors">
+          <p>
+            Sections 200.6 and 200.7 of the NEC (2023) say which wires may be white or gray, 250.119 which may be green or bare. The wire color
+            guide takes from them how a neutral and a ground are marked by size, and when a cable&apos;s white wire may be hot. The text is read
+            from public inputs 180, 3001 and 3643 of the 2026 cycle and compared with First Revisions 8029, 8200, 8275 and 8277 of the 2023 cycle.
+          </p>
+          <SourceFacts s={section('nec-conductor-colors')} />
+          <Limits>
+            <li>The other ways to mark a neutral, in mineral-insulated, aerial and photovoltaic cable and in fixture wire, are not shown.</li>
+            <li>
+              Section 250.119(A) has three exceptions for green: signal cable under 50 V ac or 60 V dc, cords without a ground, and traffic signals.
+              The guide names the first two.
+            </li>
+            <li>The 2026 edition numbers 200.6 as 200.7, and 200.7 as 200.8. The site uses the 2023 numbers.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="nec-phase-colors">
+          <p>
+            The NEC (2023) names no color for the hot wires of an ac circuit. Section 310.6(C) asks that nobody can take one for a neutral or a
+            ground. Where a building has more than one voltage, 210.5(C)(1) and 215.12(C) ask that each hot wire is marked by phase and system,
+            with the key posted at the panel or kept at hand. For dc branch circuits over 60 V, 210.5(C)(2) makes the smaller wires red for
+            positive and black for negative. The exception in 230.41 allows a bare neutral in service cable. The rules are read from public
+            inputs 141, 781, 782 and 3061 of the 2026 cycle and First Revision 8344 of the 2023 cycle.
+          </p>
+          <SourceFacts s={section('nec-phase-colors')} />
+        </SourceSection>
+
+        <SourceSection domain="nec-high-leg">
+          <p>
+            In a four-wire delta system one hot wire has a higher voltage to ground than the other two. Section 110.15 of the NEC (2023) has it
+            marked orange or by other effective means, 230.56 asks the same at the service, and 408.3(E)(1) makes it phase B in panels. They are
+            read from public inputs 85 and 755 and First Revision 8946 of the 2026 cycle; Second Revision 7619 prints the text of the 2026
+            edition, which wants orange itself. The voltage is ours, from the triangle of the three windings:
+          </p>
+          <Formula src={HIGH_LEG_CALC}>
+            V high leg = V line ÷ 2 × √3 = {HIGH_LEG_EXAMPLE.line} ÷ 2 × √3 = <Val v={HIGH_LEG_EXAMPLE.highLeg} unit="V" src={HIGH_LEG_CALC} format={{ fixed: 0 }} />
+          </Formula>
+          <SourceFacts s={section('nec-high-leg')} />
+        </SourceSection>
+
+        <SourceSection domain="nec-cord-colors">
+          <p>
+            Section 400.22 of the NEC says how a flexible cord shows its neutral: by white or gray insulation, by light blue in cords that come
+            with an appliance, or by ridges, grooves or white stripes outside. Section 400.23 keeps green for the ground, but a two-wire cord
+            whose insulation is also its jacket may be green and have none. Both are read in public inputs to the 2023 edition, which reprint the
+            2020 text; neither draft of that edition changed them.
+          </p>
+          <SourceFacts s={section('nec-cord-colors')} />
+          <Limits>
+            <li>Section 400.22 allows further marks, such as a braid or tinned strands, which the site doesn&apos;t show.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="phase-color-owners">
+          <p>
+            Since the NEC names no phase colors, the site shows who does. We read {COUNT_WORDS[PHASE_OWNERS.length]} documents in December 2026: the
+            guide specification of the Department of Defense (26 20 00), the specification of the Department of Veterans Affairs (26 05 19), the
+            electrical codes of Chicago, Tucson and San Francisco, and the design rules of the University of Maryland and the University of
+            Michigan. The{' '}
+            <Link href="/guides/wire-color-code" className={LINK}>
+              wire color guide
+            </Link>{' '}
+            links each of them beside its colors. What most of them agree on, black, red and blue at 120/208 V and brown, orange and yellow at
+            277/480 V, it calls custom.
+          </p>
+          <SourceFacts s={section('phase-color-owners')} />
+          <Limits>
+            <li>They are examples, not a count of the country. Another city or owner may ask for other colors.</li>
+            <li>Chicago lists its colors without saying which phase is which.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="niosh-2009-113">
+          <p>
+            The National Institute for Occupational Safety and Health wrote this manual for students of the electrical trades. The wire color
+            guide takes from it the voltage of the black, red and white wires in most houses, the usual colors, and the account of a maintenance
+            man killed by a white wire that was hot.
+          </p>
+          <SourceFacts s={section('niosh-2009-113')} />
+        </SourceSection>
+
+        <SourceSection domain="uh-switch-wiring">
+          <p>
+            A free textbook of the University of Hawaiʻi Maui College shows how outlets and switches are wired, wire by wire. The wire color
+            guide takes from it which wire goes to which screw, and the colors of travelers and of a switch loop.
+          </p>
+          <SourceFacts s={section('uh-switch-wiring')} />
+          <Limits>
+            <li>It teaches the usual way, not a rule. The wires in an old box may have other colors.</li>
+          </Limits>
+        </SourceSection>
+
+        <SourceSection domain="osha-1910-304">
+          <p>
+            OSHA&apos;s rule for the wiring of workplaces asks that the neutral and the ground can each be told from every other wire. It names no
+            color, and the wire color guide cites it for that.
+          </p>
+          <SourceFacts s={section('osha-1910-304')} />
+        </SourceSection>
+
+        <SourceSection domain="esfi-test-wires">
+          <p>
+            The workbook of the Electrical Safety Foundation International gives the order in which to test the wires in a box once the breaker
+            is off. The wire color guide repeats it. The copy linked here is kept by New Jersey&apos;s Department of Community Affairs.
+          </p>
+          <SourceFacts s={section('esfi-test-wires')} />
+        </SourceSection>
+
+        <SourceSection domain="iet-cord-colors">
+          <p>
+            The Institution of Engineering and Technology, which publishes the wiring rules of the United Kingdom, tells the history of wire
+            colors there. The wire color guide takes from it the colors of appliance leads since 1969: brown live, blue neutral, green and yellow
+            ground.
+          </p>
+          <SourceFacts s={section('iet-cord-colors')} />
+        </SourceSection>
+
+        <SourceSection domain="nema-nm-jackets">
+          <p>
+            Bulletin 94 of the National Electrical Manufacturers Association records the jacket colors that makers of NM-B cable have used since
+            2001: white for 14 AWG, yellow for 12 AWG, orange for 10 AWG, and no set color from 8 AWG up. It says that neither the NEC nor
+            UL 719 requires them, and that the printed legend tells the size.
+          </p>
+          <SourceFacts s={section('nema-nm-jackets')} />
+        </SourceSection>
+
+        <SourceSection domain="mfr-cerrowire-nm">
+          <p>
+            Cerrowire&apos;s product page names the jacket color of each of its NM-B cables. It is the second maker, beside Southwire, whose
+            cables with three insulated wires have colors of their own.
+          </p>
+          <SourceFacts s={section('mfr-cerrowire-nm')} />
+          <Limits>
+            <li>Cerrowire calls its 14/3 light blue. Other makers may use other colors for cable with three insulated wires.</li>
           </Limits>
         </SourceSection>
 

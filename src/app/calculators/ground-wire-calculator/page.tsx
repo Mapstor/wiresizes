@@ -224,7 +224,10 @@ export default function GroundWirePage() {
               <AmpGuideLink a={EGC_30.ocpdA} className={LINK}><Val v={EGC_30.ocpdA} unit="A" src={GND} /> breaker</AmpGuideLink> falls in the <Val v={EGC_30.rowA} unit="A" src={GND} /> row, so its ground
               wire is <Size s={EGC_30.table.cu} /> copper, the same as a <Val v={EGC_30.rowA} unit="A" src={GND} /> breaker&apos;s; at{' '}
               <Val v={EGC_50.ocpdA} unit="A" src={GND} /> it is <Size s={EGC_50.table.cu} /> copper or <Size s={EGC_50.table.alCca} />{' '}
-              aluminum.
+              aluminum. What color it may have is a rule of its own, in the{' '}
+              <Link href="/guides/wire-color-code#tape" className={LINK}>
+                wire color code
+              </Link>.
             </p>
             <p className={P} data-src={SIZING}>
               Section 250.122(A) adds that the ground wire does not have to be larger than the circuit wires it runs with. From{' '}

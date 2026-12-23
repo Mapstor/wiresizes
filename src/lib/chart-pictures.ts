@@ -40,10 +40,17 @@ import type { LadderRow } from './subpanel-guide';
 import { REACH_TABLES, chartReach, sizeForRun, supplyOf } from './vd-chart-page';
 import type { ReachTable } from './vd-chart-page';
 import { RATING_ROWS } from './wire-size-page';
+import type { Insulation } from './insulation';
+import { WIRE_COLORS } from './wire-colors';
+import { CABLE_ROWS, COLOR_ROWS, FAN_DIMS, SYSTEM_ROWS } from './wire-colors-page';
+import type { FanDims } from './wire-fan';
+import { NM_CABLES } from './verified/nm-cable-southwire';
+import { PHASE_OWNERS } from './verified/phase-color-owners';
 
-/** A cell: text, a conductor size with the wire drawn beside it at the table's scale, a figure marked as the answer, null
- *  for no value, or '' for a place the table doesn't use. */
-export type PictureCell = string | { t: string; d: SizeKey; metal?: 'al' } | { t: string; mark: true } | null;
+/** A cell: text, a conductor size with the wire drawn beside it at the table's scale, a figure marked as the answer, pieces of
+ *  wire in their insulation (or of cable in its jacket) before the words, null for no value, or '' for a place the table
+ *  doesn't use. */
+export type PictureCell = string | { t: string; d: SizeKey; metal?: 'al' } | { t: string; mark: true } | { t: string; ins: Insulation[]; jacket?: true } | null;
 
 export interface PictureColumn {
   /** "\n" breaks the heading into two lines. */
@@ -62,6 +69,8 @@ export interface PictureColumn {
 
 export interface PictureTable {
   title?: string;
+  /** The largest type size, px, for a table of words whose rows would take more. */
+  maxPx?: number;
   columns: PictureColumn[];
   rows: PictureCell[][];
   /** Scale of the conductors drawn in the cells, pixels per inch of diameter. */
@@ -91,7 +100,13 @@ export type PictureArt =
   /** A cable's cross section: insulated conductors and a bare ground, the metal to scale. */
   | { kind: 'cable'; insulated: SizeKey[]; bare: SizeKey; caption: string }
   /** Things buried under one ground line, each at its depth, to scale. */
-  | { kind: 'depths'; items: { name: [string, string]; inches: number; pipe: 'cable' | 'plastic' | 'steel' }[]; caption: string };
+  | { kind: 'depths'; items: { name: [string, string]; inches: number; pipe: 'cable' | 'plastic' | 'steel' }[]; caption: string }
+  /** The wires of the color guide led out of a conduit, each named, with their jobs under them. */
+  | { kind: 'fan'; dims: FanDims; wires: { name: string; ins: Insulation }[]; jobs: { name: string; n: number }[]; caption: string }
+  /** Bundles of hanging wires, one per voltage system. */
+  | { kind: 'bundles'; dims: FanDims; bundles: { name: string; wires: { label: string; ins: Insulation }[] }[]; caption: string }
+  /** NM cables with their jackets cut back, inches, to scale. */
+  | { kind: 'jackets'; cables: { name: string; jacket: Insulation; widthIn: number; wireIn: number; copperIn: number; groundIn: number; wires: Insulation[] }[]; caption: string };
 
 /** Wires of one kind in a cut conduit: how many, across the insulation and across the copper, in. */
 export interface PulledWires {
@@ -115,7 +130,9 @@ export interface PictureDrawing {
     | { kind: 'raceway'; wires: number; fillPercent: number }
     | { kind: 'pull'; inside: number; wires: PulledWires[] }
     /** The conduit through every place of the burial guide, cover in inches from the house outward. */
-    | { kind: 'run'; places: { place: RunPlace; inches: number }[] };
+    | { kind: 'run'; places: { place: RunPlace; inches: number }[] }
+    /** The dressed wires of the color guide. */
+    | { kind: 'fan'; dims: FanDims; wires: { ins: Insulation }[] };
   alt: string;
 }
 
@@ -1155,6 +1172,12 @@ export function pictureDrawing(p: ChartPicture): PictureDrawing | null {
       alt: `${METHOD_NAMES.nonmetallic.head} leaving a house and running at its minimum depth under a patio slab, a driveway, a lawn and a street, depths to scale`,
     };
   }
+  if (art.kind === 'fan') {
+    return {
+      art: { kind: 'fan', dims: art.dims, wires: art.wires.map(({ ins }) => ({ ins })) },
+      alt: `Twelve wires led out of a conduit and bent at right angles, in ${art.wires.map((w) => w.name.toLowerCase()).join(', ')}, drawn to scale`,
+    };
+  }
   const wires: DrawnWire[] | null = p.wires ?? (art.kind === 'discs' ? art.discs.map(({ size, metal }) => ({ size, metal })) : null);
   if (!wires) return null;
   const list = (items: string[]) => `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
@@ -1164,6 +1187,160 @@ export function pictureDrawing(p: ChartPicture): PictureDrawing | null {
     : list(wires.map((w) => `${withArticle(w.size)} ${metals[w.metal]} ${w.ground ? 'ground wire' : 'wire'}`));
   return { art: { kind: 'wires', wires }, alt: `The cut ends of ${what}, drawn to one scale` };
 }
+
+// ── Wire colors ────────────────────────────────────────────────────────────────
+
+const chipCell = (t: string, ...ins: Insulation[]): PictureCell => ({ t, ins });
+
+const COLOR_CHART: ChartPicture = {
+  id: 'wire-color-code-chart',
+  route: '/guides/wire-color-code',
+  title: ['Wire Color', 'Code Chart'],
+  sub: 'What each electrical wire color means in the United States',
+  art: {
+    kind: 'fan',
+    dims: FAN_DIMS,
+    wires: WIRE_COLORS.map((c) => ({ name: c.name, ins: c.insulation })),
+    jobs: [
+      { name: 'hot', n: 7 },
+      { name: 'neutral', n: 2 },
+      { name: 'ground', n: 3 },
+    ],
+    caption: '12 AWG wires from a 3/4 in conduit, drawn to scale',
+  },
+  tables: [
+    {
+      maxPx: 23,
+      columns: [
+        { label: 'Wire', words: true, w: 1.62 },
+        { label: 'What it is', words: true, w: 2.95 },
+        { label: 'Fixed by', words: true, w: 1.35 },
+      ],
+      rows: COLOR_ROWS.map((r) => [chipCell(r.name, ...r.chips), r.what, r.by]),
+    },
+  ],
+  notes: ['Numbers in the last column are sections of the 2023 NEC. Custom means the code names no color.', 'A color says what a wire should be. Test before you touch it.'],
+  domains: ['nec-conductor-colors', 'nec-phase-colors', 'nec-high-leg', 'nec-cord-colors'],
+  alt: 'Electrical wire color code chart: what white, gray, green, bare, black, red, blue, brown, orange, yellow and purple wires mean in the United States and whether the NEC or custom fixes it, beside twelve wires drawn in their colors',
+  name: 'wire color code chart',
+};
+
+const PHASE_BUNDLES = SYSTEM_ROWS.filter((r) => r.id === 'y208' || r.id === 'y480');
+const COLOR_WORDS = (list: readonly string[]) => list.join(', ');
+
+const PHASE_CHART: ChartPicture = {
+  id: '3-phase-wire-color-code-chart',
+  route: '/guides/wire-color-code',
+  title: ['3-Phase Wire', 'Color Chart'],
+  sub: 'Hot, neutral and ground colors by voltage, and whose rule they are',
+  art: {
+    kind: 'bundles',
+    dims: FAN_DIMS,
+    bundles: PHASE_BUNDLES.map((r) => ({
+      name: r.name.replace(' V', `${NBSP}V`),
+      wires: [...r.phases.map((ins, i) => ({ label: 'ABC'[i], ins: ins as Insulation })), { label: 'N', ins: r.neutral }, { label: 'G', ins: 'green' as const }],
+    })),
+    caption: 'Phases A, B and C, neutral and ground as custom has them',
+  },
+  tables: [
+    {
+      title: 'By voltage, as custom has it',
+      maxPx: 24,
+      columns: [
+        { label: 'System', words: true, w: 1.7 },
+        { label: 'Phase A', words: true, w: 1.2 },
+        { label: 'Phase B', words: true, w: 1.2 },
+        { label: 'Phase C', words: true, w: 1.2 },
+        { label: 'Neutral', words: true, w: 1.2 },
+      ],
+      rows: SYSTEM_ROWS.map((r) => [r.name, ...r.phases.map((c) => (c ? chipCell(c, c) : null)), chipCell(r.neutral, r.neutral)]),
+    },
+    {
+      title: 'By rule: phases A, B, C',
+      maxPx: 21,
+      columns: [
+        { label: 'Whose rule', words: true, w: 1.6 },
+        { label: `120/208${NBSP}V`, words: true, own: true, w: 1.75 },
+        { label: `277/480${NBSP}V`, words: true, own: true, w: 1.75 },
+        { label: 'High leg', words: true, w: 1.05 },
+      ],
+      rows: PHASE_OWNERS.map((o) => [o.name, chipCell(COLOR_WORDS(o.y208.colors), ...o.y208.colors), chipCell(COLOR_WORDS(o.y480.colors), ...o.y480.colors), o.high ? chipCell(o.high, o.high) : null]),
+    },
+  ],
+  notes: ['The ground is green or bare in every system. The NEC names no phase colors, only orange for the high leg of a 120/240 V delta (110.15).', 'Chicago lists its colors without naming phases. Read the label on the panel before you read the wires.'],
+  domains: ['phase-color-owners', 'nec-high-leg'],
+  alt: '3-phase wire color code chart: black, red and blue for 120/208 V, brown, orange and yellow for 277/480 V, the orange high leg of a delta system, and the colors seven owners and cities ask for, beside two bundles of wires',
+  name: '3-phase wire color chart',
+};
+
+const JACKET_CABLES = ['14/2', '14/3', '12/2', '12/3', '10/2', '10/3', '8/2', '8/3'].map((name) => {
+  const c = NM_CABLES.find((x) => x.name === name);
+  if (!c) throw new Error(`chart pictures: no ${name} cable`);
+  return c;
+});
+const groundIn = (size: SizeKey): number => {
+  const c = conductor(size);
+  if (!c) throw new Error(`chart pictures: no ${size} AWG`);
+  return c.diameterMm / 25.4;
+};
+
+const ROMEX_CHART: ChartPicture = {
+  id: 'romex-color-code-chart',
+  route: '/guides/wire-color-code',
+  title: ['Romex Color', 'Code Chart'],
+  sub: 'NM-B cable by the color of its jacket, and the wires inside',
+  art: {
+    kind: 'jackets',
+    cables: JACKET_CABLES.map((c) => ({
+      name: c.name,
+      jacket: c.jacket,
+      widthIn: c.widthIn,
+      wireIn: c.insulatedIn,
+      copperIn: c.copperIn,
+      groundIn: groundIn(c.ground),
+      wires: c.conductors === 2 ? ['black', 'bare', 'white'] : ['black', 'red', 'white', 'bare'],
+    })),
+    caption: '14/2: 14 AWG, two insulated wires and a bare ground. Widths to scale.',
+  },
+  tables: [
+    {
+      title: 'The jacket tells the wire size',
+      maxPx: 27,
+      columns: [
+        { label: 'Wire size', words: true, w: 1.1 },
+        { label: 'Two wires and ground', words: true, w: 1.7 },
+        { label: 'Three wires and ground', words: true, w: 1.75 },
+        { label: 'Carries', w: 0.9 },
+      ],
+      rows: CABLE_ROWS.map((r) => [
+        full(r.size),
+        ...[2, 3].map((n): PictureCell => {
+          const c = r.cables.find((x) => x.conductors === n);
+          return c ? { t: `${c.name} ${c.jacket}`, ins: [c.jacket], jacket: true } : null;
+        }),
+        `${r.amps}${NBSP}A`,
+      ]),
+    },
+    {
+      title: 'The wires inside',
+      maxPx: 25,
+      columns: [
+        { label: 'Wire', words: true, own: true, w: 1.1 },
+        { label: 'Its job', words: true, own: true, w: 3.4 },
+      ],
+      rows: [
+        [chipCell('Black', 'black'), 'Hot'],
+        [chipCell('White', 'white'), `Neutral. In a 240${NBSP}V circuit without a neutral it is the second hot wire and has to be taped`],
+        [chipCell('Red', 'red'), 'The second hot wire of a cable with three'],
+        [chipCell('Bare', 'bare'), 'Ground'],
+      ],
+    },
+  ],
+  notes: ['Two-wire jackets of 14 to 10 AWG by NEMA Bulletin 94, the others as Southwire and Cerrowire make them. No code requires the colors: the print on the jacket decides.', `Amps in the 60${NBSP}°C column of Table 310.16, which NM cable is held to.`],
+  domains: ['nema-nm-jackets', 'mfr-southwire-nm', 'nec-310-16'],
+  alt: 'Romex color code chart: NM-B cable jackets white for 14 AWG, yellow for 12 AWG, orange for 10 AWG and black for 8 and 6 AWG, blue, purple and pink for the three-wire cables, with the wires inside, beside eight cables drawn to scale',
+  name: 'Romex cable color chart',
+};
 
 /** Every picture, in the order the script draws them. */
 export const CHART_PICTURES: ChartPicture[] = [
@@ -1195,6 +1372,9 @@ export const CHART_PICTURES: ChartPicture[] = [
   AMP_100,
   AMP_125,
   AMP_200,
+  COLOR_CHART,
+  PHASE_CHART,
+  ROMEX_CHART,
 ];
 
 const ids = new Set(CHART_PICTURES.map((p) => p.id));

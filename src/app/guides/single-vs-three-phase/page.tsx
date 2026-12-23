@@ -296,6 +296,10 @@ export default function SingleVsThreePhasePage() {
               system voltages, and lists them. At the low voltages buildings use, single-phase systems are {names(NOMINAL_SINGLE_PHASE)} V;
               three-phase systems are {names(NOMINAL_THREE_PHASE)} V. A name like <Wye w={WYE_480} /> gives both voltages of a wye system,
               between lines and then to neutral, and the rule&apos;s note calls <Wye w={WYE_208} /> a three-phase, four-wire system.
+              The hot wires of each system have colors of their own, by custom rather than by code: see the{' '}
+              <Link href="/guides/wire-color-code#three-phase" className={LINK}>
+                three-phase wire colors
+              </Link>.
             </p>
             <p className={P} data-src={SVC}>
               The NEC sizes a <Split /> single-phase service, or a feeder, that carries the entire load of one dwelling unit from a table of its
