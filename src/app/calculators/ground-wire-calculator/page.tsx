@@ -9,6 +9,7 @@ import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -316,6 +317,9 @@ export default function GroundWirePage() {
               <Cmil v={areaCmil(UPA.installedSize)} src={GEO} /> ÷ <Cmil v={areaCmil(UPA.minSize)} src={GEO} /> ={' '}
               <Cmil v={UPA.requiredCmil} src={CALC} />. No size has exactly that area, so the result rounds up to the next one,{' '}
               <Size s={UPA.egc ?? UP_AL.tableEgc} /> aluminum.
+            </p>
+            <p className={P}>
+              To practice this and the rules for ground rods, take <PracticeLink topics={['grounding']} master>ten questions on grounding</PracticeLink>.
             </p>
           </section>
 

@@ -8,6 +8,7 @@ import { Byline } from '@/components/content/Byline';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { Size } from '@/components/content/Size';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
@@ -344,6 +345,9 @@ export default function ResidentialLoadCalculatorPage() {
               reduces it once, and adds the largest of six heating and cooling selections. For the same house:
             </p>
             <StepList run={EXAMPLE.optional} id="optional" />
+            <p className={P}>
+              For an exam, practice the single steps in <PracticeLink topics={['loads']}>ten questions on load calculations</PracticeLink>.
+            </p>
           </section>
 
           <section aria-labelledby="loads" className="space-y-5">

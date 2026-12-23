@@ -11,6 +11,7 @@ import type { TextPart } from '../src/lib/calculations/format';
 import { DOMAINS, FIRST_TEST, MAKERS, SEED_PATTERN, makeQuestion, makeTest, makerById, newSeed, poolFor, scoreByTopic } from '../src/lib/calculations/practice-test';
 import type { TestSettings } from '../src/lib/calculations/practice-test';
 import { text } from '../src/lib/practice/build';
+import { settingsFromHash, testHash } from '../src/lib/practice/settings';
 import { TOPICS } from '../src/lib/practice/types';
 import type { Question } from '../src/lib/practice/types';
 import { ROUTES } from '../src/lib/routes';
@@ -31,7 +32,7 @@ describe('every question', () => {
       assert.equal(q.options.filter((o) => o.why === null).length, 1, q.maker);
       assert.equal(q.options[q.right].why, null, q.maker);
       for (const o of q.options) if (o.why) assert.match(text(o.why), /^[A-Z0-9“(½¼¾].*\.$/, `${q.maker}: ${text(o.why)}`);
-      assert.match(text(q.ask), /\?( Use the resistance in Chapter 9, Table 8\.)?$/, q.maker);
+      assert.match(text(q.ask), /^[A-Z][^?]*\?$/, q.maker);
       assert.match(text(q.given), /^[A-Z0-9].*\.$/, `${q.maker}: ${text(q.given)}`);
       assert.ok(q.steps.length >= 1 && q.steps.length <= 4, q.maker);
       for (const s of q.steps) assert.match(text(s), /\.$/, `${q.maker}: ${text(s)}`);
@@ -292,9 +293,9 @@ describe('the right answers, worked out a second time', () => {
   it('conduit sizes hold the wires at 40 %', () => {
     for (const id of ['conduit-size', 'conduit-count']) {
       for (const q of of(id)) {
-        const f = q.answerFigure as { n: number; trade: string };
-        assert.ok(f && f.n >= 3, id);
-        if (id === 'conduit-count') assert.equal(rightValue(q), f.n);
+        const wires = q.answerFigure?.wires ?? [];
+        assert.ok(wires.length === 1 && wires[0].n >= 3, id);
+        if (id === 'conduit-count') assert.equal(rightValue(q), wires[0].n);
       }
     }
     for (const q of of('conduit-mixed')) {
@@ -347,6 +348,53 @@ describe('a test', () => {
       assert.ok(qs.length > 0 && qs.length <= 25, `${id} ${kinds}`);
       assert.ok(qs.every((q) => q.topic === id));
       assert.equal(new Set(qs.map((q) => `${text(q.given)}${text(q.ask)}${JSON.stringify(q.figure)}`)).size, qs.length, id);
+    }
+  });
+
+  it('has the ten questions that a link to one topic says, and 25 where asked', () => {
+    for (const { id } of TOPICS) for (const level of ['journeyman', 'master'] as const) for (const count of [10, 25]) for (let i = 0; i < 6; i++) {
+      const qs = makeTest(settings({ seed: `ten${i}`, topics: [id], level, count }));
+      assert.equal(qs.length, count, `${id} ${level} ${count}`);
+      assert.equal(new Set(qs.map((q) => `${text(q.given)}${text(q.ask)}${JSON.stringify(q.figure)}`)).size, count, id);
+    }
+  });
+
+  it('asks chosen topics equally often, as long as they have different questions left', () => {
+    for (let i = 0; i < 20; i++) {
+      const qs = makeTest(settings({ seed: `even${i}`, topics: ['loads', 'motors', 'boxes'], count: 25 }));
+      const n = (kind: string) => ['loads', 'motors', 'boxes'].map((t) => qs.filter((q) => q.topic === t && q.kind === kind).length);
+      assert.deepEqual(n('calc'), [5, 5, 5]);
+      // there are only two different look-ups on motors
+      const code = n('code');
+      assert.ok(code[1] === 2 && Math.abs(code[0] - code[2]) <= 2, code.join(' '));
+    }
+  });
+
+  it('opens with ten topics, five of them drawn', () => {
+    const qs = makeTest(FIRST_TEST);
+    assert.equal(qs.length, 10);
+    assert.equal(new Set(qs.map((q) => q.topic)).size, 10);
+    assert.ok(qs.filter((q) => q.figure || q.answerFigure || q.options.some((o) => o.size)).length >= 5);
+  });
+
+  it('travels in a link and comes back from it', () => {
+    const all = [FIRST_TEST, settings({ seed: 'ab23cd', count: 50, level: 'master', kinds: 'code', topics: ['loads', 'places'] }), settings({ seed: 'zz9999', count: 25 })];
+    for (const s of all) assert.deepEqual(settingsFromHash(`#${testHash(s)}`, 'other1'), s);
+    assert.equal(testHash(FIRST_TEST), 'test=45s81x');
+    // a link from another page names topics only and gets a fresh test
+    assert.deepEqual(settingsFromHash('#topics=motors', 'fresh2'), settings({ seed: 'fresh2', topics: ['motors'] }));
+    assert.deepEqual(settingsFromHash('#topics=grounding&level=master', 'fresh2'), settings({ seed: 'fresh2', topics: ['grounding'], level: 'master' }));
+    // the page's own anchors and nonsense ask for no test
+    for (const h of ['', '#', '#numbers', '#exam-note-3', '#topics=', '#topics=cats', '#test=!!']) assert.equal(settingsFromHash(h, 'fresh2'), null, h);
+    // unknown settings fall back
+    assert.deepEqual(settingsFromHash('#test=ab23cd&n=7&level=x&kind=y&topics=cats.boxes', 'fresh2'), settings({ seed: 'ab23cd', topics: ['boxes'] }));
+  });
+
+  it('every topic of the panel is the subject of a link on the page that teaches it', () => {
+    for (const { id, href } of TOPICS) {
+      if (href.startsWith('#') || id === 'appliances') continue;
+      const page = read(`../src/app${href}/page.tsx`);
+      assert.ok(page.includes(`<PracticeLink topics={['${id}']}`), `${href} has no link to ${id}`);
     }
   });
 

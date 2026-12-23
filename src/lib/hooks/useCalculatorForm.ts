@@ -70,8 +70,8 @@ function moveBy(top: number) {
 /** Pages whose calculator has given an answer in this visit. */
 const answered = new Set<string>();
 
-/** The first answer a visit gets from a calculator, as one event for the analytics that run (Consent.tsx); no inputs. */
-function reportAnswer() {
+/** The first answer a visit gets from a calculator, or gives in the practice test, as one event for the analytics that run (Consent.tsx); no inputs. */
+export function reportAnswer() {
   const page = window.location.pathname;
   if (answered.has(page)) return;
   answered.add(page);
@@ -133,6 +133,24 @@ export function focusResults(heading: HTMLElement | null) {
       height: window.innerHeight,
     }),
   );
+}
+
+/** Brings an element's top under the site header when the reader has scrolled past it; a top still in sight stays where it is. */
+export function bringToTop(element: HTMLElement | null) {
+  if (!element) return;
+  const top = element.getBoundingClientRect().top - siteHeaderHeight() - 12;
+  if (top < 0 || top > window.innerHeight * 0.6) moveBy(top);
+}
+
+/**
+ * Moves the page down until `last` shows, but never so far that `first` goes under the site header: what a press on an answer
+ * brings, its reason and the next button, comes into sight.
+ */
+export function bringIntoSight(first: HTMLElement | null, last: HTMLElement | null) {
+  if (!first || !last) return;
+  const below = last.getBoundingClientRect().bottom + 16 - window.innerHeight;
+  const room = first.getBoundingClientRect().top - siteHeaderHeight() - 12;
+  if (below > 0 && room > 0) moveBy(Math.min(below, room));
 }
 
 /** "Change the inputs" under a result: back to the form's first field, without opening a phone's keyboard. */

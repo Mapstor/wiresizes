@@ -343,6 +343,12 @@ export const ROUTES: readonly SiteRoute[] = [
     line: 'The breaker and copper wire for a home EV charger by its output, in NM cable or single conductors, plug-in or hardwired, with the makers’ own tables.',
   },
   {
+    path: '/guides/electrician-practice-test',
+    group: 'basics',
+    name: 'Electrician Practice Test',
+    line: 'A free practice test for the journeyman and master exams, on the 2023 NEC: every answer worked out, printable with a key, and the exams of many states side by side.',
+  },
+  {
     path: '/guides/voltage-drop-formula',
     group: 'basics',
     name: 'Voltage Drop Formula',

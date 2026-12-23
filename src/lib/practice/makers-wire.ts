@@ -260,8 +260,8 @@ const dropVolts = maker('drop-volts', 'drop', 'calc', (r, head) => {
     r,
     {
       ...head,
-      given: ['A load of ', amps(i), ' is ', feet(ft), ' from the panel on a ', volts(c.v), `, ${c.three ? 'three-phase' : 'single-phase'} circuit of `, size(s), ` ${metal(m)}.`],
-      ask: ['How many volts are lost on the way? Use the resistance in Chapter 9, Table 8.'],
+      given: ['A load of ', amps(i), ' is ', feet(ft), ' from the panel on a ', volts(c.v), `, ${c.three ? 'three-phase' : 'single-phase'} circuit of `, size(s), ` ${metal(m)}. Use the resistance in Chapter 9, Table 8.`],
+      ask: ['How many volts are lost on the way?'],
       figure: { kind: 'run', volts: c.v, three: c.three, amps: i, lengthFt: ft, size: s, metal: m },
       steps: [
         ['Table 8: stranded ', size(s), ` ${metal(m)} has `, val(ohms, 'Ω', T8), ' per ', feet(1000, T8), '.'],
@@ -306,8 +306,8 @@ const dropLength = maker('drop-length', 'drop', 'calc', (r, head) => {
     r,
     {
       ...head,
-      given: ['A ', volts(c.v), `, ${c.three ? 'three-phase' : 'single-phase'} circuit of `, size(s), ' copper carries ', amps(i), '. You want to lose no more than ', pct(3), ' on it.'],
-      ask: ['How far away may the load be? Use the resistance in Chapter 9, Table 8.'],
+      given: ['A ', volts(c.v), `, ${c.three ? 'three-phase' : 'single-phase'} circuit of `, size(s), ' copper carries ', amps(i), '. You want to lose no more than ', pct(3), ' on it. Use the resistance in Chapter 9, Table 8.'],
+      ask: ['How far away may the load be?'],
       steps: [
         [pct(3), ' of ', volts(c.v), ' is ', val(allowed, 'V', G, { upTo: 2 }), '.'],
         ['Table 8: stranded ', size(s), ' copper has ', val(ohms, 'Ω', T8), ' per ', feet(1000, T8), '.'],

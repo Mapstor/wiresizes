@@ -8,6 +8,7 @@ import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
@@ -348,12 +349,8 @@ export default function HorsepowerToAmpsPage() {
               current, and the rule uses the nameplate current for low-speed, high-torque and multispeed motors too.
             </p>
             <p className={P}>
-              This site does not size motor conductors, overload protection or the breaker or fuse yet: the NEC&apos;s rules for them are still
-              being checked against the 2023 text, so the calculator stops at the current (
-              <Link href="/methodology#not-covered" className={LINK}>
-                not covered yet
-              </Link>
-              ). For a motor&apos;s measured power, the{' '}
+              The calculator stops at the current. How the wires, the breaker and the overload device follow from it is worked out answer by answer in{' '}
+              <PracticeLink topics={['motors']}>ten practice questions on motors</PracticeLink>. For a motor&apos;s measured power, the{' '}
               <Link href="/calculators/kilowatts-to-amps-calculator" className={LINK}>
                 kilowatts to amps calculator
               </Link>{' '}

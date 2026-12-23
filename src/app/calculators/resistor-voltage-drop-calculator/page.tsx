@@ -6,6 +6,7 @@ import { ResistorTool } from '@/components/calculators/ResistorTool';
 import { Byline } from '@/components/content/Byline';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
@@ -249,6 +250,9 @@ export default function ResistorPage() {
                 <ParallelDrawing circuit={PARALLEL} id="parallel-example" alone />
               </Figure>
             </div>
+            <p className={P}>
+              For more circuits with their solutions, take <PracticeLink topics={['theory']}>ten practice questions on Ohm&apos;s law</PracticeLink>: series, parallel and power.
+            </p>
           </section>
 
           <section aria-labelledby="divider" className="space-y-4">

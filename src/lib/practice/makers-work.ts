@@ -1,6 +1,6 @@
 // Boxes, conduit, loads, motors and appliances (WSZ-058).
 import { ENGINE_ID as BOX, boxFill, isBoxFillError } from '../calculations/box-fill';
-import { ENGINE_ID as CONDUIT, annexCCount, conduitFill, isConduitFillError } from '../calculations/conduit-fill';
+import { annexCCount, conduitFill, isConduitFillError } from '../calculations/conduit-fill';
 import { ENGINE_ID as AREAS, shownPercent, tableArea, tableFill } from '../calculations/fill-areas';
 import { STANDARD_RATINGS } from '../calculations/conductor-sizing';
 import { ENGINE_ID as LOADS, DWELLING_VOLTS, dryerDemandPct, dryerLoadW, note1Steps, rangeDemandKw, serviceRowForAmps, tieredDemand } from '../calculations/load-calc-2023';
@@ -23,7 +23,6 @@ import type { Answer, Maker } from './build';
 import type { CableIn } from './types';
 
 const BF = `calc:${BOX}`;
-const CF = `calc:${CONDUIT}`;
 const FA = `calc:${AREAS}`;
 const LC = `calc:${LOADS}`;
 const G = 'calc:practice-test';
@@ -86,13 +85,18 @@ const boxVolume = maker('box-volume', 'boxes', 'calc', (r, head) => {
     r,
     {
       ...head,
-      given: [`${cablesText[0].toUpperCase()}${cablesText.slice(1)} NM cables with ground enter a box`, device ? ` with one receptacle, wired with ${main} AWG` : ' where all the wires are spliced', clamps ? '. The box has cable clamps inside.' : '. The clamps are outside the box.'],
+      given: [
+        ...(list.length === 1
+          ? [`${cablesText[0].toUpperCase()}${cablesText.slice(1)} NM cables with ground enter a box`, device ? ` with one receptacle, wired with ${main} AWG` : ' where all the wires are spliced']
+          : [`${Word(cables.length)} NM cables with ground enter a box: ${cablesText}`, device ? `. The box holds one receptacle, wired with ${main} AWG` : '. All the wires are spliced in it']),
+        clamps ? '. The box has cable clamps inside.' : '. The clamps are outside the box.',
+      ],
       ask: ['What is the smallest volume the box may have?'],
       figure: { kind: 'box', cables, device: device ? main : null, clamps },
       steps: [
         ['314.16(B)(1): count each insulated wire once, ', num(insulated, G), ' in all.'],
         ['(B)(5): up to four ground wires together count once', clamps ? '; (B)(2): all clamps together count once' : '', device ? '; (B)(4): a device counts twice' : '', '.'],
-        ['Volumes from Table 314.16(B)(1): ', val(vol('14'), 'in³', VOL, f), ' for ', size('14'), ', ', val(vol('12'), 'in³', VOL, f), ' for ', size('12'), '.'],
+        ['Volumes from Table 314.16(B)(1): ', ...listed((['14', '12'] as BoxSize[]).filter((s) => conductors[s] > 0).map((s): TextPart[] => [val(vol(s), 'in³', VOL, f), ' for ', size(s)])), '.'],
         [...terms, ' = ', val(right, 'in³', BF, f), '.'],
       ],
       learn: BOX_PAGE,
@@ -163,7 +167,12 @@ const pullBox = maker('pull-box', 'boxes', 'calc', (r, head) => {
     r,
     {
       ...head,
-      given: ['Conduits of ', ...listed([largest, ...others].map((o, k) => [k < others.length ? num(o, G, { fraction: true }) : inchesLong(o)])), ' enter the left wall of a pull box in one row. Their wires, ', size('2'), ' and larger, leave through the bottom.'],
+      given: [
+        ...(others.every((o) => o === largest)
+          ? [`${Word(others.length + 1)} conduits of `, inchesLong(largest)]
+          : ['Conduits of ', ...listed([largest, ...others].map((o, k) => [k < others.length ? num(o, G, { fraction: true }) : inchesLong(o)]))]),
+        ' enter the left wall of a pull box in one row. Their wires, ', size('2'), ' and larger, leave through the bottom.',
+      ],
       ask: ['How far must the opposite wall be from that left wall at least?'],
       figure: { kind: 'pull-box', largestIn: largest, othersIn: others },
       steps: [
@@ -231,7 +240,7 @@ const conduitSize = maker('conduit-size', 'conduit', 'calc', (r, head) => {
         [`Wires of one size and type: Annex C, Table ${res.table}, has the counts ready.`],
         ['The ', inchSize(tradeIn(cell.trade.trade), FILL), ' size ', ...holds(cell), k > 0 ? [', the ', inchSize(tradeIn(cells[k - 1].trade.trade), FILL), ' size only ', num(cells[k - 1].max, FILL)] : [], '.'].flat() as TextPart[],
       ],
-      answerFigure: { kind: 'conduit', racewayId: w.id, trade: cell.trade.trade, typeId: t.id, size: s, n },
+      answerFigure: { kind: 'conduit', racewayId: w.id, trade: cell.trade.trade, typeId: t.id, wires: [{ size: s, n }] },
       learn: CONDUIT_PAGE,
     },
     tradeAnswer(cell.trade.trade),
@@ -270,7 +279,7 @@ const conduitCount = maker('conduit-count', 'conduit', 'calc', (r, head) => {
         ['Row ', size(s), ` ${t.name}, column `, inchSize(tradeIn(trade), FILL), ': ', num(right, FILL), '.'],
         ['That is ', pct(FILL_PERCENT.overTwo, FILL), ' of the inside, the limit for more than two wires.'],
       ],
-      answerFigure: { kind: 'conduit', racewayId: w.id, trade, typeId: t.id, size: s, n: right },
+      answerFigure: { kind: 'conduit', racewayId: w.id, trade, typeId: t.id, wires: [{ size: s, n: right }] },
       learn: CONDUIT_PAGE,
     },
     { key: right, parts: [num(right, FILL)] },
@@ -315,6 +324,7 @@ const conduitMixed = maker(
           [num(nBig), ' × ', sq(a), ' + ', num(nSmall), ' × ', sq(b), ' = ', sq(area), '.'],
           ['Table 4: ', pct(FILL_PERCENT.overTwo, FILL), ' of the ', inchSize(tradeIn(fits[k].trade), FILL), ' size is ', val(fits[k].fill, 'in²', 'nec-ch9-table4', { fixed: 3 }), '. The size before it has only ', val(fits[k - 1].fill, 'in²', 'nec-ch9-table4', { fixed: 3 }), '.'],
         ],
+        answerFigure: { kind: 'conduit', racewayId: w.id, trade: fits[k].trade, typeId: 'thhn', wires: [{ size: big, n: nBig }, { size: small, n: nSmall }] },
         learn: CONDUIT_CALC,
       },
       tradeAnswer(fits[k].trade),

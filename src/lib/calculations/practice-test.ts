@@ -10,7 +10,11 @@ import { rng, seedOf } from '../practice/rng';
 import type { Rng } from '../practice/rng';
 import { text } from '../practice/build';
 import type { Maker } from '../practice/build';
-import type { Kind, Level, Question, TopicId } from '../practice/types';
+import type { TestSettings } from '../practice/settings';
+import type { Kind, Question, TopicId } from '../practice/types';
+
+export { COUNTS, FIRST_TEST, SEED_PATTERN, newSeed, scoreByTopic } from '../practice/settings';
+export type { KindChoice, TestSettings } from '../practice/settings';
 
 export const ENGINE_ID = 'practice-test';
 export const DOMAINS = [
@@ -23,21 +27,6 @@ export const DOMAINS = [
 
 export const MAKERS: Maker[] = [...THEORY_MAKERS, ...WIRE_MAKERS, ...WORK_MAKERS, ...LOOKUP_MAKERS];
 if (new Set(MAKERS.map((m) => m.id)).size !== MAKERS.length) throw new Error('practice-test: two makers share a name');
-
-export type KindChoice = Kind | 'both';
-export interface TestSettings {
-  /** Four to eight letters or digits; the test's name in a link. */
-  seed: string;
-  count: number;
-  kinds: KindChoice;
-  level: Level;
-  /** Empty: all topics. */
-  topics: TopicId[];
-}
-
-export const COUNTS = [10, 25, 50] as const;
-/** The test the page opens with, the same for every visitor and every crawler. */
-export const FIRST_TEST: TestSettings = { seed: 'start', count: 10, kinds: 'both', level: 'journeyman', topics: [] };
 
 /** Of ten mixed questions six are worked out and four looked up. */
 const CALC_SHARE = 0.6;
@@ -71,15 +60,30 @@ export function poolFor(s: Pick<TestSettings, 'kinds' | 'level' | 'topics'>): Ma
 
 const wording = (q: Question) => `${text(q.given)} ${text(q.ask)} ${JSON.stringify(q.figure)}`;
 
-/** Deals makers, each as likely as the next, with no topic twice until none is left without one. A maker without a new question is taken out. */
-function dealer(r: Rng, makers: Maker[]) {
+/**
+ * Deals makers, each as likely as the next, with no topic twice until none is left without one; or, for a test on chosen topics
+ * (`even`), every topic as often as the others. A maker without a new question is taken out.
+ */
+function dealer(r: Rng, makers: Maker[], even: boolean) {
   let left = [...makers];
   let deck: Maker[] = [];
-  const dealt = new Set<TopicId>();
+  const dealt = new Map<TopicId, number>();
   return {
     next(): Maker | null {
       if (left.length === 0) return null;
       deck = deck.filter((m) => left.includes(m));
+      if (even) {
+        const times = (m: Maker) => dealt.get(m.topic) ?? 0;
+        const least = Math.min(...left.map(times));
+        // a topic whose makers have all been dealt starts over
+        if (!deck.some((m) => times(m) === least)) deck = [...deck, ...r.shuffle(left.filter((m) => times(m) === least))];
+        const [m] = deck.splice(
+          deck.findIndex((x) => times(x) === least),
+          1,
+        );
+        dealt.set(m.topic, least + 1);
+        return m;
+      }
       if (deck.length === 0) deck = r.shuffle(left);
       let k = deck.findIndex((m) => !dealt.has(m.topic));
       if (k < 0) {
@@ -87,7 +91,7 @@ function dealer(r: Rng, makers: Maker[]) {
         k = 0;
       }
       const [m] = deck.splice(k, 1);
-      dealt.add(m.topic);
+      dealt.set(m.topic, 1);
       return m;
     },
     drop(m: Maker) {
@@ -124,7 +128,7 @@ export function makeTest(s: TestSettings): Question[] {
     const wanted = hard.length === 0 ? 0 : plain.length === 0 ? n : Math.round(n * MASTER_SHARE);
     const list: Question[] = [];
     for (const [makers, until] of [[hard, wanted], [plain.length ? plain : hard, n], [ofKind, n]] as [Maker[], number][]) {
-      const d = dealer(r, makers);
+      const d = dealer(r, makers, s.topics.length > 0);
       while (list.length < until) {
         const m = d.next();
         if (!m) break;
@@ -136,6 +140,22 @@ export function makeTest(s: TestSettings): Question[] {
     return wanted ? r.shuffle(list) : list;
   });
 
+  // a topic with too few different questions of one kind (Ohm's law has a single look-up) gets more of the other, from the makers used least
+  let short = s.count - drawn.reduce((n, x) => n + x.length, 0);
+  kinds.forEach((k, i) => {
+    let left = pool.filter((m) => m.kind === k);
+    const used = (m: Maker) => drawn[i].filter((q) => q.maker === m.id).length;
+    while (short > 0 && left.length > 0) {
+      const least = Math.min(...left.map(used));
+      const m = r.pick(left.filter((x) => used(x) === least));
+      const q = fresh(m, `${k}${drawn[i].length}`);
+      if (q) {
+        drawn[i].push(q);
+        short -= 1;
+      } else left = left.filter((x) => x !== m);
+    }
+  });
+
   // calculations and look-ups in turn, in the proportion they were drawn
   const sizes = drawn.map((x) => x.length);
   const out: Question[] = [];
@@ -144,24 +164,4 @@ export function makeTest(s: TestSettings): Question[] {
     out.push(drawn[k].shift() as Question);
   }
   return out;
-}
-
-/** The answers right so far, by topic, in the order of the test. */
-export function scoreByTopic(questions: Question[], chosen: (number | null)[]): { topic: TopicId; right: number; asked: number }[] {
-  const out: { topic: TopicId; right: number; asked: number }[] = [];
-  questions.forEach((q, i) => {
-    if (chosen[i] === null || chosen[i] === undefined) return;
-    let row = out.find((x) => x.topic === q.topic);
-    if (!row) out.push((row = { topic: q.topic, right: 0, asked: 0 }));
-    row.asked += 1;
-    if (chosen[i] === q.right) row.right += 1;
-  });
-  return out;
-}
-
-const SEED_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
-export const SEED_PATTERN = /^[a-z0-9]{4,8}$/;
-/** A name for a new test from a random number source; six letters and digits without the ones that look alike. */
-export function newSeed(random: () => number): string {
-  return Array.from({ length: 6 }, () => SEED_LETTERS[Math.floor(random() * SEED_LETTERS.length)]).join('');
 }

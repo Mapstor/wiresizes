@@ -27,14 +27,15 @@ export type Figure =
   | { kind: 'ac-plate'; mca: number; mocp: number };
 
 /** What the worked answer shows. */
-export type AnswerFigure = { kind: 'conduit'; racewayId: string; trade: string; typeId: string; size: SizeKey; n: number };
+export type AnswerFigure = { kind: 'conduit'; racewayId: string; trade: string; typeId: string; wires: { size: SizeKey; n: number }[] };
 
 export interface Option {
   parts: TextPart[];
   /** The mistake that leads here; null on the right answer. */
   why: TextPart[] | null;
-  /** A wire size: drawn to scale beside the text. */
+  /** A wire size: drawn to scale beside the text, in its metal. */
   size?: SizeKey;
+  aluminum?: boolean;
 }
 
 export interface Question {

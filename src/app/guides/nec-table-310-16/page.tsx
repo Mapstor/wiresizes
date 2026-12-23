@@ -29,6 +29,7 @@ import {
 } from '@/components/look/styles';
 import { Figure } from '@/components/content/Figure';
 import { Num } from '@/components/content/Num';
+import { PracticeLink } from '@/components/content/PracticeLink';
 import { Size } from '@/components/content/Size';
 import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
@@ -718,7 +719,7 @@ export default function NecTable31016Page() {
           <Link href="/calculators/ampacity-calculator" className={LINK}>
             ampacity calculator
           </Link>{' '}
-          shows the same steps with your numbers.
+          shows the same steps with your numbers. To do some on your own, take <PracticeLink topics={['wire']}>ten practice questions on wire size</PracticeLink>.
         </p>
       </section>
 

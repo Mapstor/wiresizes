@@ -661,6 +661,13 @@ export default function NecEditionByStatePage() {
           , use the 2023 NEC. If your state is on another edition, check the values your job depends on against that edition; the changes below
           are the 2026 ones that touch wire sizes, dwelling circuits and services.
         </p>
+        <p className={P}>
+          A state&apos;s electrician exam can be on another edition than its building work. The{' '}
+          <Link href="/guides/electrician-practice-test#exam" className={LINK}>
+            journeyman exams of 20 states
+          </Link>{' '}
+          are listed with theirs beside the practice test.
+        </p>
       </section>
 
       <section aria-labelledby="changes" className="space-y-4">

@@ -337,7 +337,7 @@ function mainLinks(page) {
 //     homepage links every live guide too (all three read src/lib/routes.ts, D-26)
 {
   const failures = [];
-  if (LIVE_GUIDES.length !== 25) failures.push(`${LIVE_GUIDES.length} live guides, expected 25`);
+  if (LIVE_GUIDES.length !== 26) failures.push(`${LIVE_GUIDES.length} live guides, expected 26`);
   const expectLinks = (route, targets) => {
     const page = pageByRoute.get(route);
     if (!page) {
@@ -351,7 +351,7 @@ function mainLinks(page) {
   expectLinks('/calculators', LIVE_CALCULATORS);
   expectLinks('/guides', LIVE_GUIDES);
   for (const route of LIVE_GUIDES) expectLinks(route, LIVE_GUIDES);
-  check('inside <main>, / links to all 30 live calculators and all 25 live guides, /calculators to the calculators, /guides to the guides, and each guide to every other guide', failures, `${2 + 1 + LIVE_GUIDES.length} pages`);
+  check('inside <main>, / links to all 30 live calculators and all 26 live guides, /calculators to the calculators, /guides to the guides, and each guide to every other guide', failures, `${2 + 1 + LIVE_GUIDES.length} pages`);
 }
 
 // 13. Internal links on live pages and the 404 page reach a built page or route, and their #fragments exist
@@ -369,6 +369,10 @@ function mainLinks(page) {
   const idsOf = new Map(
     pages.map((p) => [p.route, new Set(p.events.filter((e) => e.type === 'open' && e.attrs.id).map((e) => e.attrs.id))]),
   );
+  // The practice test takes topics from the hash ("#topics=motors", WSZ-058): a link names topics its form offers
+  const topicsOf = new Map(
+    pages.map((p) => [p.route, new Set(p.events.filter((e) => e.type === 'open' && e.name === 'input' && e.attrs.name === 'test-topics').map((e) => e.attrs.value))]),
+  );
   const checked = livePages.filter((p) => p.route !== '/_global-error');
   for (const page of checked) {
     for (const e of page.events) {
@@ -385,7 +389,11 @@ function mainLinks(page) {
         failures.push(`${page.route} → ${href}: no built page or route at ${path}`);
         continue;
       }
-      if (fragment) {
+      if (fragment && fragment.startsWith('topics=')) {
+        for (const topic of (new URLSearchParams(fragment).get('topics') ?? '').split('.')) {
+          if (!topicsOf.get(path)?.has(topic)) failures.push(`${page.route} → ${href}: no topic "${topic}" in a test on ${path}`);
+        }
+      } else if (fragment) {
         const ids = idsOf.get(path);
         if (!ids || !ids.has(fragment)) failures.push(`${page.route} → ${href}: no id "${fragment}" on ${path}`);
       }
@@ -712,7 +720,7 @@ const usDate = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.sli
     }
   }
   check(
-    'exactly the 30 live calculators, the 25 live guides and /methodology render one byline (name → /about, Updated = page-dates.json modified), the last line of the page',
+    'exactly the 30 live calculators, the 26 live guides and /methodology render one byline (name → /about, Updated = page-dates.json modified), the last line of the page',
     failures,
     `${bylines} bylines`,
   );

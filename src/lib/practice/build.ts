@@ -48,6 +48,7 @@ export interface Answer {
   parts: TextPart[];
   why?: TextPart[];
   size?: SizeKey;
+  aluminum?: boolean;
 }
 
 export const text = (parts: TextPart[]): string => partsText(parts, formatSize);
@@ -58,7 +59,7 @@ export function number(v: number, unit: UnitSymbol, format: ValueFormat | undefi
 }
 /** A wire size as an answer, drawn to scale beside the text. */
 export function wire(s: SizeKey, m: Material | null, why?: TextPart[]): Answer {
-  return { key: sizeRank(s), parts: m ? [size(s), ` ${metal(m)}`] : [size(s)], why, size: s };
+  return { key: sizeRank(s), parts: m ? [size(s), ` ${metal(m)}`] : [size(s)], why, size: s, aluminum: m === 'Al' };
 }
 /** Words as an answer; `key` only tells it from the others. */
 export function words(parts: TextPart[] | string, why?: TextPart[]): Answer {
@@ -134,7 +135,7 @@ export function question(r: Rng, draft: Draft, right: Answer, wrong: (Answer | n
   const likeliest = picks.sort((x, y) => x[0] + x[1] + x[2] - (y[0] + y[1] + y[2])).slice(0, 3);
   const all = [right, ...r.pick(likeliest).map((k) => pool[k])];
   const listed = inWords ? r.shuffle(all) : [...all].sort((a, b) => a.key - b.key);
-  const options: Option[] = listed.map((a) => ({ parts: a.parts, why: a === right ? null : articles(a.why as TextPart[]), ...(a.size ? { size: a.size } : {}) }));
+  const options: Option[] = listed.map((a) => ({ parts: a.parts, why: a === right ? null : articles(a.why as TextPart[]), ...(a.size ? { size: a.size } : {}), ...(a.size && a.aluminum ? { aluminum: true } : {}) }));
   return {
     maker: draft.maker,
     topic: draft.topic,

@@ -60,6 +60,7 @@ const CONDUIT_FILL = '/calculators/conduit-fill-calculator';
 const CONDUIT_CHART = '/guides/conduit-fill-chart';
 const BURIAL = '/guides/conduit-burial-depth';
 const COLORS = '/guides/wire-color-code';
+const PRACTICE = '/guides/electrician-practice-test';
 const RV_HOOKUP = '/calculators/rv-hookup-calculator';
 const WELL_PUMP = '/calculators/well-pump-calculator';
 const HOT_TUB = '/calculators/hot-tub-calculator';
@@ -84,7 +85,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'wire-gauge',
     domain: 'awg-geometry',
     title: 'Wire gauge sizes and areas',
-    citedOn: [WIRE_SIZE, VOLTAGE_DROP, GROUND_WIRE, WIRE_RESISTANCE, LOW_VOLTAGE, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, AWG_CHART, HOME],
+    citedOn: [WIRE_SIZE, VOLTAGE_DROP, GROUND_WIRE, WIRE_RESISTANCE, LOW_VOLTAGE, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, AWG_CHART, HOME, PRACTICE],
   },
   {
     id: 'resistance',
@@ -96,7 +97,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'ac-dc-impedance',
     domain: 'nec-ch9-t8-t9',
     title: 'Resistance, reactance and voltage drop from NEC Chapter 9',
-    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_FILL, GUIDE_100, GUIDE_125],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_FILL, GUIDE_100, GUIDE_125, PRACTICE],
   },
   {
     id: 'stranded-resistance',
@@ -108,13 +109,13 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'ampacity',
     domain: 'nec-310-16',
     title: 'Ampacity',
-    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_CHART, CONDUIT_FILL, COLORS],
+    citedOn: [WIRE_SIZE, VOLTAGE_DROP, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, TABLE_310_16, GUIDE_200, GUIDE_100, HOME, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_CHART, CONDUIT_FILL, COLORS, PRACTICE],
   },
   {
     id: 'corrections',
     domain: 'nec-310-15-corrections',
     title: 'Ambient temperature and bundling',
-    citedOn: [WIRE_SIZE, AMPACITY, TABLE_310_16, CONDUIT_CHART],
+    citedOn: [WIRE_SIZE, AMPACITY, TABLE_310_16, CONDUIT_CHART, PRACTICE],
   },
   {
     id: 'older-table-numbers',
@@ -126,37 +127,37 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'counting',
     domain: 'nec-310-15-counting',
     title: 'Which conductors count',
-    citedOn: [AMPACITY, TABLE_310_16, CONDUIT_CHART],
+    citedOn: [AMPACITY, TABLE_310_16, CONDUIT_CHART, PRACTICE],
   },
   {
     id: 'terminals',
     domain: 'nec-110-14c',
     title: 'Terminal temperatures',
-    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, TABLE_310_16, VOLTAGE_DROP, DROP_CHART, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS],
+    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, TABLE_310_16, VOLTAGE_DROP, DROP_CHART, SERVICE_ENTRANCE, DROP_FORMULA, THREE_PHASE_DROP, METALS, PRACTICE],
   },
   {
     id: 'small-conductors',
     domain: 'nec-240-4-d',
     title: 'Small-conductor limits',
-    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, AWG_CHART, TABLE_310_16, HOME, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, VOLTAGE_DROP, DROP_CHART, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_CHART],
+    citedOn: [WIRE_SIZE, AMPACITY, CIRCUIT_BREAKER, RANGE, DRYER, AWG_CHART, TABLE_310_16, HOME, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, VOLTAGE_DROP, DROP_CHART, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_CHART, PRACTICE],
   },
   {
     id: 'breaker-ratings',
     domain: 'nec-240-ocpd',
     title: 'Standard breaker and fuse ratings',
-    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, RANGE, DRYER, GROUND_WIRE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, SERVICE_ENTRANCE],
+    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, RANGE, DRYER, GROUND_WIRE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, SERVICE_ENTRANCE, PRACTICE],
   },
   {
     id: 'continuous-loads',
     domain: 'nec-continuous-load',
     title: 'Continuous loads and the voltage-drop note',
-    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, VOLTAGE_DROP, LOW_VOLTAGE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE],
+    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, VOLTAGE_DROP, LOW_VOLTAGE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, KW_TO_AMPS, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, PRACTICE],
   },
   {
     id: 'voltage-drop-notes',
     domain: 'nec-210-19-note',
     title: 'The voltage-drop note for branch circuits',
-    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, LANDSCAPE],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, LANDSCAPE, PRACTICE],
   },
   {
     id: 'voltage-drop-rules',
@@ -222,19 +223,19 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'grounding',
     domain: 'nec-250-grounding',
     title: 'Ground wires and grounding electrode conductors',
-    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, RANGE, DRYER, GROUND_WIRE, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, CONDUIT_FILL],
+    citedOn: [WIRE_SIZE, CIRCUIT_BREAKER, RANGE, DRYER, GROUND_WIRE, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, CONDUIT_FILL, PRACTICE],
   },
   {
     id: 'service-conductors',
     domain: 'nec-310-12',
     title: 'Dwelling services and feeders',
-    citedOn: [WIRE_SIZE, SERVICE_ENTRANCE, RESIDENTIAL_LOAD, GROUND_WIRE, TABLE_310_16, SINGLE_VS_THREE, GUIDE_200, GUIDE_100, GUIDE_50, GUIDE_60, GUIDE_125, METALS],
+    citedOn: [WIRE_SIZE, SERVICE_ENTRANCE, RESIDENTIAL_LOAD, GROUND_WIRE, TABLE_310_16, SINGLE_VS_THREE, GUIDE_200, GUIDE_100, GUIDE_50, GUIDE_60, GUIDE_125, METALS, PRACTICE],
   },
   {
     id: 'separate-buildings',
     domain: 'nec-feeders-outbuildings',
     title: 'Feeders to a separate building',
-    citedOn: [GUIDE_100, GARAGE, GUIDE_50, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125],
+    citedOn: [GUIDE_100, GARAGE, GUIDE_50, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, PRACTICE],
   },
   {
     id: 'separate-building-grounding',
@@ -246,7 +247,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'burial-depth',
     domain: 'nec-300-5-burial',
     title: 'Underground cover',
-    citedOn: [GARAGE, BURIAL],
+    citedOn: [GARAGE, BURIAL, PRACTICE],
   },
   {
     id: 'beside-a-pool',
@@ -270,19 +271,19 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'box-fill',
     domain: 'nec-314-16-box-fill',
     title: 'Box fill',
-    citedOn: [BOX_FILL, GROUND_WIRE, GUIDE_15, GUIDE_20],
+    citedOn: [BOX_FILL, GROUND_WIRE, GUIDE_15, GUIDE_20, PRACTICE],
   },
   {
     id: 'conduit-fill',
     domain: 'nec-ch9-fill',
     title: 'Conduit fill',
-    citedOn: [CONDUIT_FILL, CONDUIT_CHART, SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GUIDE_50, COLORS],
+    citedOn: [CONDUIT_FILL, CONDUIT_CHART, SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GUIDE_50, COLORS, PRACTICE],
   },
   {
     id: 'conduit-areas',
     domain: 'nec-ch9-table4',
     title: 'The area inside a conduit',
-    citedOn: [CONDUIT_FILL, CONDUIT_CHART, GUIDE_100, GUIDE_125],
+    citedOn: [CONDUIT_FILL, CONDUIT_CHART, GUIDE_100, GUIDE_125, PRACTICE],
   },
   {
     id: 'steel-conduit',
@@ -336,7 +337,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'rv-parks',
     domain: 'nec-551-rv-demand',
     title: 'RV parks',
-    citedOn: [RV_HOOKUP],
+    citedOn: [RV_HOOKUP, PRACTICE],
   },
   {
     id: 'well-pumps',
@@ -354,7 +355,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'air-conditioning',
     domain: 'nec-440-hvac',
     title: 'Air conditioner circuits, NEC Article 440',
-    citedOn: [AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_30, GUIDE_40],
+    citedOn: [AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_30, GUIDE_40, PRACTICE],
   },
   {
     id: 'ac-makers',
@@ -366,7 +367,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'welders',
     domain: 'nec-630-welders',
     title: 'Welder circuits, NEC Article 630',
-    citedOn: [WELDER],
+    citedOn: [WELDER, PRACTICE],
   },
   {
     id: 'welder-makers',
@@ -378,13 +379,13 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'cable-ampacity',
     domain: 'nec-cable-rules',
     title: 'NM cable and neutral counting',
-    citedOn: [GUIDE_100, GUIDE_EV, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_40, GUIDE_60, KW_TO_AMPS, DROP_CHART, COLORS],
+    citedOn: [GUIDE_100, GUIDE_EV, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_40, GUIDE_60, KW_TO_AMPS, DROP_CHART, COLORS, PRACTICE],
   },
   {
     id: 'neutral-ground-colors',
     domain: 'nec-conductor-colors',
     title: 'Neutral and ground colors',
-    citedOn: [COLORS],
+    citedOn: [COLORS, PRACTICE],
   },
   {
     id: 'hot-wire-marks',
@@ -396,7 +397,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'high-leg',
     domain: 'nec-high-leg',
     title: 'The high leg',
-    citedOn: [COLORS],
+    citedOn: [COLORS, PRACTICE],
   },
   {
     id: 'cord-marks',
@@ -408,7 +409,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'phase-colors',
     domain: 'phase-color-owners',
     title: 'Phase colors of seven owners',
-    citedOn: [COLORS],
+    citedOn: [COLORS, PRACTICE],
   },
   {
     id: 'house-wire-voltages',
@@ -456,7 +457,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'ev-charging',
     domain: 'nec-625-ev',
     title: 'EV charger circuits, NEC Article 625',
-    citedOn: [GUIDE_EV, GUIDE_50, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090],
+    citedOn: [GUIDE_EV, GUIDE_50, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, PRACTICE],
   },
   {
     id: 'ev-makers',
@@ -474,7 +475,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'load-calcs',
     domain: 'nec-220-load-calcs',
     title: 'Dwelling load calculations',
-    citedOn: [RESIDENTIAL_LOAD, RANGE, DRYER, GUIDE_EV, GARAGE],
+    citedOn: [RESIDENTIAL_LOAD, RANGE, DRYER, GUIDE_EV, GARAGE, PRACTICE],
   },
   {
     id: 'maker-instructions',
@@ -498,13 +499,91 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'motor-currents',
     domain: 'nec-430-flc',
     title: 'Motor full-load currents',
-    citedOn: [HP_TO_AMPS, THREE_PHASE_DROP],
+    citedOn: [HP_TO_AMPS, THREE_PHASE_DROP, PRACTICE],
   },
   {
     id: 'motor-conductors',
     domain: 'nec-2017-430-22',
     title: 'Conductors to a motor, 2017 NEC 430.22',
     citedOn: [THREE_PHASE_DROP],
+  },
+  {
+    id: 'motor-circuits',
+    domain: 'nec-430-circuits',
+    title: 'Motor circuits, NEC 2023',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'receptacle-rules',
+    domain: 'nec-outlet-rules',
+    title: 'Receptacles and small-appliance circuits',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'working-space',
+    domain: 'nec-working-space',
+    title: 'Space to work in, and two definitions',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'ground-rods',
+    domain: 'nec-ground-rods',
+    title: 'Ground rods',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'nm-support',
+    domain: 'nec-nm-support',
+    title: 'Fastening NM cable',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'emt-and-pull-boxes',
+    domain: 'nec-emt-pull-box',
+    title: 'Fastening EMT, and pull boxes',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'bored-holes',
+    domain: 'nec-wiring-holes',
+    title: 'Bored holes and free wire',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'service-drops-and-taps',
+    domain: 'nec-service-taps',
+    title: 'Overhead service wires and feeder taps',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'transformers-and-switches',
+    domain: 'nec-transformer-switch',
+    title: 'Transformer protection and the height of a switch',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'appliance-circuits',
+    domain: 'nec-appliance-circuits',
+    title: 'Water heaters and electric heat',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'state-exams',
+    domain: 'state-exam-bulletins',
+    title: 'State electrician exams',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'texas-results',
+    domain: 'tdlr-exam-results',
+    title: 'Exam results in Texas',
+    citedOn: [PRACTICE],
+  },
+  {
+    id: 'california-results',
+    domain: 'dir-exam-results',
+    title: 'Exam results in California',
+    citedOn: [PRACTICE],
   },
   {
     id: 'power-terms',
@@ -600,7 +679,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'nec-2026',
     domain: 'nec-2026-edition',
     title: 'Changes in the 2026 NEC',
-    citedOn: [EDITIONS, TABLE_310_16, RESIDENTIAL_LOAD, GUIDE_EV, METALS, COLORS],
+    citedOn: [EDITIONS, TABLE_310_16, RESIDENTIAL_LOAD, GUIDE_EV, METALS, COLORS, PRACTICE],
   },
 ];
 
@@ -626,6 +705,7 @@ export const METHODOLOGY_EXTRA_SECTIONS = {
   hotTubMethod: { id: 'hot-tub-method', title: 'How the hot tub calculator sizes a hot tub circuit' },
   acMethod: { id: 'ac-method', title: 'How the air conditioner calculator sizes a circuit' },
   welderMethod: { id: 'welder-method', title: 'How the welder calculator sizes a circuit' },
+  practiceMethod: { id: 'practice-method', title: 'How the practice test makes its questions' },
   notCovered: { id: 'not-covered', title: 'Not covered yet' },
   errors: { id: 'errors', title: 'Errors and corrections' },
 } as const;

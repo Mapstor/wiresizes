@@ -16,7 +16,7 @@ import {
   WALL_RECEPTACLES, WORKING_DEPTH, WORKING_HEIGHT, WORKING_WIDTH,
 } from '../verified/nec-exam-rules';
 import { DISCONNECT_MIN_A } from '../verified/nec-separate-buildings';
-import { COLORED_THROUGH, COLOR_RULE_DOMAIN, HIGH_LEG, HIGH_LEG_DOMAIN, MARKED_AT_ENDS } from '../verified/nec-wire-colors';
+import { COLORED_THROUGH, HIGH_LEG, HIGH_LEG_DOMAIN, MARKED_AT_ENDS } from '../verified/nec-wire-colors';
 import { NOTES } from '../verified/nec-voltage-drop-rules';
 import { STANDARD_METHOD } from '../verified/nec-220-2023';
 import type { SizeKey } from '../verified/awg';
@@ -171,7 +171,8 @@ const depth = maker('working-depth', 'places', 'code', (r, head) => {
   const row = v.depth_ft[high ? '151-600' : '0-150'];
   const x = row[c];
   const across = ['a wall of wood and drywall, with nothing live or grounded', 'grounded metal', 'another panel with live parts'][c];
-  const system: TextPart[] = high ? [num(480, D), 'Y/', volts(277, D)] : [num(208, D), 'Y/', volts(120, D)];
+  // the name of the system, written as one word up to the unit
+  const system: TextPart[] = high ? ['480Y/', volts(277, D)] : ['208Y/', volts(120, D)];
   const why = (n: number): TextPart[] => {
     const at = v.depth_ft['151-600'].indexOf(n);
     if (n === 3) return ['That is enough up to ', volts(150, D), ' to ground, or with nothing live or grounded across the space.'];
@@ -536,7 +537,7 @@ const deviceCount = maker('box-allowances', 'boxes', 'code', (r, head) => {
 });
 
 const pullTimes = maker('angle-pull-times', 'boxes', 'code', (r, head) => {
-  const { domain: D, v, ref } = ANGLE_PULL;
+  const { v, ref } = ANGLE_PULL;
   return question(
     r,
     {
@@ -685,12 +686,11 @@ const counts = maker('counts-as-carrying', 'wire', 'code', (r, head) => {
       learn,
     },
     words(['The neutral of a ', ...twoVolts(120, 240, D), ' three-wire circuit']),
-    [twoWire, nonlinear, words(['The neutral of two hot wires from a ', num(208, D), 'Y/', volts(120, D), ' system'], ['It carries about as much as the two hot wires, so it counts (310.15(E)).'])],
+    [twoWire, nonlinear, words(['The neutral of two hot wires from a 208Y/', volts(120, D), ' system'], ['It carries about as much as the two hot wires, so it counts (310.15(E)).'])],
   );
 });
 
 const neutralColor = maker('neutral-color', 'grounding', 'code', (r, head) => {
-  const D = COLOR_RULE_DOMAIN;
   const n = r.chance(0.5);
   return n
     ? question(
@@ -809,7 +809,6 @@ const nipple = maker('nipple-bundling', 'wire', 'code', (r, head) => {
 
 /** 200.6 and 250.119: which sizes may be marked with tape. */
 const tape = maker('marked-at-ends', 'grounding', 'code', (r, head) => {
-  const D = COLOR_RULE_DOMAIN;
   const neutral = r.chance(0.5);
   const at = (s: SizeKey, key: number, why?: TextPart[]): Answer => ({ key, parts: [size(s)], size: s, why });
   return question(
