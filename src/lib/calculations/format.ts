@@ -54,14 +54,27 @@ export function formatEntered(value: number): string {
   return group(value, 'entered', { maximumFractionDigits: 20 });
 }
 
-/** How a value is written: as entered (no format), fixed decimals, at most N decimals or N significant figures. */
-export type ValueFormat = { fixed: number } | { upTo: number } | { sig: number };
+const FRACTIONS: [number, string][] = [[1 / 16, '1/16'], [1 / 8, '⅛'], [1 / 4, '¼'], [3 / 8, '⅜'], [1 / 2, '½'], [5 / 8, '⅝'], [3 / 4, '¾'], [7 / 8, '⅞']];
+
+/** Feet and inches as the trade writes them: formatFraction(4.5) → "4½", formatFraction(0.0625) → "1/16", 6 → "6". */
+export function formatFraction(value: number): string {
+  const whole = Math.floor(value);
+  const rest = value - whole;
+  if (rest === 0) return formatEntered(whole);
+  const part = FRACTIONS.find(([v]) => Math.abs(v - rest) < 1e-9);
+  if (!part || (whole > 0 && part[1].includes('/'))) throw new Error(`formatFraction: ${value} has no plain fraction`);
+  return `${whole > 0 ? formatEntered(whole) : ''}${part[1]}`;
+}
+
+/** How a value is written: as entered (no format), fixed decimals, at most N decimals, N significant figures, or with a fraction. */
+export type ValueFormat = { fixed: number } | { upTo: number } | { sig: number } | { fraction: true };
 
 /** formatValue(4.8561, { fixed: 2 }) → "4.86"; formatValue(1500) → "1,500". */
 export function formatValue(value: number, format?: ValueFormat): string {
   if (!format) return formatEntered(value);
   if ('fixed' in format) return formatFixed(value, format.fixed);
   if ('upTo' in format) return formatUpTo(value, format.upTo);
+  if ('fraction' in format) return formatFraction(value);
   return formatSignificant(value, format.sig);
 }
 
@@ -70,8 +83,10 @@ export function formatValue(value: number, format?: ValueFormat): string {
  * holds: words and context ("per 1000 ft at") stay outside as text that can wrap (WSZ-003c).
  */
 export const UNIT_SYMBOLS = [
-  'A', 'V', 'W', 'kW', 'kVA', 'VA', 'kVAR', 'Ω', '%', '°C', '°F', 'ft', 'ft²', 'in', 'in³', 'cm³', 'mm', 'mm²', 'cmil', 'kcmil', 'lb', 'hp', 'Btu/h', 'm', 'km',
+  'A', 'V', 'W', 'kW', 'kVA', 'VA', 'kVAR', 'Ω', '%', '°C', '°F', 'ft', 'ft²', 'in', 'in²', 'in³', 'cm³', 'mm', 'mm²', 'cmil', 'kcmil', 'lb', 'hp', 'Btu/h', 'm', 'km',
   // small currents, drops and heat, and large resistances, on the resistor page (WSZ-053)
+  // inches spelled out, for sentences where "in" reads as the word (WSZ-058)
+  'inch', 'inches',
   'mA', 'µA', 'nA', 'pA', 'mV', 'µV', 'nV', 'pV', 'mW', 'µW', 'nW', 'pW', 'kΩ', 'MΩ',
 ] as const;
 export type UnitSymbol = (typeof UNIT_SYMBOLS)[number];

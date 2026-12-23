@@ -239,3 +239,29 @@ export const OPTIONAL_METHOD = {
     return { upToVa: Infinity, pct: tier.pct };
   }),
 };
+
+// ── Kitchens, neutrals and apartment houses (WSZ-058) ───────────────────────
+
+const kitchenRows = rule<{ rows: { n: string; pct: number }[] }>('Table 220.56').rows.map((row) => ({ ...parseCount(row.n), pct: row.pct }));
+/** Table 220.56: percent of the load of so many pieces of kitchen equipment outside homes. */
+export function kitchenPct(count: number): number {
+  const row = kitchenRows.find((x) => count >= x.minCount && count <= x.maxCount);
+  if (!row) throw new Error(`nec-220-2023.json: Table 220.56 has no row for ${count}`);
+  return row.pct;
+}
+
+/** 220.61(B)(1): the neutral load of household ranges and dryers, percent of their demand load. */
+export const NEUTRAL_PCT = rule<{ B_additional_demand_pct: number }>('220.61').B_additional_demand_pct;
+
+const multifamilyRows = rule<{ table: { units: string; pct: number }[] }>('220.84').table.map((row) => {
+  const { minCount, maxCount } = parseCount(row.units);
+  return { min: minCount, max: maxCount, pct: row.pct };
+});
+/** Table 220.84(B): the row for so many dwelling units. */
+export function multifamilyRow(units: number): { min: number; max: number; pct: number } {
+  const row = multifamilyRows.find((x) => units >= x.min && units <= x.max);
+  if (!row) throw new Error(`nec-220-2023.json: Table 220.84(B) has no row for ${units}`);
+  return row;
+}
+/** The fewest dwelling units Table 220.84(B) covers. */
+export const MULTIFAMILY_MIN = multifamilyRows[0].min;

@@ -1,0 +1,513 @@
+{
+ "id": "nec-exam-rules-2023",
+ "title": "Rules of the 2023 NEC that the practice test asks about and that no other file of this site holds",
+ "status": "VERIFIED-2023 (WSZ-058): each rule read as unmarked base text, neither struck nor inserted, in NFPA’s public inputs of the 2026 cycle, which reprint the 2023 edition; 430.22 and 430.32(A)(1) in the 2017 edition and in EC&M’s 2023 NEC article",
+ "retrieved": "2026-12-23",
+ "base": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/",
+ "evidence": "research/sources/round10/WSZ-058-exam-rules.md",
+ "rules": [
+  {
+   "id": "wall-receptacles",
+   "ref": "210.52(A)(1)",
+   "domain": "nec-outlet-rules",
+   "record": {
+    "file": "70_A2025_NEC_P02_PISubmittals.pdf",
+    "pages": [
+     414,
+     420
+    ]
+   },
+   "values": {
+    "max_ft_from_receptacle": 6
+   },
+   "says": "In the rooms 210.52(A) lists, no point along the floor line of a wall space is more than 6 ft from a receptacle outlet."
+  },
+  {
+   "id": "countertop-receptacles",
+   "ref": "210.52(C)(1)",
+   "domain": "nec-outlet-rules",
+   "record": {
+    "file": "70_A2025_NEC_P02_PISubmittals.pdf",
+    "pages": [
+     416,
+     439,
+     442,
+     446
+    ]
+   },
+   "values": {
+    "max_in_from_receptacle": 24
+   },
+   "says": "No point along the wall line of a kitchen countertop or work surface is more than 24 in. from a receptacle outlet."
+  },
+  {
+   "id": "small-appliance-circuits",
+   "ref": "210.11(C)(1)",
+   "domain": "nec-outlet-rules",
+   "record": {
+    "file": "70_A2025_NEC_P02_PISubmittals.pdf",
+    "pages": [
+     202,
+     415,
+     436
+    ]
+   },
+   "values": {
+    "circuits": 2,
+    "amps": 20
+   },
+   "says": "A dwelling has at least two 20 A small-appliance branch circuits for the kitchen and dining receptacles."
+  },
+  {
+   "id": "gfci-dwelling",
+   "ref": "210.8(A)",
+   "domain": "nec-outlet-rules",
+   "record": {
+    "file": "70_A2025_NEC_P02_PISubmittals.pdf",
+    "pages": [
+     107
+    ]
+   },
+   "values": {
+    "min_volts": 125,
+    "max_volts": 250,
+    "max_volts_to_ground": 150
+   },
+   "says": "In a dwelling, receptacles of 125 V through 250 V on single-phase circuits of 150 V or less to ground have ground-fault protection in the places the section lists, kitchens among them."
+  },
+  {
+   "id": "receptacle-load",
+   "ref": "220.14(I)",
+   "domain": "nec-outlet-rules",
+   "record": {
+    "file": "70_A2025_NEC_P02_PISubmittals.pdf",
+    "pages": [
+     568
+    ]
+   },
+   "values": {
+    "va_per_yoke": 180
+   },
+   "says": "A receptacle outlet counts as at least 180 VA for each strap or yoke."
+  },
+  {
+   "id": "working-depth",
+   "ref": "110.26(A)(1)",
+   "table": "Table 110.26(A)(1)",
+   "domain": "nec-working-space",
+   "record": {
+    "file": "70_A2025_NEC_P01_PISubmittals.pdf",
+    "pages": [
+     248,
+     250,
+     252,
+     256
+    ]
+   },
+   "values": {
+    "depth_ft": {
+     "0-150": [
+      3,
+      3,
+      3
+     ],
+     "151-600": [
+      3,
+      3.5,
+      4
+     ]
+    },
+    "conditions": [
+     "no live or grounded parts across the space",
+     "grounded parts across it",
+     "live parts across it"
+    ]
+   },
+   "says": "Clear depth in front of equipment likely to be worked on while live, by voltage to ground and by what stands across the space."
+  },
+  {
+   "id": "working-width",
+   "ref": "110.26(A)(2)",
+   "domain": "nec-working-space",
+   "record": {
+    "file": "70_A2025_NEC_P01_PISubmittals.pdf",
+    "pages": [
+     248,
+     249,
+     261
+    ]
+   },
+   "values": {
+    "min_in": 30
+   },
+   "says": "The working space is as wide as the equipment or 30 in., whichever is greater."
+  },
+  {
+   "id": "working-height",
+   "ref": "110.26(A)(3)",
+   "domain": "nec-working-space",
+   "record": {
+    "file": "70_A2025_NEC_P01_PISubmittals.pdf",
+    "pages": [
+     249
+    ]
+   },
+   "values": {
+    "min_ft": 6.5
+   },
+   "says": "The working space is clear up to 6 1/2 ft or the height of the equipment, whichever is greater."
+  },
+  {
+   "id": "in-sight",
+   "ref": "Article 100",
+   "domain": "nec-working-space",
+   "record": {
+    "file": "70_A2025_NEC_P01_PISubmittals.pdf",
+    "pages": [
+     79
+    ]
+   },
+   "values": {
+    "max_ft": 50
+   },
+   "says": "Equipment is in sight from other equipment when it is visible and not more than 50 ft away."
+  },
+  {
+   "id": "continuous-load",
+   "ref": "Article 100",
+   "domain": "nec-working-space",
+   "record": {
+    "file": "70_A2022_NEC_P11_FD_PIResponses.pdf",
+    "pages": [
+     5
+    ]
+   },
+   "values": {
+    "hours": 3
+   },
+   "says": "A continuous load is one whose maximum current is expected to go on for 3 hours or more."
+  },
+  {
+   "id": "rod-depth",
+   "ref": "250.53(A)(4)",
+   "domain": "nec-ground-rods",
+   "record": {
+    "file": "70_A2025_NEC_P05_PISubmittals.pdf",
+    "pages": [
+     187,
+     189,
+     192,
+     193
+    ]
+   },
+   "values": {
+    "min_ft": 8
+   },
+   "says": "A rod or pipe electrode has at least 8 ft of its length in contact with the soil."
+  },
+  {
+   "id": "rod-resistance",
+   "ref": "250.53(A)(2)",
+   "domain": "nec-ground-rods",
+   "record": {
+    "file": "70_A2025_NEC_P05_PISubmittals.pdf",
+    "pages": [
+     187,
+     189,
+     191
+    ]
+   },
+   "values": {
+    "max_ohms": 25
+   },
+   "says": "A single rod is supplemented by another electrode unless it measures 25 ohms or less to earth."
+  },
+  {
+   "id": "rod-spacing",
+   "ref": "250.53(A)(3)",
+   "domain": "nec-ground-rods",
+   "record": {
+    "file": "70_A2025_NEC_P05_PISubmittals.pdf",
+    "pages": [
+     187,
+     189
+    ]
+   },
+   "values": {
+    "min_ft": 6
+   },
+   "says": "Two rods stand at least 6 ft apart."
+  },
+  {
+   "id": "rod-wire",
+   "ref": "250.66(A)",
+   "domain": "nec-ground-rods",
+   "record": {
+    "file": "70_A2025_NEC_P05_PISubmittals.pdf",
+    "pages": [
+     325
+    ]
+   },
+   "values": {
+    "max_cu": "6",
+    "max_al": "4"
+   },
+   "says": "A grounding electrode conductor that goes only to rods, pipes or plates need not be larger than 6 AWG copper or 4 AWG aluminum."
+  },
+  {
+   "id": "footing-wire",
+   "ref": "250.66(B)",
+   "domain": "nec-ground-rods",
+   "record": {
+    "file": "70_A2025_NEC_P05_PISubmittals.pdf",
+    "pages": [
+     325
+    ]
+   },
+   "values": {
+    "max_cu": "4"
+   },
+   "says": "A grounding electrode conductor that goes only to a concrete-encased electrode need not be larger than 4 AWG copper."
+  },
+  {
+   "id": "nm-support",
+   "ref": "334.30",
+   "domain": "nec-nm-support",
+   "record": {
+    "file": "70_A2025_NEC_P06_PISubmittals.pdf",
+    "pages": [
+     253,
+     259
+    ]
+   },
+   "values": {
+    "every_ft": 4.5,
+    "from_box_in": 12
+   },
+   "says": "NM cable is secured every 4 1/2 ft or less and within 12 in. of each box or fitting."
+  },
+  {
+   "id": "emt-support",
+   "ref": "358.30(A)",
+   "domain": "nec-emt-pull-box",
+   "record": {
+    "file": "70_A2025_NEC_P08_PISubmittals.pdf",
+    "pages": [
+     248,
+     249
+    ]
+   },
+   "values": {
+    "every_ft": 10,
+    "from_box_ft": 3
+   },
+   "says": "EMT is fastened every 10 ft or less and within 3 ft of each box or other termination."
+  },
+  {
+   "id": "angle-pull",
+   "ref": "314.28(A)(2)",
+   "domain": "nec-emt-pull-box",
+   "record": {
+    "file": "70_A2025_NEC_P08_PISubmittals.pdf",
+    "pages": [
+     106,
+     107
+    ]
+   },
+   "values": {
+    "times": 6,
+    "min_awg": "4"
+   },
+   "says": "In a box for angle or U pulls or splices with conductors of 4 AWG or larger, the distance from each raceway entry to the opposite wall is at least six times the trade size of the largest raceway in a row, plus the sum of the others in the same row on the same wall."
+  },
+  {
+   "id": "bored-hole",
+   "ref": "300.4(A)(1)",
+   "domain": "nec-wiring-holes",
+   "record": {
+    "file": "70_A2025_NEC_P03_PISubmittals.pdf",
+    "pages": [
+     157,
+     158
+    ]
+   },
+   "values": {
+    "min_in": 1.25,
+    "plate_in": 0.0625
+   },
+   "says": "A hole for cable in a wood member has its edge at least 1 1/4 in. from the edge of the wood, or a steel plate or bushing at least 1/16 in. thick covers it."
+  },
+  {
+   "id": "free-conductor",
+   "ref": "300.14",
+   "domain": "nec-wiring-holes",
+   "record": {
+    "file": "70_A2025_NEC_P03_PISubmittals.pdf",
+    "pages": [
+     232,
+     233,
+     234
+    ]
+   },
+   "values": {
+    "min_in": 6,
+    "outside_in": 3
+   },
+   "says": "At least 6 in. of free conductor is left at each outlet, junction and switch point, measured from where it leaves its cable sheath or raceway."
+  },
+  {
+   "id": "service-drop",
+   "ref": "230.24(B)",
+   "domain": "nec-service-taps",
+   "record": {
+    "file": "70_A2025_NEC_P10_PISubmittals.pdf",
+    "pages": [
+     247
+    ]
+   },
+   "values": {
+    "walk_ft": 10,
+    "drive_ft": 12,
+    "mid_ft": 15,
+    "truck_ft": 18,
+    "rail_ft": 24.5
+   },
+   "says": "Overhead service conductors hang at least 10 ft over walks used by people only (up to 150 V to ground), 12 ft over residential property and driveways (up to 300 V to ground), 15 ft there above 300 V to ground, 18 ft over streets and places with trucks, 24 1/2 ft over railroad tracks."
+  },
+  {
+   "id": "tap-10ft",
+   "ref": "240.21(B)(1)",
+   "domain": "nec-service-taps",
+   "record": {
+    "file": "70_A2025_NEC_P10_PISubmittals.pdf",
+    "pages": [
+     462,
+     463
+    ]
+   },
+   "values": {
+    "max_ft": 10,
+    "fraction": 10
+   },
+   "says": "A feeder tap of up to 10 ft has an ampacity of at least its load and at least the rating of the equipment it ends in; where it leaves its enclosure, at least one-tenth of the rating of the device that protects the feeder."
+  },
+  {
+   "id": "transformer-primary",
+   "ref": "Table 450.3(B)",
+   "domain": "nec-transformer-switch",
+   "record": {
+    "file": "70_A2025_NEC_P09_PISubmittals.pdf",
+    "pages": [
+     374,
+     378,
+     382,
+     383
+    ]
+   },
+   "values": {
+    "primary_only": {
+     "from_9A": 125,
+     "under_9A": 167,
+     "under_2A": 300
+    },
+    "primary_with_secondary": 250,
+    "secondary_from_9A": 125,
+    "round_up_at_125": true
+   },
+   "says": "Largest overcurrent device for a transformer of 1000 V or less, as a percent of its rated current; at 125 percent of 9 A or more the next higher standard rating is allowed."
+  },
+  {
+   "id": "switch-height",
+   "ref": "404.8(A)",
+   "domain": "nec-transformer-switch",
+   "record": {
+    "file": "70_A2025_NEC_P09_PISubmittals.pdf",
+    "pages": [
+     299
+    ]
+   },
+   "values": {
+    "max_ft": 6,
+    "max_in": 7
+   },
+   "says": "The center of the handle of a switch or breaker used as a switch, in its highest position, is not more than 6 ft 7 in. above the floor or platform."
+  },
+  {
+   "id": "water-heater",
+   "ref": "422.13",
+   "domain": "nec-appliance-circuits",
+   "record": {
+    "file": "70_A2025_NEC_P17_PISubmittals.pdf",
+    "pages": [
+     63,
+     64,
+     65
+    ]
+   },
+   "values": {
+    "max_gal": 120,
+    "percent": 125
+   },
+   "says": "The branch circuit of a storage water heater of 120 gal or less is rated at least 125 percent of the heater."
+  },
+  {
+   "id": "space-heat",
+   "ref": "424.4(B)",
+   "domain": "nec-appliance-circuits",
+   "record": {
+    "file": "70_A2025_NEC_P17_PISubmittals.pdf",
+    "pages": [
+     141
+    ]
+   },
+   "values": {
+    "percent": 125
+   },
+   "says": "The branch circuit of fixed electric space heating is sized at 125 percent of the load of the heaters and their motors."
+  },
+  {
+   "id": "motor-round-up",
+   "ref": "430.52(C)(1)(a)",
+   "domain": "nec-430-circuits",
+   "record": {
+    "file": "70_A2025_NEC_P11_PISubmittals.pdf",
+    "pages": [
+     68,
+     74
+    ]
+   },
+   "values": {},
+   "says": "Where the value from Table 430.52(C)(1) is not a standard rating, the next higher standard rating is allowed."
+  }
+ ],
+ "motors": {
+  "domain": "nec-430-circuits",
+  "conductor": {
+   "ref": "430.22",
+   "percent": 125,
+   "of": "the full-load current of Tables 430.247 to 430.250 (430.6(A)(1))"
+  },
+  "overload": {
+   "ref": "430.32(A)(1)",
+   "percent": 125,
+   "other_percent": 115,
+   "service_factor": 1.15,
+   "rise_c": 40,
+   "of": "the full-load current on the nameplate (430.6(A)(2))"
+  },
+  "sources": [
+   {
+    "document": "NFPA 70-2017, 430.22 (page 70-302) and 430.32(A)(1) (pages 70-304 and 70-305)",
+    "url": "https://archive.org/details/gov.law.nfpa.nec.2017/gov.law.nfpa.nec.2017/page/70-302/mode/1up"
+   },
+   {
+    "document": "EC&M, NEC Requirements for Motors, Part 1 of 2, July 12, 2023 (the text is based on the 2023 NEC)",
+    "url": "https://ecmweb.com/national-electrical-code/code-basics/article/21268668/nec-requirements-for-motors-part-1-of-2"
+   },
+   {
+    "document": "EC&M, The Apprentice’s Intro Guide to Motors (names 430.22 of the 2023 NEC)",
+    "url": "https://www.ecmweb.com/maintenance-repair-operations/motors/article/21259786/the-apprentices-intro-guide-to-motors"
+   }
+  ]
+ }
+}
