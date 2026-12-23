@@ -5,6 +5,7 @@ import Link from '@/components/look/SiteLink';
 import { ArticleSchema } from '@/components/seo/ArticleSchema';
 import { PracticeTest } from '@/components/calculators/PracticeTest';
 import { Byline } from '@/components/content/Byline';
+import { ChartPicture } from '@/components/content/ChartPicture';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Num } from '@/components/content/Num';
 import { Size } from '@/components/content/Size';
@@ -37,6 +38,7 @@ import {
 import { DOMAINS } from '@/lib/calculations/practice-test';
 import { articleDates } from '@/lib/page-dates';
 import { shareImages } from '@/lib/page-picture';
+import { NUMBER_DOMAINS, NUMBER_GROUPS } from '@/lib/exam-numbers';
 import {
   CALIFORNIA,
   EDITIONS,
@@ -47,8 +49,6 @@ import {
   LONGEST,
   MASTERS,
   MASTER_MORE,
-  NUMBER_DOMAINS,
-  NUMBER_GROUPS,
   PROBLEMS,
   SHORTEST,
   SLOWEST,
@@ -369,6 +369,8 @@ export default function PracticeTestPage() {
                 </div>
               ))}
             </div>
+            <p className={P}>The same numbers on one sheet, to print or to keep on your phone:</p>
+            <ChartPicture id="electrical-code-cheat-sheet" />
           </section>
 
           <section aria-labelledby="tables" className="space-y-5">

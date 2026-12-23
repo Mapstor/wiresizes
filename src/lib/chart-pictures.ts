@@ -3,7 +3,7 @@
 // engines as the page it stands on; scripts/render-chart-pictures.mjs draws it (1600 × 1200 px, public/charts/<id>.png)
 // and writes src/data/chart-pictures.json. tests/wsz054-chart-pictures.test.ts fails when a description no longer
 // matches its drawn file, and check-structure fails when a page and its picture disagree. Pure data, no JSX.
-import { AWG_TABLE, conductor, isKcmil, sizeKeyFromAwgName } from './verified/awg';
+import { AWG_TABLE, conductor, formatSize, isKcmil, sizeKeyFromAwgName } from './verified/awg';
 import type { Material, SizeKey } from './verified/awg';
 import { ROWS_240_4_D } from './verified/nec-240-4-d';
 import { TABLE_250_122_ROWS } from './verified/nec-250-122';
@@ -16,7 +16,8 @@ import { FILL_PERCENT } from './verified/nec-annex-c';
 import { VOLTAGE_DROP_NOTE } from './verified/nec-continuous-load-2023';
 import { attribution, attributionParts } from './verified/registry';
 import { lowVoltageSize } from './calculations/dc-sizing';
-import { formatFixed, formatSignificant, formatUpTo, formatValue } from './calculations/format';
+import { formatFixed, formatSignificant, formatUpTo, formatValue, partsText } from './calculations/format';
+import type { TextPart } from './calculations/format';
 import { LIGHT_CHART_LIGHTS, LIGHT_MARGIN_PCT, lightChartSize } from './calculations/lighting-run';
 import { TP_SIG, ampsOf } from './calculations/power';
 import { insideDiameter } from './calculations/fill-areas';
@@ -32,6 +33,8 @@ import { PICTURE_TABLES, STATIC_TRADES } from './conduit-chart-page';
 import { MIX, SIZE_CHART, SIZE_COUNTS } from './conduit-fill-page';
 import { EV_ROWS, EV_VOLTS } from './ev-guide';
 import { CHART_FT as LIGHT_FEET, CHART_WATTS as LIGHT_WATTS, LOWEST_12 } from './landscape-lighting-page';
+import { NUMBER_DOMAINS, NUMBER_GROUPS } from './exam-numbers';
+import { topic } from './practice/types';
 import { SER_CABLES } from './ser-cable';
 import { SERVICE_CONDUIT_ROWS, commonTrade } from './service-conduit';
 import { GUIDE_200 } from './service-guides';
@@ -48,9 +51,15 @@ import { NM_CABLES } from './verified/nm-cable-southwire';
 import { PHASE_OWNERS } from './verified/phase-color-owners';
 
 /** A cell: text, a conductor size with the wire drawn beside it at the table's scale, a figure marked as the answer, pieces of
- *  wire in their insulation (or of cable in its jacket) before the words, null for no value, or '' for a place the table
- *  doesn't use. */
-export type PictureCell = string | { t: string; d: SizeKey; metal?: 'al' } | { t: string; mark: true } | { t: string; ins: Insulation[]; jacket?: true } | null;
+ *  wire in their insulation (or of cable in its jacket) before the words, several figures (v holds each as the page prints
+ *  it), null for no value, or '' for a place the table doesn't use. */
+export type PictureCell =
+  | string
+  | { t: string; d: SizeKey; metal?: 'al' }
+  | { t: string; mark: true }
+  | { t: string; ins: Insulation[]; jacket?: true }
+  | { t: string; v: string[] }
+  | null;
 
 export interface PictureColumn {
   /** "\n" breaks the heading into two lines. */
@@ -61,6 +70,8 @@ export interface PictureColumn {
   group?: string;
   /** Text columns (box names, uses) are set in Archivo and left-aligned. */
   words?: boolean;
+  /** Figures set bold in Archivo and left-aligned, as the lists of numbers on a page are. */
+  strong?: boolean;
   /** A further column of names, set like the first: the aluminum sizes beside the copper ones. */
   names?: boolean;
   /** The picture's own words for a row, which the page puts differently: pictureValues leaves them out. */
@@ -73,6 +84,8 @@ export interface PictureTable {
   maxPx?: number;
   columns: PictureColumn[];
   rows: PictureCell[][];
+  /** Headings inside the table, each over the row with this index. */
+  groups?: { at: number; title: string }[];
   /** Scale of the conductors drawn in the cells, pixels per inch of diameter. */
   pxPerIn?: number;
 }
@@ -105,6 +118,8 @@ export type PictureArt =
   | { kind: 'fan'; dims: FanDims; wires: { name: string; ins: Insulation }[]; jobs: { name: string; n: number }[]; caption: string }
   /** Bundles of hanging wires, one per voltage system. */
   | { kind: 'bundles'; dims: FanDims; bundles: { name: string; wires: { label: string; ins: Insulation }[] }[]; caption: string }
+  /** The practice test's panel: a topic on every breaker, one of them tripped, words on the main breaker. */
+  | { kind: 'panel'; breakers: string[]; tripped: number; main: string; caption: string }
   /** NM cables with their jackets cut back, inches, to scale. */
   | { kind: 'jackets'; cables: { name: string; jacket: Insulation; widthIn: number; wireIn: number; copperIn: number; groundIn: number; wires: Insulation[] }[]; caption: string };
 
@@ -132,7 +147,9 @@ export interface PictureDrawing {
     /** The conduit through every place of the burial guide, cover in inches from the house outward. */
     | { kind: 'run'; places: { place: RunPlace; inches: number }[] }
     /** The dressed wires of the color guide. */
-    | { kind: 'fan'; dims: FanDims; wires: { ins: Insulation }[] };
+    | { kind: 'fan'; dims: FanDims; wires: { ins: Insulation }[] }
+    /** The practice test's panel, nothing written on it. */
+    | { kind: 'panel'; breakers: number; tripped: number };
   alt: string;
 }
 
@@ -149,6 +166,8 @@ export interface ChartPicture {
   notes: string[];
   /** Registry domains, printed as the picture's source line and under it on the page. */
   domains: string[];
+  /** The source line in the picture's own words, where every row of its table names its section. */
+  source?: string;
   /** What the picture shows, for screen readers and image search. */
   alt: string;
   /** The name in the page's caption: "The <name> as one picture". */
@@ -1178,6 +1197,12 @@ export function pictureDrawing(p: ChartPicture): PictureDrawing | null {
       alt: `Twelve wires led out of a conduit and bent at right angles, in ${art.wires.map((w) => w.name.toLowerCase()).join(', ')}, drawn to scale`,
     };
   }
+  if (art.kind === 'panel') {
+    return {
+      art: { kind: 'panel', breakers: art.breakers.length, tripped: art.tripped },
+      alt: `An open breaker panel with ${COUNT_WORDS[art.breakers.length]} breakers and their black and red wires: ${COUNT_WORDS[art.breakers.length - 1]} are on, one has tripped`,
+    };
+  }
   const wires: DrawnWire[] | null = p.wires ?? (art.kind === 'discs' ? art.discs.map(({ size, metal }) => ({ size, metal })) : null);
   if (!wires) return null;
   const list = (items: string[]) => `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
@@ -1342,6 +1367,89 @@ const ROMEX_CHART: ChartPicture = {
   name: 'Romex cable color chart',
 };
 
+// ── The numbers of an electrician exam ─────────────────────────────────────────
+
+/** The rows of the practice test's page in the few words a sheet has room for; the figures in them come from the same rows. */
+const SHEET_WORDS: Record<string, string> = {
+  depth: 'Space before a panel that faces nothing, grounded parts or live parts; up to {0} to ground always {1}',
+  width: 'Least width of that space',
+  height: 'Least height of that space',
+  handle: 'Highest place for the handle of a switch or breaker',
+  sight: 'The most “in sight from” can mean',
+  drop: 'Overhead service above a walk, a driveway, a street',
+  'eighty-three': 'Of a dwelling’s service rating: what its wires must carry',
+  wall: 'No point along a wall is farther from a receptacle',
+  counter: 'The same along a kitchen countertop',
+  kitchen: 'Small-appliance circuits a dwelling needs at least',
+  yoke: 'Load of a receptacle, per yoke',
+  lighting: 'Dwelling lighting load per square foot; {0} in the 2026 NEC',
+  tier: 'Of that load above {0}, up to {1}',
+  range: 'One household range of up to {0}',
+  dryer: 'The least a dryer counts for',
+  rod: 'Of a ground rod in touch with the soil',
+  ohms: 'The most a single rod may measure on its own',
+  spacing: 'Least distance between two rods',
+  'rod-wire': 'The largest copper wire a rod ever asks for',
+  tape: 'From here up, tape may mark a neutral or a ground',
+  nm: 'Between the staples of NM cable, and {0} from a box',
+  emt: 'Between the straps of EMT, and {0} from a box',
+  hole: 'From a bored hole to the edge of the stud',
+  free: 'Of free wire left in a box',
+  fill: 'Conduit fill for one, two and more than two wires',
+  nipple: 'A nipple up to this length: {0} fill, no bundling factor',
+  angle: 'Largest conduit, plus the others in its row: angle pull box',
+  continuous: 'Wires and breaker for a load of {0} hours or more',
+  'motor-wire': 'Wires of one motor, from the code’s table current',
+  'motor-breaker': 'Its inverse-time breaker at most, same current',
+  overload: 'Its overload device; the higher from service factor {0}',
+  heaters: 'Water heater up to {0} gallons, electric heat, car charger',
+  notes: 'Voltage drop, branch and with feeder: advice, not a rule',
+  'round-up': 'Up to here the next standard breaker above is allowed',
+  small: 'Largest breaker on {0}, {1} and {2} copper',
+};
+const SHEET_REFS: Record<string, string> = { fill: 'Ch. 9, Table 1', nipple: 'Ch. 9, Note 4' };
+
+const figures = (parts: TextPart[]) => parts.filter((p) => typeof p !== 'string').map((p) => partsText([p], formatSize));
+const SHEET_ROWS = NUMBER_GROUPS.flatMap((g) => g.rows);
+const EXAM_SHEET: ChartPicture = {
+  id: 'electrical-code-cheat-sheet',
+  route: '/guides/electrician-practice-test',
+  title: ['Electrical Code', 'Cheat Sheet'],
+  sub: `${SHEET_ROWS.length} numbers of the 2023 NEC worth knowing by heart for an electrician exam`,
+  art: {
+    kind: 'panel',
+    // the topics of the test the page opens with
+    breakers: (['wire', 'places', 'appliances', 'grounding', 'conduit', 'drop', 'loads', 'boxes', 'breakers', 'theory'] as const).map((id) => topic(id).name),
+    tripped: 2,
+    main: '9 of 10 right',
+    caption: 'Then test yourself, free and with every answer worked out: wiresizes.com/guides/electrician-practice-test',
+  },
+  tables: [
+    {
+      maxPx: 20,
+      columns: [
+        { label: 'Number', strong: true, w: 1.42 },
+        { label: 'What it is', words: true, own: true, w: 4.78 },
+        { label: '2023 NEC', words: true, own: true, w: 2.22 },
+      ],
+      groups: NUMBER_GROUPS.map((g, k) => ({ at: NUMBER_GROUPS.slice(0, k).reduce((n, x) => n + x.rows.length, 0), title: g.title })),
+      rows: SHEET_ROWS.map((r) => {
+        const words = SHEET_WORDS[r.key];
+        // no figure is typed in the words: each comes from the row
+        if (!words || /\d/.test(words.replace(/\{\d\}|2026 NEC/g, ''))) throw new Error(`chart pictures: words for ${r.key}`);
+        const inWords = figures(r.what);
+        if (new Set(words.match(/\{\d\}/g) ?? []).size !== inWords.length) throw new Error(`chart pictures: ${r.key} has ${inWords.length} figures in its words`);
+        return [{ t: partsText(r.value, formatSize), v: figures(r.value) }, words.replace(/\{(\d)\}/g, (_, i) => inWords[Number(i)]), SHEET_REFS[r.key] ?? r.ref];
+      }),
+    },
+  ],
+  notes: ['Each number is a rule’s plain case. The section beside it has the exceptions.'],
+  domains: NUMBER_DOMAINS,
+  source: 'NFPA 70 (NEC) 2023, the sections in the last column. Where each was read: wiresizes.com/methodology',
+  alt: `Electrical code cheat sheet for the journeyman and master electrician exams: ${SHEET_ROWS.length} numbers of the 2023 NEC with their sections, from working space and receptacles to grounding, conduit fill and motors, beside an open breaker panel`,
+  name: 'electrical code cheat sheet',
+};
+
 /** Every picture, in the order the script draws them. */
 export const CHART_PICTURES: ChartPicture[] = [
   AWG_CHART,
@@ -1375,6 +1483,7 @@ export const CHART_PICTURES: ChartPicture[] = [
   COLOR_CHART,
   PHASE_CHART,
   ROMEX_CHART,
+  EXAM_SHEET,
 ];
 
 const ids = new Set(CHART_PICTURES.map((p) => p.id));
@@ -1393,6 +1502,7 @@ export function pagePicture(route: string): ChartPicture | null {
 
 /** The picture's source line, from the registry. */
 export function pictureSources(p: ChartPicture): string {
+  if (p.source) return p.source;
   return p.domains.map((d) => attributionParts(attribution(d).text).short).join('; ');
 }
 
@@ -1400,6 +1510,6 @@ export function pictureSources(p: ChartPicture): string {
 export function pictureValues(p: ChartPicture): string[] {
   const tables = [...p.tables, ...(p.art.kind === 'table' ? [p.art.table] : [])];
   const cells = tables.flatMap((t) => t.rows.flatMap((r) => r.filter((_, i) => !t.columns[i].own)));
-  const texts = cells.flatMap((c) => (c === null || c === '' ? [] : [typeof c === 'string' ? c : c.t]));
+  const texts = cells.flatMap((c) => (c === null || c === '' ? [] : typeof c === 'string' ? [c] : 'v' in c ? c.v : [c.t]));
   return [...new Set(texts.map((t) => t.replace(/\s(A|ft|AWG|kcmil)$/, '')))];
 }

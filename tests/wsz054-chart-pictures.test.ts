@@ -57,7 +57,7 @@ test('each page has one drawing without words, 1200 × 630, named after the page
     assert.equal(shortHash(png), m.file);
     assert.deepEqual(pngSize(png), [1200, 630]);
   }
-  assert.equal(names.length, 24);
+  assert.equal(names.length, 25);
   assert.deepEqual(readdirSync(new URL('../public/drawings', import.meta.url)).sort(), names.sort());
   assert.deepEqual(pngSize(file('src/assets/site-card.png')), [1200, 630]);
   // copper, aluminum and the ground wire of the 50 A guide, in words
@@ -67,7 +67,7 @@ test('each page has one drawing without words, 1200 × 630, named after the page
 test('names, pages and alt texts are fit for image search', () => {
   for (const p of CHART_PICTURES) {
     assert.match(p.id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
-    assert.match(p.id, /chart/);
+    assert.match(p.id, /chart|cheat-sheet/);
     assert.ok(ROUTES.some((r) => r.path === p.route), `${p.id}: ${p.route} is not live`);
     assert.ok(p.alt.length >= 60 && p.alt.length <= 260, `${p.id}: alt text of ${p.alt.length} characters`);
     assert.doesNotMatch(p.alt, /image of|picture of|chart picture/i);
@@ -109,6 +109,8 @@ test('the numbers in the pictures are the tables’ own', () => {
   assert.deepEqual(row('30-amp-wire-size-chart', 1, '10 AWG'), ['10 AWG', '30', '35', '30', '8 AWG', '35', '40', null]);
   const box = chartPicture('box-fill-chart-nec-314-16').tables[0].rows.map((r) => r.map(text));
   assert.ok(box.some((r) => r[2] === '30.3' && r[6] === '13'), 'a 4 × 2-1/8 in square box holds thirteen 12 AWG wires');
+  assert.deepEqual(row('electrical-code-cheat-sheet', 0, '53, 31, 40 %'), ['53, 31, 40 %', 'Conduit fill for one, two and more than two wires', 'Ch. 9, Table 1']);
+  assert.deepEqual(row('electrical-code-cheat-sheet', 0, '3, 3½, 4 ft'), ['3, 3½, 4 ft', 'Space before a panel that faces nothing, grounded parts or live parts; up to 150 V to ground always 3 ft', '110.26(A)(1)']);
   assert.deepEqual(row('wire-resistance-chart', 0, '2/0'), ['2/0', '0.07793', '0.09477', '0.1277', '0.1560']);
 });
 
