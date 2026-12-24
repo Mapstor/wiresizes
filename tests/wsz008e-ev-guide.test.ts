@@ -19,7 +19,7 @@ import { TABLE_310_16_ROWS, columnKey, table31016 } from '../src/lib/verified/ne
 import { egcRow } from '../src/lib/verified/nec-250-122';
 import { ocpdRatings } from '../src/lib/verified/nec-240-6-a';
 import { VOLTAGE_DROP_NOTE } from '../src/lib/verified/nec-continuous-load-2023';
-import { RESISTANCE_TEMP_C, lengthForDrop } from '../src/lib/calculations/voltage-drop';
+import { lengthForDrop } from '../src/lib/calculations/voltage-drop';
 
 const ROUTE = '/guides/wire-size-for-ev-charger';
 const CITED = [
@@ -31,7 +31,7 @@ const CITED = [
   'nec-cable-rules',
   'nec-240-ocpd',
   'nec-250-grounding',
-  'conductor-resistance-20c',
+  'nec-ch9-t8-t9',
   'nema-receptacle-configs',
   'nec-2023-rule-excerpts',
   'nec-2026-edition',
@@ -163,7 +163,7 @@ describe('WSZ-008e the chart', () => {
         ['nm', r.nm.size],
         ['c75', r.c75.size],
       ] as const) {
-        const ft = lengthForDrop({ size, material: 'Cu', amps: r.outputA, volts: 240, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C }, VOLTAGE_DROP_NOTE.feederPct);
+        const ft = lengthForDrop({ size, material: 'Cu', amps: r.outputA, volts: 240 }, VOLTAGE_DROP_NOTE.feederPct);
         assert.equal(r.noteFt[k], ft);
       }
     }

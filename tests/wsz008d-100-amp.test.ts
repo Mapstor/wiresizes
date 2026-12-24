@@ -15,7 +15,7 @@ import { TERMINATION_RULES } from '../src/lib/verified/nec-110-14c';
 import { TABLE_310_16_ROWS, columnKey, table31016 } from '../src/lib/verified/nec-310-16';
 import { VOLTAGE_DROP_NOTE } from '../src/lib/verified/nec-continuous-load-2023';
 import { DISCONNECT_MIN_A, NM_CABLE } from '../src/lib/verified/nec-separate-buildings';
-import { RESISTANCE_TEMP_C, dropRun, lengthForDrop } from '../src/lib/calculations/voltage-drop';
+import { dropRun, lengthForDrop } from '../src/lib/calculations/voltage-drop';
 
 interface GoldenCase {
   group: string;
@@ -25,13 +25,14 @@ interface GoldenCase {
 }
 const cases = golden.cases as unknown as GoldenCase[];
 const ROUTE = '/guides/wire-size-for-100-amp';
-const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-cable-rules', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'nec-feeders-outbuildings', 'nec-250-32', 'conductor-resistance-20c', 'awg-geometry', 'nec-ch9-fill', 'nec-ch9-table4', 'nec-ch9-t8-t9', 'utility-pge-063927', 'mfr-southwire-ser', 'nec-338-se-cable'];
+const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-cable-rules', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'nec-feeders-outbuildings', 'nec-250-32', 'awg-geometry', 'nec-ch9-fill', 'nec-ch9-table4', 'nec-ch9-t8-t9', 'utility-pge-063927', 'mfr-southwire-nm', 'mfr-southwire-ser', 'nec-338-se-cable'];
 /** The domains of the conduit (WSZ-049, WSZ-056) and SER cable (WSZ-051) sections, which the page names through their modules. */
 const BY_MODULE: Record<string, string> = {
   'nec-ch9-fill': 'CONDUIT_FILL_DOMAIN',
   'nec-ch9-table4': '...PULL_DOMAINS',
   'nec-ch9-t8-t9': '...PULL_DOMAINS',
   'utility-pge-063927': "utility('pge')",
+  'mfr-southwire-nm': 'NM_DOMAIN',
   'mfr-southwire-ser': 'SER_DOMAIN',
   'nec-338-se-cable': 'SE_CABLE_DOMAIN',
 };
@@ -95,11 +96,11 @@ describe('WSZ-008d the 100 A answers', () => {
 
   it('the drops and the note lengths are the engine’s, at 75 °C on 240 V single-phase', () => {
     const { run } = GUIDE_100;
-    const again = dropRun({ size: '1', material: 'Cu', amps: 100, lengthFt: run.lengthFt, volts: 240, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C });
+    const again = dropRun({ size: '1', material: 'Cu', amps: 100, lengthFt: run.lengthFt, volts: 240 });
     assert.ok(again && Math.abs(again.vdVolts - run.cu60.vdVolts) < 1e-12);
     assert.ok(run.noteCu.vdPct <= VOLTAGE_DROP_NOTE.feederPct && run.noteAl.vdPct <= VOLTAGE_DROP_NOTE.feederPct);
     assert.ok(run.al60.vdPct > VOLTAGE_DROP_NOTE.feederPct, '1/0 AWG aluminum is past the note at 200 ft');
-    const ft = lengthForDrop({ size: '1', material: 'Cu', amps: 100, volts: 240, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C }, VOLTAGE_DROP_NOTE.feederPct);
+    const ft = lengthForDrop({ size: '1', material: 'Cu', amps: 100, volts: 240 }, VOLTAGE_DROP_NOTE.feederPct);
     assert.ok(ft !== null && Math.abs(ft - GUIDE_100.noteFt.cu60) < 1e-9);
   });
 
@@ -141,7 +142,7 @@ describe('WSZ-008d sources, listings and limits', () => {
     assert.ok(gates.numberTrace.enforce.includes(ROUTE));
     assert.ok(gates.necRefs.enforce.includes(ROUTE));
     const r = ROUTES.find((x) => x.path === ROUTE);
-    assert.ok(r && r.name === 'Wire Size for 100 Amp Subpanel or Service');
+    assert.ok(r && r.name === '100 Amp Wire Size');
     assert.match(read('../src/components/layout/GuidesFrame.tsx'), /'\/guides\/wire-size-for-100-amp'/);
   });
 });

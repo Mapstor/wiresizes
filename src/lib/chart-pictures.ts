@@ -988,7 +988,7 @@ function ladderTable(title: string, columns: string[], cu: LadderSide[], al: Lad
 const both = (rows: LadderRow[]): LadderSide[] => rows.map((r) => ({ size: r.size, a: [r.a60, r.a75] }));
 const at75 = (rows: LadderRow[]): LadderSide[] => rows.map((r) => ({ size: r.size, a: [r.a75] }));
 
-const NM_60 = `NM cable, or 60${NBSP}°C terminals`;
+const NM_60 = `Romex, or 60${NBSP}°C terminals`;
 const ALL_75 = `Single wires, 75${NBSP}°C terminals`;
 const GROUND = 'Ground wire';
 
@@ -1056,7 +1056,7 @@ const smallAmp = (g: { ratingA: number; cu: SizeKey; al: SizeKey; egc: { cu: Siz
       smallSide('Al', g.al),
       (side, size, column) => size === g[side] && column === -1,
     ),
-    notes: [`Marked: the wire for a ${g.ratingA} A breaker, the same in NM cable and with 75 °C terminals.`],
+    notes: [`Marked: the wire for a ${g.ratingA} A breaker, the same in Romex and with 75 °C terminals.`],
     extraDomains: ['nec-240-4-d'],
   });
 
@@ -1069,7 +1069,7 @@ const midAmp = (g: { ratingA: number; nm: { cu: { size: SizeKey }; al: { size: S
       { use: GROUND, cu: g.egc.cu, al: g.egc.al },
     ],
     drawn: { cu: g.nm.cu.size, al: g.nm.al.size },
-    drawnFor: `The wire for ${g.ratingA} A in NM cable`,
+    drawnFor: `The wire for ${g.ratingA} A in Romex`,
     ground: g.egc.cu,
     ladder: ladderTable(AMPS_TITLE, TWO_COLUMNS, both(g.ladder.cu), both(g.ladder.al), (side, size, column) => size === [g.nm, g.c75][column]?.[side].size),
     notes: [`Marked: the first size that reaches ${g.ratingA} A in its column.`],
@@ -1079,7 +1079,7 @@ const AMP_100 = ampPicture({
   ratingA: 100,
   sub: 'Copper and aluminum wire for a 100 A subpanel or dwelling service, NEC 2023',
   rows: [
-    { use: `Subpanel, 60${NBSP}°C or NM cable`, cu: GUIDE_100.at60.cu.size, al: GUIDE_100.at60.al.size },
+    { use: `Subpanel, 60${NBSP}°C terminals`, cu: GUIDE_100.at60.cu.size, al: GUIDE_100.at60.al.size },
     { use: `Subpanel, 75${NBSP}°C terminals`, cu: GUIDE_100.at75.cu.size, al: GUIDE_100.at75.al.size },
     { use: 'Dwelling service', cu: GUIDE_100.service.cu, al: GUIDE_100.service.alCca },
     { use: 'Subpanel’s ground wire', cu: GUIDE_100.egc.table.cu, al: GUIDE_100.egc.table.alCca },
@@ -1161,7 +1161,7 @@ const AMP_7090: ChartPicture = {
     },
     ladderTable(AMPS_TITLE, TWO_COLUMNS, both(GUIDE_7090.ladder.cu), both(GUIDE_7090.ladder.al)),
   ],
-  notes: ['60 °C: NM cable, or terminals rated 60 °C. 75 °C: single wires with every terminal listed for 75 °C.', DISTANCE_NOTE],
+  notes: ['60 °C: Romex, or terminals rated 60 °C. 75 °C: single wires with every terminal listed for 75 °C.', DISTANCE_NOTE],
   domains: ['nec-310-16'],
   alt: '70, 80 and 90 amp wire size chart: copper and aluminum wire for each breaker at 60 and 75 °C under the 2023 NEC, and the amps of the sizes around them, beside the copper wires drawn to scale',
   name: '70, 80 and 90 amp wire size chart',

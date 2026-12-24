@@ -6,7 +6,7 @@ import { columnKey, table31016 } from './verified/nec-310-16';
 import { TERMINATION_RULES } from './verified/nec-110-14c';
 import { minimumConductor } from './calculations/conductor-sizing';
 import { egcFor, isEgcError } from './calculations/grounding';
-import { RESISTANCE_TEMP_C, lengthForDrop } from './calculations/voltage-drop';
+import { lengthForDrop } from './calculations/voltage-drop';
 import { HT_BREAKERS, hotTub } from './calculations/hot-tub';
 import type { HotTubRun } from './calculations/hot-tub';
 
@@ -52,7 +52,7 @@ export function breakerRow(volts: 240 | 120, breakerA: number): BreakerRow {
 
 /** One-way length, ft, at which a 50 A, 240 V circuit drops HT_DROP_PCT on copper at 75 °C. */
 export function dropFt(size: SizeKey, amps = HT_MAIN_A, volts: 240 | 120 = 240): number {
-  const ft = lengthForDrop({ size, material: 'Cu', amps, volts, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C }, HT_DROP_PCT);
+  const ft = lengthForDrop({ size, material: 'Cu', amps, volts }, HT_DROP_PCT);
   if (ft === null) throw new Error(`hot tub page: no drop length for ${size}`);
   return ft;
 }

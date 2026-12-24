@@ -30,7 +30,7 @@ const CITED = [
   'nec-feeders-outbuildings',
   'nec-300-5-burial',
   'nec-220-load-calcs',
-  'conductor-resistance-20c',
+  'nec-ch9-t8-t9',
   'nec-continuous-load',
   'nec-338-se-cable',
 ];

@@ -378,8 +378,7 @@ const RUNNERS: Record<string, (c: GoldenCase) => void> = {
     assert.ok(result);
     near(result.vdVolts, c.expected.vd_volts as number, c.tolerance.vd_volts as number, 'vd_volts');
     near(result.vdPct, c.expected.vd_percent as number, c.tolerance.vd_percent as number, 'vd_percent');
-    const conductors = i.phase === 3 ? 3 : 2;
-    near(result.powerLossW, (conductors * i.amps ** 2 * result.ohmsPer1000ft * i.length_ft_one_way) / 1000, 1e-9, 'power loss');
+    assert.equal(result.row, sizeKey(i.size), 'its own Table 9 row');
   },
 
   parallel: (c) => {

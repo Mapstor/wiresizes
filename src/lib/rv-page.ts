@@ -6,7 +6,7 @@ import { columnKey, table31016 } from './verified/nec-310-16';
 import { TERMINATION_RULES } from './verified/nec-110-14c';
 import { minimumConductor } from './calculations/conductor-sizing';
 import { egcFor, isEgcError } from './calculations/grounding';
-import { RESISTANCE_TEMP_C, lengthForDrop } from './calculations/voltage-drop';
+import { lengthForDrop } from './calculations/voltage-drop';
 import { RV_OUTLETS, rvOutlet, rvPark } from './calculations/rv-hookup';
 import type { RvOutlet, RvOutletRun, RvParkInput, RvParkRun } from './calculations/rv-hookup';
 
@@ -73,7 +73,7 @@ const DROP_SIZES: Record<RvOutlet, SizeKey[]> = { tt30: ['10', '8', '6', '4'], '
 /** One-way length, ft, at which the full rating drops RV_DROP_PCT on copper at 75 °C. */
 export function dropFt(outlet: RvOutlet, size: SizeKey): number {
   const o = RV_OUTLETS[outlet];
-  const ft = lengthForDrop({ size, material: 'Cu', amps: o.breakerA, volts: o.volts, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C }, RV_DROP_PCT);
+  const ft = lengthForDrop({ size, material: 'Cu', amps: o.breakerA, volts: o.volts }, RV_DROP_PCT);
   if (ft === null) throw new Error(`rv page: no drop length for ${size}`);
   return ft;
 }

@@ -503,6 +503,15 @@
   font-size: 13.6px;
 }
 
+/* the wires of an amp guide (WSZ-059), 720 units wide too: 13 px or more in the 480 px column of a 1024 px screen */
+.fit-lineup {
+  container-type: inline-size;
+}
+
+.fit-lineup .swap-sm-wide text[font-size='16.4'] {
+  font-size: max(16.4px, 36px - 3.44cqw);
+}
+
 @container (max-width: 690px) {
   .fit-spare {
     visibility: hidden;

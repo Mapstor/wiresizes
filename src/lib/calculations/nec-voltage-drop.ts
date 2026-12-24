@@ -4,7 +4,7 @@
 // be below DC resistance). VD = k × I × Z × L ÷ (1000 × sets): k = 2 for DC and single-phase, √3 for a balanced three-phase
 // circuit on its line-to-line voltage; L one way in ft. A power factor of 'worst' takes the largest value Z can have,
 // √(R² + X²). Resistances are for 75 °C and move with Table 8's temperature note. The ampacity check reads Table 310.16
-// and 240.4(D). voltage-drop.ts keeps the NIST-based solid-conductor path of the wire size tools.
+// and 240.4(D). voltage-drop.ts is the same calculation as the wire size tools and the circuit pages call it (WSZ-059).
 import { columnKey, table31016 } from '../verified/nec-310-16';
 import type { AmpacityColumn } from '../verified/nec-310-16';
 import { max240_4D } from '../verified/nec-240-4-d';

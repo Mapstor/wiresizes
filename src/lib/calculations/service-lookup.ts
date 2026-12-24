@@ -9,8 +9,8 @@ import { LENGTH_MAX_FT, voltageDrop } from './voltage-drop';
 import type { VoltageDropResult } from './voltage-drop';
 
 export const ENGINE_ID = 'service-lookup';
-// conductor-resistance-20c since WSZ-008b: the service entrance calculator's voltage drop
-export const DOMAINS = ['nec-310-12', 'nec-250-grounding', 'awg-geometry', 'conductor-resistance-20c'];
+// nec-ch9-t8-t9 since WSZ-059 (conductor-resistance-20c before it): the service entrance calculator's voltage drop
+export const DOMAINS = ['nec-310-12', 'nec-250-grounding', 'awg-geometry', 'nec-ch9-t8-t9'];
 
 export { TABLE_310_12_ROWS } from '../verified/nec-310-12';
 export type { ServiceRow } from '../verified/nec-310-12';

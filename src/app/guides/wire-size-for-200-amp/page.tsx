@@ -13,6 +13,8 @@ import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
 import { LookGuideBody } from '@/components/layout/LookGuideBody';
+import { AmpOpening } from '@/components/look/AmpOpening';
+import { Amp, BuyTable } from '@/components/look/AmpParts';
 import { Service200Ladder, ServiceDropChart, ServiceGroundDiscs } from '@/components/look/Charts';
 import { OnThisPage } from '@/components/look/OnThisPage';
 import { PageTitle } from '@/components/look/PageTitle';
@@ -51,14 +53,14 @@ import { CONTINUOUS_LOAD_PERCENT, VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-c
 // (nec-310-12) against Table 310.16 at the column 110.14(C)(1)(b) sets above 100 A (nec-310-16, nec-110-14c); 240.4(B)
 // for 4/0 AWG aluminum on a 200 A breaker (nec-240-ocpd) with the feeder load rule of 215.2(A) (nec-continuous-load);
 // the electrode conductor (Table 250.66) and a feeder's equipment grounding conductor (Table 250.122), NFPA's 2020 fact
-// sheet (nec-250-grounding); the voltage drop at 75 °C (conductor-resistance-20c) beside the 215.2(A) note. Every value
+// sheet (nec-250-grounding); the voltage drop at 75 °C (nec-ch9-t8-t9) beside the 215.2(A) note. Every value
 // comes from src/lib/service-guides.ts. Nothing from nec-misc-installation (candidate): no utility-side or burial
-// claims. The 310.12 scope is worded as D-39 sets it.
+// claims. The 310.12 scope is worded as D-39 sets it. WSZ-059: the opening in the words people search with, and what to buy by use.
 const ROUTE = '/guides/wire-size-for-200-amp';
 const URL = `https://wiresizes.com${ROUTE}`;
-const TITLE = 'Wire Size for 200 Amp Service: 2/0 Copper or 4/0 Aluminum';
+const TITLE = '200 Amp Service Wire Size: 2/0 Copper or 4/0 Aluminum';
 const DESCRIPTION =
-  'A 200 A dwelling service takes 2/0 AWG copper or 4/0 AWG aluminum (NEC Table 310.12); another 200 A feeder takes 3/0 copper or 250 kcmil aluminum.';
+  'A 200 amp house service needs 2/0 copper or 4/0 aluminum wire. A 200 amp subpanel needs 3/0 copper or 250 kcmil aluminum. SER cable, ground wire, conduit.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -82,7 +84,7 @@ const TERM = 'nec-110-14c';
 const OCPD = 'nec-240-ocpd';
 const LOAD = 'nec-continuous-load';
 const GND = 'nec-250-grounding';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const GEO = 'awg-geometry';
 const SVC_CALC = 'calc:service-lookup';
 const VD = 'calc:voltage-drop';
@@ -121,26 +123,25 @@ const SER_FEEDER = serForFeeder(G.ratingA, 75);
 const SER_TWO = twoConductorName(SER_SERVICE.size);
 if (SER_SERVICE.a75 !== AL.dwellingA || SER_SERVICE.breakerA !== G.ratingA || SER_FEEDER.size !== AL.feeder)
   throw new Error('200 A guide: the SER cable section no longer fits the data');
+// the title and the description name the answers, so they must stay the data's
+if ([S.cu, S.alCca, CU.feeder, AL.feeder].join() !== '2/0,4/0,3/0,250') throw new Error('200 A guide: the title and description no longer fit the data');
 const FIRST = RATING_ROWS[0];
 const LAST = RATING_ROWS[RATING_ROWS.length - 1];
-
-/** A row header that names a use in words: the body face, wrapping. */
-const USE_TH = '!whitespace-normal !font-display !font-normal';
 
 const TOC: ([string, string] | [string, string, string])[] = [
   ['two-tables', 'Why a service takes smaller wire'],
   ['which-table', 'Which table applies'],
-  ['subpanel', `A ${G.ratingA} A subpanel feeder`, SVC],
-  ['ser-cable', `SER cable for ${G.ratingA} A`, SVC],
-  ['ground-wires', 'Ground wires'],
-  ['conduit', `Conduit for a ${G.ratingA} A service`, SVC],
-  ['voltage-drop', 'Voltage drop on a long run'],
-  ['ratings', 'Other ratings'],
+  ['subpanel', `${G.ratingA} amp subpanel wire size`, SVC],
+  ['ser-cable', `SER cable for ${G.ratingA} amps`, SVC],
+  ['ground-wires', `Ground wire for a ${G.ratingA} amp service`, SVC],
+  ['conduit', `Conduit for a ${G.ratingA} amp service`, SVC],
+  ['voltage-drop', `${G.ratingA} amp wire size by distance`, VD],
+  ['ratings', `Service wire from ${FIRST.ratingA} to ${LAST.ratingA} amps`, SVC],
   ['faq', 'Questions'],
   ['sources', 'Sources'],
 ];
 
-const articleData = { headline: 'Wire Size for 200 Amp Service', description: DESCRIPTION, url: URL, ...articleDates(ROUTE) };
+const articleData = { headline: TITLE, description: DESCRIPTION, url: URL, ...articleDates(ROUTE) };
 
 function Pair({ cu, al }: { cu: string; al: string }) {
   return (
@@ -206,42 +207,62 @@ export default function WireSizeFor200AmpPage() {
         <ArticleSchema article={articleData} />
 
         <header className="pt-10 sm:pt-12">
-          <PageTitle main="Wire Size for 200 Amp Service" sub="2/0 Copper or 4/0 Aluminum" joiner=": " src={SVC} />
+          <PageTitle main="200 Amp Service Wire Size" sub="2/0 Copper or 4/0 Aluminum" joiner=": " src={SVC} />
         </header>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
-          <div className="space-y-4">
+        <AmpOpening
+          id="lineup-200"
+          lineup="200"
+          label={`Wires for ${G.ratingA} amps with their jackets cut back: ${S.cu} copper in conduit and ${SER_SERVICE.name} aluminum SER cable for a house service, ${SER_FEEDER.name} SER for a subpanel.`}
+          lead={
             <p className={LOOK_LEAD} data-src={SVC}>
               <strong>
-                A <Val v={G.ratingA} unit="A" src={SVC} />, 120/240 V service for one dwelling takes <Pair cu={S.cu} al={S.alCca} />{' '}
-                conductors, from NEC Table 310.12.
+                A <Amp v={G.ratingA} src={SVC} /> house service needs <Size s={S.cu} /> copper or <Size s={S.alCca} /> aluminum wire.
               </strong>{' '}
-              <span data-src={GND}>
-                Its grounding electrode conductor is <Pair cu={GEC.cu} al={GEC.alCca} /> (Table 250.66).
+              <span data-src={AMP}>
+                A <Amp v={G.ratingA} src={SVC} /> subpanel needs a size more, <Size s={CU.feeder} /> copper or <Size s={AL.feeder} /> aluminum, because
+                the smaller sizes are only for the wire that carries the whole house.
               </span>
             </p>
-            <p className={P} data-src={AMP}>
-              Any other <Val v={G.ratingA} unit="A" src={SVC} /> feeder, such as one to a subpanel, is sized from Table 310.16 instead and
-              takes <Pair cu={CU.feeder} al={AL.feeder} />, with a <Pair cu={EGC.table.cu} al={EGC.table.alCca} /> equipment grounding
-              conductor.
-            </p>
-          </div>
-          <Figure
-            caption={
-              <>
-                <span data-src={AMP}>
-                  The ampacity at <Val v={G.column} unit="°C" src={TERM} /> of the sizes around a <Val v={G.ratingA} unit="A" src={SVC} />{' '}
-                  service. Table 310.12 lets a dwelling service use conductors with an ampacity of at least{' '}
-                  <Val v={SERVICE_AMPACITY_PERCENT} unit="%" src={SVC} /> of the rating, <Val v={G.minA} unit="A" src={SVC_CALC} />; sized
-                  from Table 310.16, any other feeder takes a size that reaches the full <Val v={G.ratingA} unit="A" src={SVC} />.
-                </span>
-                <SourceLine domains={[AMP, SVC, TERM]} />
-              </>
-            }
-          >
-            <Service200Ladder />
-          </Figure>
-        </div>
+          }
+          caption={
+            <span data-src={OCPD}>
+              The service cable, <SerName cable={SER_SERVICE} />, may feed a subpanel only while the calculated load stays within its{' '}
+              <Amp v={SER_SERVICE.a75} src={AMP} s />.
+            </span>
+          }
+          table={
+            <BuyTable
+              id="two-tables-200"
+              caption={
+                <>
+                  What to buy for <Amp v={G.ratingA} src={SVC} s />
+                </>
+              }
+              rows={[
+                {
+                  id: 'service',
+                  what: 'House service',
+                  note: 'the whole load of one dwelling',
+                  src: SVC,
+                  cu: { size: CU.dwelling, amps: CU.dwellingA },
+                  al: { size: AL.dwelling, amps: AL.dwellingA },
+                },
+                { id: 'service-ser', what: 'House service in SER cable', src: SER, al: { cable: SER_SERVICE.name, amps: SER_SERVICE.a75 } },
+                {
+                  id: 'subpanel',
+                  what: 'Subpanel',
+                  src: AMP,
+                  cu: { size: CU.feeder, amps: CU.feederA },
+                  al: { size: AL.feeder, amps: AL.feederA },
+                },
+                { id: 'subpanel-ser', what: 'Subpanel in SER cable', src: SER, al: { cable: SER_FEEDER.name, amps: SER_FEEDER.a75 } },
+                { id: 'electrode', what: 'Ground wire of the service', note: 'to the grounding electrode', src: GND, cu: { size: GEC.cu }, al: { size: GEC.alCca } },
+                { id: 'ground', what: 'Ground wire to a subpanel', src: GND, cu: { size: EGC.table.cu }, al: { size: EGC.table.alCca } },
+              ]}
+            />
+          }
+        />
 
         <LookGuideBody className="mt-14 border-t border-cut-rule pt-10">
           <OnThisPage items={TOC} />
@@ -270,45 +291,21 @@ export default function WireSizeFor200AmpPage() {
               </a>
               .
             </p>
-            <DataTable id="two-tables-200" variant="ruled" src={AMP} caption={`The conductors for ${G.ratingA} A from each table`}>
-              <thead>
-                <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
-                    Use
-                  </th>
-                  <th scope="col" className={RTH}>
-                    Copper
-                  </th>
-                  <th scope="col" className={RTH}>
-                    Aluminum
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={SVC}>
-                    Dwelling service, Table 310.12
-                  </th>
-                  <td className={RTD}>
-                    <Size s={CU.dwelling} />
-                  </td>
-                  <td className={RTD}>
-                    <Size s={AL.dwelling} />
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={AMP}>
-                    Other feeder, Table 310.16
-                  </th>
-                  <td className={RTD}>
-                    <Size s={CU.feeder} />
-                  </td>
-                  <td className={RTD}>
-                    <Size s={AL.feeder} />
-                  </td>
-                </tr>
-              </tbody>
-            </DataTable>
+            <Figure
+              caption={
+                <>
+                  <span data-src={AMP}>
+                    What the sizes around a <Val v={G.ratingA} unit="A" src={SVC} /> service carry at <Val v={G.column} unit="°C" src={TERM} />. Table
+                    310.12 lets a dwelling service use conductors with an ampacity of at least{' '}
+                    <Val v={SERVICE_AMPACITY_PERCENT} unit="%" src={SVC} /> of the rating, <Val v={G.minA} unit="A" src={SVC_CALC} />; sized from Table
+                    310.16, any other feeder takes a size that reaches the full <Val v={G.ratingA} unit="A" src={SVC} />.
+                  </span>
+                  <SourceLine domains={[AMP, SVC, TERM]} />
+                </>
+              }
+            >
+              <Service200Ladder />
+            </Figure>
             <ChartPicture id="200-amp-wire-size-chart" />
           </section>
 
@@ -339,7 +336,7 @@ export default function WireSizeFor200AmpPage() {
 
           <section aria-labelledby="subpanel" className="space-y-4">
             <h2 id="subpanel" className={H2} data-src={SVC}>
-              A <Val v={G.ratingA} unit="A" src={SVC} /> subpanel feeder
+              <Amp v={G.ratingA} src={SVC} /> subpanel wire size
             </h2>
             <p className={P} data-src={AMP}>
               A feeder to a subpanel carries part of the load, so Table 310.16 sizes it: <Pair cu={CU.feeder} al={AL.feeder} /> on a{' '}
@@ -361,7 +358,7 @@ export default function WireSizeFor200AmpPage() {
 
           <section aria-labelledby="ser-cable" className="space-y-4">
             <h2 id="ser-cable" className={H2} data-src={SVC}>
-              SER cable for <Val v={G.ratingA} unit="A" src={SVC} />
+              SER cable for <Amp v={G.ratingA} src={SVC} s />
             </h2>
             <p className={P} data-src={SER}>
               <strong data-src={SVC}>
@@ -391,8 +388,8 @@ export default function WireSizeFor200AmpPage() {
           </section>
 
           <section aria-labelledby="ground-wires" className="space-y-5">
-            <h2 id="ground-wires" className={H2}>
-              Ground wires
+            <h2 id="ground-wires" className={H2} data-src={SVC}>
+              Ground wire for a <Amp v={G.ratingA} src={SVC} /> service
             </h2>
             <p className={P} data-src={GND}>
               A service has a grounding electrode conductor, which connects it to the ground rod or other electrode. Table 250.66 sizes it by
@@ -425,7 +422,7 @@ export default function WireSizeFor200AmpPage() {
 
           <section aria-labelledby="conduit" className="space-y-5">
             <h2 id="conduit" className={H2} data-src={SVC}>
-              Conduit for a <Val v={G.ratingA} unit="A" src={SVC} /> service
+              Conduit for a <Amp v={G.ratingA} src={SVC} /> service
             </h2>
             <p className={P} data-src={FILL}>
               Three <Size s={S.cu} /> copper THWN-2 conductors, the two hots and the neutral, need <Trade t={CONDUIT.cu.emt} metric /> in EMT,
@@ -468,15 +465,15 @@ export default function WireSizeFor200AmpPage() {
           </section>
 
           <section aria-labelledby="voltage-drop" className="space-y-5">
-            <h2 id="voltage-drop" className={H2}>
-              Voltage drop on a long run
+            <h2 id="voltage-drop" className={H2} data-src={VD}>
+              <Amp v={G.ratingA} src={SVC} /> wire size by distance
             </h2>
             <p className={P} data-src={VD}>
               The tables size a service for its current, not for its length. At the full <Val v={G.ratingA} unit="A" src={SVC} />,{' '}
               <Val v={D100.cu.lengthFt} unit="ft" src={VD} /> of <Size s={S.cu} /> copper drops{' '}
               <Drop volts={D100.cu.result.vdVolts} pct={D100.cu.result.vdPct} /> and <Size s={S.alCca} /> aluminum{' '}
               <Drop volts={D100.al.result.vdVolts} pct={D100.al.result.vdPct} /> on <Val v={SERVICE_VOLTS} unit="V" src={SVC} />, with the
-              conductors at <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} />.
+              conductors at <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> in PVC conduit.
             </p>
             <p className={P} data-src={LOAD}>
               For feeders, an{' '}
@@ -521,8 +518,8 @@ export default function WireSizeFor200AmpPage() {
           </section>
 
           <section aria-labelledby="ratings" className="space-y-5">
-            <h2 id="ratings" className={H2}>
-              Other ratings
+            <h2 id="ratings" className={H2} data-src={SVC}>
+              Service wire from {FIRST.ratingA} to <Amp v={LAST.ratingA} src={SVC} s />
             </h2>
             <p className={P} data-src={AMP}>
               The same comparison for each rating of Table 310.12 above <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} />, from{' '}
@@ -546,7 +543,7 @@ export default function WireSizeFor200AmpPage() {
             </h2>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={SVC}>
-                What size wire for a <Val v={G.ratingA} unit="A" src={SVC} /> service?
+                What size wire for a <Amp v={G.ratingA} src={SVC} /> service?
               </h3>
               <p className={P} data-src={SVC}>
                 <Pair cu={S.cu} al={S.alCca} /> for a 120/240 V dwelling service, from Table 310.12.
@@ -554,7 +551,7 @@ export default function WireSizeFor200AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={SVC}>
-                What size ground wire for a <Val v={G.ratingA} unit="A" src={SVC} /> service?
+                What size ground wire for a <Amp v={G.ratingA} src={SVC} /> service?
               </h3>
               <p className={P} data-src={GND}>
                 The grounding electrode conductor is <Pair cu={GEC.cu} al={GEC.alCca} /> (Table 250.66). A{' '}
@@ -564,7 +561,7 @@ export default function WireSizeFor200AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={SVC}>
-                What size conduit for a <Val v={G.ratingA} unit="A" src={SVC} /> service?
+                What size conduit for a <Amp v={G.ratingA} src={SVC} /> service?
               </h3>
               <p className={P} data-src={FILL}>
                 By the NEC, <Trade t={CONDUIT.cu.emt} /> for three <Size s={S.cu} /> copper or three compact <Size s={S.alCca} /> aluminum
@@ -580,7 +577,7 @@ export default function WireSizeFor200AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={SER}>
-                Is <SerName name={SER_TWO} /> enough for a <Val v={G.ratingA} unit="A" src={SVC} /> service?
+                Is <SerName name={SER_TWO} /> enough for a <Amp v={G.ratingA} src={SVC} /> service?
               </h3>
               <p className={P} data-src={SVC}>
                 The hots are: <Size s={SER_SERVICE.size} /> aluminum is the Table 310.12 size for <Val v={G.ratingA} unit="A" src={SVC} />. The
@@ -593,12 +590,12 @@ export default function WireSizeFor200AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={SVC}>
-                Copper or aluminum for <Val v={G.ratingA} unit="A" src={SVC} />?
+                Copper or aluminum for <Amp v={G.ratingA} src={SVC} s />?
               </h3>
               <p className={P} data-src={SVC}>
                 Table 310.12 allows either: <Size s={S.cu} /> copper or <Size s={S.alCca} /> aluminum, two sizes larger.{' '}
                 <span data-src={VD}>
-                  The two have nearly the same resistance, so over <Val v={D100.cu.lengthFt} unit="ft" src={VD} /> they drop{' '}
+                  The two lose nearly the same voltage: over <Val v={D100.cu.lengthFt} unit="ft" src={VD} /> they drop{' '}
                   <Val v={D100.cu.result.vdPct} unit="%" src={VD} format={{ fixed: 2 }} /> and{' '}
                   <Val v={D100.al.result.vdPct} unit="%" src={VD} format={{ fixed: 2 }} />.
                 </span>{' '}
@@ -611,7 +608,7 @@ export default function WireSizeFor200AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={SVC}>
-                What size wire for a <Val v={G.ratingA} unit="A" src={SVC} /> subpanel?
+                What size wire for a <Amp v={G.ratingA} src={SVC} /> subpanel?
               </h3>
               <p className={P} data-src={AMP}>
                 <Pair cu={CU.feeder} al={AL.feeder} />, from the <Val v={G.column} unit="°C" src={TERM} /> column of Table 310.16, with a{' '}
@@ -623,7 +620,7 @@ export default function WireSizeFor200AmpPage() {
             <div className="space-y-1.5">
               <h3 className={H3} data-src={VD}>
                 How much voltage drop on <Val v={D175.cu.lengthFt} unit="ft" src={VD} /> of{' '}
-                <Val v={G.ratingA} unit="A" src={SVC} /> service wire?
+                <Amp v={G.ratingA} src={SVC} /> service wire?
               </h3>
               <p className={P} data-src={VD}>
                 At the full <Val v={G.ratingA} unit="A" src={SVC} />: <Drop volts={D175.cu.result.vdVolts} pct={D175.cu.result.vdPct} /> on{' '}

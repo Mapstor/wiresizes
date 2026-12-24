@@ -37,7 +37,7 @@ describe('unit symbols', () => {
           }
         }
         assert.deepEqual(result.steps, result.stepParts.map((parts) => partsText(parts, formatSize)));
-        assert.ok(result.steps.some((step) => / Ω per 1000 ft at 75 °C\): /.test(step)), result.steps.join(' | '));
+        assert.ok(result.steps.some((step) => / Ω per 1000 ft at 75 °C(, the \d+ kcmil row, because Table 9 has none for \d+ kcmil)?\): /.test(step)), result.steps.join(' | '));
       }
     }
     assert.ok(steps > 100);

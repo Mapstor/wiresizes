@@ -22,7 +22,7 @@ const CITED = [
   'nec-240-ocpd',
   'nec-240-4-d',
   'nec-250-grounding',
-  'conductor-resistance-20c',
+  'nec-ch9-t8-t9',
   'nec-440-hvac',
   'nec-630-welders',
   'mfr-welders',

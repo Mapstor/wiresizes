@@ -46,7 +46,7 @@ import { nemaConfig } from '@/lib/verified/nema-receptacle-configs';
 
 // /calculators/rv-hookup-calculator (WSZ-011b; spec: research/page-specs-held.md; data gate BUILD since WSZ-033;
 // withdrawn in WSZ-002, back as a new page): one RV outlet at a house (the wire size engine: nec-310-16, nec-110-14c,
-// nec-240-4-d, nec-240-ocpd, nec-250-grounding, conductor-resistance-20c; NEMA ratings: nema-receptacle-configs; GFCI:
+// nec-240-4-d, nec-240-ocpd, nec-250-grounding, nec-ch9-t8-t9; NEMA ratings: nema-receptacle-configs; GFCI:
 // 210.8(F), nec-2023-rule-excerpts) and an RV park feeder (551.71 and 551.73: nec-551-rv-demand). No tent-site,
 // two-vehicle or amenity loads, no 551.77, no 2026 rewrite of 551.71.
 const ROUTE = '/calculators/rv-hookup-calculator';
@@ -68,7 +68,7 @@ const TERM = 'nec-110-14c';
 const OCPD = 'nec-240-ocpd';
 const SMALL = 'nec-240-4-d';
 const GND = 'nec-250-grounding';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const NEMA = 'nema-receptacle-configs';
 const GFCI = 'nec-2023-rule-excerpts';
 const RV = NEC_551_DOMAIN;
@@ -310,7 +310,7 @@ export default function RvHookupCalculatorPage() {
             </h2>
             <p className={P} data-src={CALC}>
               Table 310.16 sizes for current, not distance. The tables below give the one-way length at which copper at{' '}
-              <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> drops <Val v={RV_DROP_PCT} unit="%" src="input" /> at the full rating:{' '}
+              <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> in PVC conduit drops <Val v={RV_DROP_PCT} unit="%" src="input" /> at the full rating:{' '}
               <Val v={RV_OUTLETS.tt30.volts} unit="V" src={CALC} /> for a <Cfg c="TT-30R" />, <Val v={RV_OUTLETS['1450'].volts} unit="V" src={CALC} />{' '}
               between the hots for a <Cfg c="14-50R" />. An RV that draws less than the rating drops less. Past your target, the calculator moves
               the wire up a size and the ground wire with it (250.122(B)).

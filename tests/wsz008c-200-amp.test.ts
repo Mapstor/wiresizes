@@ -28,7 +28,7 @@ interface GoldenCase {
 const cases = golden.cases as unknown as GoldenCase[];
 const ROUTE = '/guides/wire-size-for-200-amp';
 // Annex C and the three utilities since the conduit section (WSZ-049); the SER cable list and Article 338 since WSZ-051
-const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'conductor-resistance-20c', 'awg-geometry', 'nec-ch9-fill', 'utility-pge-063927', 'utility-idaho-power-conduit', 'utility-pse-1218', 'mfr-southwire-ser', 'nec-338-se-cable'];
+const CITED = ['nec-310-12', 'nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-continuous-load', 'nec-250-grounding', 'nec-ch9-t8-t9', 'awg-geometry', 'nec-ch9-fill', 'utility-pge-063927', 'utility-idaho-power-conduit', 'utility-pse-1218', 'mfr-southwire-ser', 'nec-338-se-cable'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 /** A source file with its comments removed, so a test reads only what renders or runs. */
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
@@ -92,7 +92,7 @@ describe('WSZ-008c the 200 A answers', () => {
       ['Cu', GUIDE_200.service.cu, GUIDE_200.noteFt.cu],
       ['Al', GUIDE_200.service.alCca, GUIDE_200.noteFt.al],
     ] as const) {
-      const back = lengthForDrop({ size, material: m, amps: 200, volts: 240, circuit: 'single', sets: 1, tempC: 75 }, VOLTAGE_DROP_NOTE.feederPct);
+      const back = lengthForDrop({ size, material: m, amps: 200, volts: 240 }, VOLTAGE_DROP_NOTE.feederPct);
       assert.ok(back !== null && Math.abs(back - ft) < 1e-9);
       assert.ok(ft > 150 && ft < 250, `${m} ${ft}`);
     }

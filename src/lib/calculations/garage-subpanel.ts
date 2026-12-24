@@ -21,7 +21,7 @@ export const DOMAINS = [
   'nec-240-4-d',
   'nec-240-ocpd',
   'nec-250-grounding',
-  'conductor-resistance-20c',
+  'nec-ch9-t8-t9',
   'awg-geometry',
   'nec-110-14c',
   'nec-310-15-corrections',

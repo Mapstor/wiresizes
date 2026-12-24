@@ -10,7 +10,7 @@ import type { TextPart } from './format';
 import { indefiniteArticle, partsText } from './format';
 import { terminationColumn } from './conductor-sizing';
 import type { Termination, WiringMethod } from './conductor-sizing';
-import { LENGTH_MAX_FT, LENGTH_MIN_FT, RESISTANCE_TEMP_C, VD_TARGET_OPTIONS, resistance75, sizeForDrop } from './voltage-drop';
+import { LENGTH_MAX_FT, LENGTH_MIN_FT, RESISTANCE_TEMP_C, VD_TARGET_OPTIONS, dropRow, sizeForDrop } from './voltage-drop';
 import { areaCmil, formatSize } from '../verified/awg';
 import type { SizeKey } from '../verified/awg';
 import { columnKey, nextLargerSize, table31016 } from '../verified/nec-310-16';
@@ -28,7 +28,7 @@ export const DOMAINS = [
   'nec-240-ocpd',
   'nec-240-4-d',
   'nec-250-grounding',
-  'conductor-resistance-20c',
+  'nec-ch9-t8-t9',
   'awg-geometry',
   NEC_440_DOMAIN,
   NEC_630_DOMAIN,
@@ -128,7 +128,7 @@ export function welderCircuit(input: WelderInput): WelderRun | { error: string }
     firstSize = nextLargerSize(firstSize);
     first = firstSize ? limitFor(firstSize) : null;
   }
-  if (!firstSize || !first || resistance75(firstSize, 'Cu') === null) return { error: 'No size in Table 310.16 carries this breaker.' };
+  if (!firstSize || !first || dropRow(firstSize, 'Cu') === null) return { error: 'No size in Table 310.16 carries this breaker.' };
   const small = max240_4D(firstSize, 'Cu');
   const overSmallLimitA = small && small.conditions === null && ocpdA > small.max_ocpd_a ? small.max_ocpd_a : null;
 
@@ -187,7 +187,7 @@ export function welderCircuit(input: WelderInput): WelderRun | { error: string }
     ' one way at ',
     { v: WD_VOLTS, unit: 'V', src: 'input' },
     ' (copper at ',
-    { v: RESISTANCE_TEMP_C, unit: '°C', src: 'conductor-resistance-20c' },
+    { v: RESISTANCE_TEMP_C, unit: '°C', src: 'nec-ch9-t8-t9' },
     '): ',
     { v: firstDrop.vdVolts, unit: 'V', src: WD_CALC, format: { fixed: 2 } },
     ', ',

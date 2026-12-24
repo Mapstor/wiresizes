@@ -13,6 +13,8 @@ import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
 import { LookGuideBody } from '@/components/layout/LookGuideBody';
+import { AmpOpening } from '@/components/look/AmpOpening';
+import { Amp, BuyTable, Gauge } from '@/components/look/AmpParts';
 import { DetachedFeederDiagram, ServiceGroundDiscs, Subpanel100Ladder, SubpanelDropChart } from '@/components/look/Charts';
 import { OnThisPage } from '@/components/look/OnThisPage';
 import { PageTitle } from '@/components/look/PageTitle';
@@ -31,8 +33,9 @@ import {
   LOOK_SOURCES_SECTION,
 } from '@/components/look/styles';
 import { SERVICE_VOLTS } from '@/lib/calculations/service-lookup';
-import { RESISTANCE_TEMP_C } from '@/lib/calculations/voltage-drop';
+import { RESISTANCE_TEMP_C, meetsDropTarget } from '@/lib/calculations/voltage-drop';
 import type { DropRun } from '@/lib/calculations/voltage-drop';
+import { circuitAmps } from '@/lib/amp-lineup';
 import { articleDates } from '@/lib/page-dates';
 import { shareImages } from '@/lib/page-picture';
 import { SER_DOMAIN, serForFeeder, serForService } from '@/lib/ser-cable';
@@ -47,6 +50,7 @@ import { CONTINUOUS_LOAD_PERCENT, VOLTAGE_DROP_NOTE } from '@/lib/verified/nec-c
 import { TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
 import { SE_CABLE_DOMAIN, seRef } from '@/lib/verified/nec-338';
 import { DISCONNECT_MIN_A, NM_CABLE } from '@/lib/verified/nec-separate-buildings';
+import { NM_CABLES, NM_DOMAIN } from '@/lib/verified/nm-cable-southwire';
 
 // /guides/wire-size-for-100-amp (WSZ-008d; spec: research/page-specs-held.md "WSZ-008"; data gate BUILD since WSZ-029):
 // a 100 A feeder to a subpanel from Table 310.16 at the column 110.14(C)(1)(a) sets for circuits of 100 A or less
@@ -54,15 +58,16 @@ import { DISCONNECT_MIN_A, NM_CABLE } from '@/lib/verified/nec-separate-building
 // (nec-240-ocpd) with the 215.2(A) load rule (nec-continuous-load), a 100 A dwelling service from Table 310.12
 // (nec-310-12, scope worded as D-39 sets it), the ground wires (nec-250-grounding), a feeder to a separate building
 // (225.30, 225.31, 225.39: nec-feeders-outbuildings; 250.32(A) and (B)(1): nec-250-32) and the voltage drop at 75 °C
-// (conductor-resistance-20c). Every value comes from src/lib/subpanel-guide.ts. Never 225.32 (not in the 2023 code),
-// 230.79, 340.80 or 310.15(F); no cable availability. The conduit section (WSZ-049) is Annex C's count for wires of one size
+// (nec-ch9-t8-t9). Every value comes from src/lib/subpanel-guide.ts. Never 225.32 (not in the 2023 code),
+// 230.79, 340.80 or 310.15(F). WSZ-059: the opening in the words people search with, what to buy by use, and where Southwire's
+// Romex list ends (mfr-southwire-nm). The conduit section (WSZ-049) is Annex C's count for wires of one size
 // (nec-ch9-fill, src/lib/service-conduit.ts), a feeder with its smaller ground wire added up (WSZ-056: Chapter 9 Table 4 and the
 // bare diameters of Table 8), and PG&E's rule for its own cable (utility-pge-063927).
 const ROUTE = '/guides/wire-size-for-100-amp';
 const URL = `https://wiresizes.com${ROUTE}`;
-const TITLE = 'Wire Size for 100 Amp Subpanel or Service: 1 to 4 AWG Copper';
+const TITLE = '100 Amp Wire Size: Subpanel or Service, Copper or Aluminum';
 const DESCRIPTION =
-  'A 100 A subpanel feeder takes 1 AWG copper or 1/0 aluminum at 60 °C terminals, 3 or 1 AWG at 75 °C; a 100 A dwelling service takes 4 AWG copper.';
+  'A 100 amp subpanel needs 3 gauge copper or 1 gauge aluminum wire at 75 °C terminals, else 1 gauge or 1/0. A 100 amp house service: 4 gauge copper or 2 aluminum.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -84,12 +89,13 @@ const SVC = 'nec-310-12';
 const AMP = 'nec-310-16';
 const TERM = 'nec-110-14c';
 const CABLE = 'nec-cable-rules';
+const NMC = NM_DOMAIN;
 const OCPD = 'nec-240-ocpd';
 const LOAD = 'nec-continuous-load';
 const GND = 'nec-250-grounding';
 const OUT = 'nec-feeders-outbuildings';
 const SEP = 'nec-250-32';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const GEO = 'awg-geometry';
 const SVC_CALC = 'calc:service-lookup';
 const VD = 'calc:voltage-drop';
@@ -99,9 +105,16 @@ const { service: S, egc: EGC, at60: A60, at75: A75, nextSizeUp: NEXT, run: RUN, 
 const GEC = S.gecForCuService;
 if (!NEXT.protection.nextSizeUp || NEXT.protection.ratingA !== G.ratingA) throw new Error('100 A guide: the 240.4(B) paragraph no longer fits the data');
 if (RUN.noteCu.size !== A60.cu.size) throw new Error('100 A guide: the voltage drop answer no longer fits the data');
-if ([NEAR.cu60, NEAR.al60, NEAR.cu75, NEAR.al75].some((r) => r.vdPct > VOLTAGE_DROP_NOTE.feederPct))
+if ([NEAR.cu60, NEAR.al60, NEAR.cu75, NEAR.al75].some((r) => !meetsDropTarget(r.vdPct, VOLTAGE_DROP_NOTE.feederPct)))
   throw new Error('100 A guide: the short-run answer no longer fits the data');
 if (NM_CABLE.maxColumnC !== G.low) throw new Error('100 A guide: 334.80 no longer holds NM cable to the 110.14(C)(1)(a) column');
+
+// the title and the description name the answers, so they must stay the data's
+if ([A75.cu.size, A75.al.size, A60.cu.size, A60.al.size, S.cu, S.alCca].join() !== '3,1,1,1/0,4,2') throw new Error('100 A guide: the title and description no longer fit the data');
+/** The largest Romex on Southwire's list, and what it carries. */
+const NM_LAST = NM_CABLES[NM_CABLES.length - 1];
+const NM_LAST_A = circuitAmps(NM_LAST.size, 'Cu', 60);
+if (NM_LAST_A >= G.ratingA) throw new Error('100 A guide: the Romex sentence no longer fits the data');
 
 const FILL = CONDUIT_FILL_DOMAIN;
 const CONDUIT = serviceConduit(G.ratingA);
@@ -137,24 +150,21 @@ if (
 )
   throw new Error('100 A guide: the SER cable section no longer fits the data');
 
-/** A row header that names a use in words: the body face, wrapping. */
-const USE_TH = '!whitespace-normal !font-display !font-normal';
-
 const TOC: ([string, string] | [string, string, string])[] = [
-  ['which-column', 'Which column: 60 °C or 75 °C', TERM],
-  ['service', `A ${G.ratingA} A service`, OCPD],
-  ['two-awg', `2 AWG copper on a ${G.ratingA} A breaker`, OCPD],
-  ['ser-cable', `SER cable for ${G.ratingA} A`, OCPD],
-  ['detached', 'A subpanel in a detached garage'],
-  ['ground-wires', 'Ground wires'],
-  ['conduit', `Conduit for ${G.ratingA} A`, OCPD],
-  ['voltage-drop', 'Voltage drop on a long run'],
-  ['ampacities', 'The ampacities behind the answer'],
+  ['which-column', `${A75.cu.size} gauge or ${A60.cu.size} gauge: look at the terminals`, TERM],
+  ['service', `${G.ratingA} amp service wire size`, OCPD],
+  ['two-awg', `Can ${NEXT.size} gauge copper go on a ${G.ratingA} amp breaker?`, OCPD],
+  ['ser-cable', `SER cable for ${G.ratingA} amps: ${SER_SERVICE.name} or ${SER_75.name}`, OCPD],
+  ['detached', `${G.ratingA} amp subpanel in a detached garage`, OCPD],
+  ['ground-wires', `Ground wire for ${G.ratingA} amps`, OCPD],
+  ['conduit', `Conduit for ${G.ratingA} amp wire`, OCPD],
+  ['voltage-drop', `${G.ratingA} amp wire size by distance`, VD],
+  ['ampacities', 'The amps behind the answer'],
   ['faq', 'Questions'],
   ['sources', 'Sources'],
 ];
 
-const articleData = { headline: 'Wire Size for 100 Amp Subpanel or Service', description: DESCRIPTION, url: URL, ...articleDates(ROUTE) };
+const articleData = { headline: TITLE, description: DESCRIPTION, url: URL, ...articleDates(ROUTE) };
 
 function Pair({ cu, al }: { cu: string; al: string }) {
   return (
@@ -219,141 +229,139 @@ export default function WireSizeFor100AmpPage() {
         <ArticleSchema article={articleData} />
 
         <header className="pt-10 sm:pt-12">
-          <PageTitle main="Wire Size for 100 Amp Subpanel or Service" sub="1 to 4 AWG Copper" joiner=": " src={AMP} />
+          <PageTitle main="100 Amp Wire Size" sub="Subpanel or Service, Copper or Aluminum" joiner=": " src={AMP} />
         </header>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
-          <div className="space-y-4">
-            <p className={LOOK_LEAD} data-src={AMP}>
+        <AmpOpening
+          id="lineup-100"
+          lineup="100"
+          label={`Wires for ${G.ratingA} amps with their jackets cut back: ${A75.cu.size} gauge copper in conduit and ${SER_75.name} aluminum SER cable carry a ${G.ratingA} amp subpanel at ${G.high} °C terminals; ${S.cu} gauge copper and ${SER_SERVICE.name} SER are for a house service.`}
+          lead={
+            <p className={LOOK_LEAD} data-src={TERM}>
               <strong>
-                A feeder to a <Val v={G.ratingA} unit="A" src={OCPD} /> subpanel takes <Pair cu={A60.cu.size} al={A60.al.size} />, from the{' '}
-                <C v={G.low} /> column of NEC Table 310.16.
+                A <Amp v={G.ratingA} src={OCPD} /> subpanel needs <Gauge s={A75.cu.size} /> copper or <Gauge s={A75.al.size} /> aluminum wire if the
+                breaker and both panels are marked for <C v={G.high} /> wire.
               </strong>{' '}
-              <span data-src={TERM}>
-                Where every termination is listed and identified for <C v={G.high} /> conductors, it takes{' '}
-                <Pair cu={A75.cu.size} al={A75.al.size} />.
+              Without that marking it needs <Gauge s={A60.cu.size} /> copper or <Size s={A60.al.size} /> aluminum.{' '}
+              <span data-src={SVC}>
+                A <Amp v={G.ratingA} src={OCPD} /> house service may be smaller: <Gauge s={S.cu} /> copper or <Gauge s={S.alCca} /> aluminum.
               </span>
             </p>
-            <p className={P} data-src={SVC}>
-              A <Val v={G.ratingA} unit="A" src={OCPD} /> service for one dwelling takes <Pair cu={S.cu} al={S.alCca} /> (Table 310.12).{' '}
-              <span data-src={GND}>
-                The feeder&apos;s ground wire is <Pair cu={EGC.table.cu} al={EGC.table.alCca} /> (Table 250.122).
-              </span>
-            </p>
-          </div>
-          <Figure
-            caption={
-              <>
-                <span data-src={AMP}>
-                  The ampacity of the sizes around <Val v={G.ratingA} unit="A" src={OCPD} /> in the <C v={G.low} /> column (open dots) and the{' '}
-                  <C v={G.high} /> column (filled). A <Val v={G.ratingA} unit="A" src={OCPD} /> feeder takes the smallest size that reaches{' '}
-                  <Val v={G.ratingA} unit="A" src={OCPD} /> in the column its terminals allow.{' '}
-                </span>
-                <span data-src={SVC}>
-                  A dwelling service may use a size that reaches <Val v={SERVICE_AMPACITY_PERCENT} unit="%" src={SVC} /> of the rating,{' '}
-                  <Val v={G.minA} unit="A" src={SVC_CALC} /> (Table 310.12).
-                </span>
-                <SourceLine domains={[AMP, TERM, SVC]} />
-              </>
-            }
-          >
-            <Subpanel100Ladder />
-          </Figure>
-        </div>
+          }
+          caption={
+            <span data-src={SER}>
+              <SerName cable={SER_SERVICE} /> SER is the trap here. It may feed a <Amp v={G.ratingA} src={SVC} /> house service, but it carries{' '}
+              <Amp v={SER_SERVICE.a75} src={AMP} s />, short of a <Amp v={G.ratingA} src={OCPD} /> breaker to a subpanel.
+            </span>
+          }
+          table={
+            <BuyTable
+              id="by-use-100"
+              caption={
+                <>
+                  What to buy for <Amp v={G.ratingA} src={OCPD} s />
+                </>
+              }
+              rows={[
+                {
+                  id: 'sub-75',
+                  what: 'Subpanel',
+                  note: (
+                    <>
+                      all terminals marked <C v={G.high} />
+                    </>
+                  ),
+                  src: TERM,
+                  cu: { size: A75.cu.size, amps: A75.cu.amps },
+                  al: { size: A75.al.size, amps: A75.al.amps },
+                },
+                {
+                  id: 'sub-60',
+                  what: 'Subpanel, any other terminals',
+                  src: TERM,
+                  cu: { size: A60.cu.size, amps: A60.cu.amps },
+                  al: { size: A60.al.size, amps: A60.al.amps },
+                },
+                {
+                  id: 'sub-ser',
+                  what: 'Subpanel in SER cable',
+                  note: (
+                    <>
+                      terminals marked <C v={G.high} />
+                    </>
+                  ),
+                  src: SER,
+                  al: { cable: SER_75.name, amps: SER_75.a75 },
+                },
+                {
+                  id: 'service',
+                  what: 'House service',
+                  note: 'the whole load of one dwelling',
+                  src: SVC,
+                  cu: { size: S.cu, amps: G.ladder.cu[0].a75 },
+                  al: { size: S.alCca, amps: G.ladder.al[0].a75 },
+                },
+                { id: 'ground', what: 'Ground wire to a subpanel', src: GND, cu: { size: EGC.table.cu }, al: { size: EGC.table.alCca } },
+              ]}
+            />
+          }
+        />
 
         <LookGuideBody className="mt-14 border-t border-cut-rule pt-10">
           <OnThisPage items={TOC} />
 
           <section aria-labelledby="which-column" className="space-y-5">
             <h2 id="which-column" className={H2} data-src={TERM}>
-              Which column: <C v={G.low} /> or <C v={G.high} />
+              <Gauge s={A75.cu.size} /> or <Gauge s={A60.cu.size} />: look at the terminals
             </h2>
             <p className={P} data-src={TERM}>
-              Under 110.14(C), the temperature rating used for a conductor&apos;s ampacity may not exceed that of any termination, conductor
-              or device it connects to. For circuits rated <Val v={TERMINATION_RULES.limitA} unit="A" src={TERM} /> or less, 110.14(C)(1)(a)
-              starts from the <C v={G.low} /> column. Conductors with a higher rating may be used, but at their <C v={G.low} /> ampacity,
-              unless the equipment is listed and identified for use with the higher-rated conductors.
+              A wire may carry no more than the temperature rating of its terminals allows. For circuits of{' '}
+              <Amp v={TERMINATION_RULES.limitA} src={TERM} s /> or less, 110.14(C)(1)(a) starts from the <C v={G.low} /> column of NEC Table 310.16,
+              and the <C v={G.high} /> column opens only where the breaker, the subpanel and every other termination are listed and identified for{' '}
+              <C v={G.high} /> conductors.
             </p>
             <p className={P} data-src={AMP}>
-              At <C v={G.low} />, <Size s={NEXT.size} /> copper carries <Val v={NEXT.amps} unit="A" src={AMP} />, short of{' '}
-              <Val v={G.ratingA} unit="A" src={OCPD} />, so the copper answer is <Size s={A60.cu.size} /> at{' '}
-              <Val v={A60.cu.amps} unit="A" src={AMP} />; in aluminum it is <Size s={A60.al.size} /> at <Val v={A60.al.amps} unit="A" src={AMP} />.
-              Where the breaker, the subpanel and every other termination are listed and identified for <C v={G.high} /> conductors,{' '}
-              <Size s={A75.cu.size} /> copper and <Size s={A75.al.size} /> aluminum each carry <Val v={A75.cu.amps} unit="A" src={AMP} />.
+              In the <C v={G.high} /> column <Gauge s={A75.cu.size} /> copper and <Gauge s={A75.al.size} /> aluminum each carry{' '}
+              <Amp v={A75.cu.amps} src={AMP} s />. At <C v={G.low} />, <Gauge s={NEXT.size} /> copper carries <Amp v={NEXT.amps} src={AMP} s />,
+              short of the breaker, so the copper answer is <Gauge s={A60.cu.size} /> at <Amp v={A60.cu.amps} src={AMP} s />; in aluminum it is{' '}
+              <Size s={A60.al.size} /> at <Amp v={A60.al.amps} src={AMP} s />.
             </p>
+            <Figure
+              caption={
+                <>
+                  <span data-src={AMP}>
+                    What the sizes around <Val v={G.ratingA} unit="A" src={OCPD} /> carry in the <C v={G.low} /> column (open dots) and the{' '}
+                    <C v={G.high} /> column (filled). A <Val v={G.ratingA} unit="A" src={OCPD} /> feeder takes the smallest size that reaches{' '}
+                    <Val v={G.ratingA} unit="A" src={OCPD} /> in the column its terminals allow.{' '}
+                  </span>
+                  <span data-src={SVC}>
+                    A dwelling service may use a size that reaches <Val v={SERVICE_AMPACITY_PERCENT} unit="%" src={SVC} /> of the rating,{' '}
+                    <Val v={G.minA} unit="A" src={SVC_CALC} /> (Table 310.12).
+                  </span>
+                  <SourceLine domains={[AMP, TERM, SVC]} />
+                </>
+              }
+            >
+              <Subpanel100Ladder />
+            </Figure>
             <p className={P} data-src={CABLE}>
-              NM cable stays in the <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> column whatever its terminations: 334.80 holds its
-              ampacity to that of a <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> conductor. Its{' '}
-              <Val v={NM_CABLE.correctionsFromC} unit="°C" src={CABLE} /> rating may be the starting point for temperature and bundling
-              corrections, but the result may not exceed the <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> value.
+              <strong>Romex doesn&apos;t reach.</strong> 334.80 holds NM-B cable to the <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> column
+              whatever its terminals are marked.{' '}
+              <span data-src={NMC}>
+                Southwire&apos;s list of it ends at <span data-size={NM_LAST.size}>{NM_LAST.name}</span>,
+              </span>{' '}
+              which carries <Amp v={NM_LAST_A} src={AMP} s />, so it serves a <Amp v={G.ratingA} src={OCPD} /> subpanel only in{' '}
+              <a href="#two-awg" className={LINK}>
+                the case below
+              </a>
+              .
             </p>
-            <DataTable id="by-use-100" variant="ruled" src={AMP} caption={`The conductors for a ${G.ratingA} A circuit, by use`}>
-              <thead>
-                <tr>
-                  <th scope="col" className={clsx(RTH, RSTICKY_TH)}>
-                    Use
-                  </th>
-                  <th scope="col" className={RTH}>
-                    Copper
-                  </th>
-                  <th scope="col" className={RTH}>
-                    Aluminum
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={TERM}>
-                    Feeder, <C v={G.low} /> terminals or NM cable
-                  </th>
-                  <td className={RTD}>
-                    <Size s={A60.cu.size} />
-                  </td>
-                  <td className={RTD}>
-                    <Size s={A60.al.size} />
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={TERM}>
-                    Feeder, every termination listed and identified for <C v={G.high} />
-                  </th>
-                  <td className={RTD}>
-                    <Size s={A75.cu.size} />
-                  </td>
-                  <td className={RTD}>
-                    <Size s={A75.al.size} />
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={SVC}>
-                    Dwelling service, Table 310.12
-                  </th>
-                  <td className={RTD}>
-                    <Size s={S.cu} />
-                  </td>
-                  <td className={RTD}>
-                    <Size s={S.alCca} />
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row" className={clsx(RSTICKY_TD, USE_TH)} data-src={GND}>
-                    Ground wire of the feeder, Table 250.122
-                  </th>
-                  <td className={RTD}>
-                    <Size s={EGC.table.cu} />
-                  </td>
-                  <td className={RTD}>
-                    <Size s={EGC.table.alCca} />
-                  </td>
-                </tr>
-              </tbody>
-            </DataTable>
             <ChartPicture id="100-amp-wire-size-chart" />
           </section>
 
           <section aria-labelledby="service" className="space-y-4">
             <h2 id="service" className={H2} data-src={OCPD}>
-              A <Val v={G.ratingA} unit="A" src={OCPD} /> service
+              <Amp v={G.ratingA} src={OCPD} /> service wire size
             </h2>
             <p className={P} data-src={SVC}>
               Table 310.12 is for a 120/240 V single-phase service, or a feeder, that carries the entire load of a one-family dwelling or of
@@ -372,10 +380,10 @@ export default function WireSizeFor100AmpPage() {
 
           <section aria-labelledby="two-awg" className="space-y-4">
             <h2 id="two-awg" className={H2} data-src={OCPD}>
-              <Size s={NEXT.size} /> copper on a <Val v={G.ratingA} unit="A" src={OCPD} /> breaker
+              Can <Gauge s={NEXT.size} /> copper go on a <Amp v={G.ratingA} src={OCPD} /> breaker?
             </h2>
             <p className={P} data-src={OCPD}>
-              At <C v={G.low} />, <Size s={NEXT.size} /> copper carries <Val v={NEXT.amps} unit="A" src={AMP} />. That is not a standard
+              <strong>Yes, when the load is small enough.</strong> At <C v={G.low} />, <Size s={NEXT.size} /> copper carries <Val v={NEXT.amps} unit="A" src={AMP} />. That is not a standard
               rating in Table 240.6(A), and 240.4(B) lets the next higher standard rating protect a conductor in that case, up to{' '}
               <Val v={NEXT_SIZE_UP_MAX_A} unit="A" src={OCPD} />, so a <Val v={NEXT.protection.ratingA} unit="A" src={OCPD} /> breaker may
               protect it.{' '}
@@ -390,7 +398,7 @@ export default function WireSizeFor100AmpPage() {
 
           <section aria-labelledby="ser-cable" className="space-y-5">
             <h2 id="ser-cable" className={H2} data-src={OCPD}>
-              SER cable for <Val v={G.ratingA} unit="A" src={OCPD} />
+              SER cable for <Amp v={G.ratingA} src={OCPD} s />: <SerName cable={SER_SERVICE} /> or <SerName cable={SER_75} />
             </h2>
             <p className={P} data-src={SER}>
               <strong>
@@ -439,7 +447,7 @@ export default function WireSizeFor100AmpPage() {
               ]}
             />
             <p className={P} data-src={SE}>
-              The <C v={G.low} /> limit of NM cable does not reach SE cable: 338.10(B)(4)(a) leaves out 334.80, so the terminals decide the column.
+              The <C v={G.low} /> limit of Romex does not reach SE cable: 338.10(B)(4)(a) leaves out 334.80, so the terminals decide the column.
               SE cable may not run underground, in a raceway or without one ({seRef('underground')}), so the feeder to a detached garage takes
               other wire. The service entrance page lists{' '}
               <Link href="/calculators/service-entrance-calculator#ser-cable" className={LINK}>
@@ -450,8 +458,8 @@ export default function WireSizeFor100AmpPage() {
           </section>
 
           <section aria-labelledby="detached" className="space-y-5">
-            <h2 id="detached" className={H2}>
-              A subpanel in a detached garage
+            <h2 id="detached" className={H2} data-src={OCPD}>
+              <Amp v={G.ratingA} src={OCPD} /> subpanel in a detached garage
             </h2>
             <p className={P} data-src={SEP}>
               A feeder to a separate building, such as a detached garage, runs four wires: the two ungrounded conductors, the neutral and an
@@ -505,8 +513,8 @@ export default function WireSizeFor100AmpPage() {
           </section>
 
           <section aria-labelledby="ground-wires" className="space-y-5">
-            <h2 id="ground-wires" className={H2}>
-              Ground wires
+            <h2 id="ground-wires" className={H2} data-src={OCPD}>
+              Ground wire for <Amp v={G.ratingA} src={OCPD} s />
             </h2>
             <p className={P} data-src={GND}>
               A feeder carries an equipment grounding conductor, sized by its breaker in Table 250.122:{' '}
@@ -537,7 +545,7 @@ export default function WireSizeFor100AmpPage() {
 
           <section aria-labelledby="conduit" className="space-y-5">
             <h2 id="conduit" className={H2} data-src={OCPD}>
-              Conduit for <Val v={G.ratingA} unit="A" src={OCPD} />
+              Conduit for <Amp v={G.ratingA} src={OCPD} /> wire
             </h2>
             <p className={P} data-src={FILL}>
               Three <Size s={S.cu} /> copper THWN-2 conductors, a <Val v={G.ratingA} unit="A" src={OCPD} /> dwelling service&apos;s two hots and
@@ -582,13 +590,13 @@ export default function WireSizeFor100AmpPage() {
           </section>
 
           <section aria-labelledby="voltage-drop" className="space-y-5">
-            <h2 id="voltage-drop" className={H2}>
-              Voltage drop on a long run
+            <h2 id="voltage-drop" className={H2} data-src={VD}>
+              <Amp v={G.ratingA} src={OCPD} /> wire size by distance
             </h2>
             <p className={P} data-src={VD}>
               Table 310.16 sizes a feeder for its current, not its length. At the full <Val v={G.ratingA} unit="A" src={OCPD} /> over{' '}
               <Val v={RUN.lengthFt} unit="ft" src={VD} />, single-phase at <Val v={SERVICE_VOLTS} unit="V" src={SVC} /> with the conductors at{' '}
-              <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} />: <Size s={A60.cu.size} /> copper drops <Drop run={RUN.cu60} />,{' '}
+              <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> in PVC conduit: <Size s={A60.cu.size} /> copper drops <Drop run={RUN.cu60} />,{' '}
               <Size s={A60.al.size} /> aluminum <Drop run={RUN.al60} />, <Size s={A75.cu.size} /> copper <Drop run={RUN.cu75} /> and{' '}
               <Size s={A75.al.size} /> aluminum <Drop run={RUN.al75} />.
             </p>
@@ -638,7 +646,7 @@ export default function WireSizeFor100AmpPage() {
 
           <section aria-labelledby="ampacities" className="space-y-5">
             <h2 id="ampacities" className={H2}>
-              The ampacities behind the answer
+              The amps behind the answer
             </h2>
             <p className={P} data-src={AMP}>
               The sizes from the Table 310.12 service size up to one past the <C v={G.low} /> answer, with their ampacity in both columns
@@ -657,7 +665,7 @@ export default function WireSizeFor100AmpPage() {
             </h2>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
-                What size wire for a <Val v={G.ratingA} unit="A" src={OCPD} /> subpanel?
+                What size wire for a <Amp v={G.ratingA} src={OCPD} /> subpanel?
               </h3>
               <p className={P} data-src={AMP}>
                 <Pair cu={A60.cu.size} al={A60.al.size} /> at <C v={G.low} /> terminals; <Pair cu={A75.cu.size} al={A75.al.size} /> where every
@@ -667,7 +675,7 @@ export default function WireSizeFor100AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
-                What size wire for a <Val v={G.ratingA} unit="A" src={OCPD} /> service?
+                What size wire for a <Amp v={G.ratingA} src={OCPD} /> service?
               </h3>
               <p className={P} data-src={SVC}>
                 <Pair cu={S.cu} al={S.alCca} /> for a 120/240 V dwelling service, from Table 310.12, with a <Pair cu={GEC.cu} al={GEC.alCca} />{' '}
@@ -676,7 +684,7 @@ export default function WireSizeFor100AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
-                Can <Size s={NEXT.size} /> copper go on a <Val v={G.ratingA} unit="A" src={OCPD} /> breaker?
+                Can I use <Gauge s={NEXT.size} /> copper for <Amp v={G.ratingA} src={OCPD} s />?
               </h3>
               <p className={P} data-src={OCPD}>
                 On a feeder whose calculated load is <Val v={NEXT.amps} unit="A" src={AMP} /> or less, yes: it carries{' '}
@@ -686,7 +694,7 @@ export default function WireSizeFor100AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={SER}>
-                Can <SerName cable={SER_SERVICE} /> SER feed a <Val v={G.ratingA} unit="A" src={OCPD} /> subpanel?
+                Can <SerName cable={SER_SERVICE} /> SER feed a <Amp v={G.ratingA} src={OCPD} /> subpanel?
               </h3>
               <p className={P} data-src={OCPD}>
                 Only where that feeder carries the dwelling&apos;s entire load (Table 310.12). Otherwise its{' '}
@@ -696,7 +704,7 @@ export default function WireSizeFor100AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={VD}>
-                What size wire for a <Val v={G.ratingA} unit="A" src={OCPD} /> subpanel <Val v={NEAR.lengthFt} unit="ft" src={VD} /> away?
+                What size wire for a <Amp v={G.ratingA} src={OCPD} /> subpanel <Val v={NEAR.lengthFt} unit="ft" src={VD} /> away?
               </h3>
               <p className={P} data-src={VD}>
                 The same size as next to the panel: at the full <Val v={G.ratingA} unit="A" src={OCPD} />, <Size s={A60.cu.size} /> copper drops{' '}
@@ -709,7 +717,7 @@ export default function WireSizeFor100AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={VD}>
-                What size wire for a <Val v={G.ratingA} unit="A" src={OCPD} /> subpanel <Val v={RUN.lengthFt} unit="ft" src={VD} /> away?
+                What size wire for a <Amp v={G.ratingA} src={OCPD} /> subpanel <Val v={RUN.lengthFt} unit="ft" src={VD} /> away?
               </h3>
               <p className={P} data-src={VD}>
                 At the full <Val v={G.ratingA} unit="A" src={OCPD} />, <Size s={RUN.noteCu.size} /> copper drops <Drop run={RUN.noteCu} />,
@@ -730,7 +738,7 @@ export default function WireSizeFor100AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
-                What size aluminum wire for <Val v={G.ratingA} unit="A" src={OCPD} />?
+                What size aluminum wire for <Amp v={G.ratingA} src={OCPD} s />?
               </h3>
               <p className={P} data-src={AMP}>
                 <Size s={A60.al.size} /> for a feeder at <C v={G.low} /> terminals, <Size s={A75.al.size} /> at <C v={G.high} />, and{' '}
@@ -742,7 +750,7 @@ export default function WireSizeFor100AmpPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[SVC, AMP, TERM, CABLE, OCPD, LOAD, GND, SER, SE, OUT, SEP, FILL, ...PULL_DOMAINS, RES, GEO, PGE.domain]}
+              domains={[SVC, AMP, TERM, CABLE, NMC, OCPD, LOAD, GND, SER, SE, OUT, SEP, FILL, ...PULL_DOMAINS, GEO, PGE.domain]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -754,7 +762,7 @@ export default function WireSizeFor100AmpPage() {
                 methodology page
               </Link>{' '}
               describes each source and how the values are found. NFPA 70®, National Electrical Code® and NEC® are registered trademarks of the
-              National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
+              National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA. Romex® is a brand of Southwire.
             </p>
           </section>
           <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />

@@ -49,7 +49,7 @@ import { DISCONNECT_MIN_A } from '@/lib/verified/nec-separate-buildings';
 // nec-240-ocpd), the ground wire from Table 250.122 (nec-250-grounding), the four wires and the electrode from 250.32
 // (nec-250-32), the neutral from 220.61 (nec-220-load-calcs), the garage's disconnect from 225.30, 225.31 and 225.39
 // (nec-feeders-outbuildings), the cover from Table 300.5(A) (nec-300-5-burial; never an EMT depth, never row 3), the
-// drop from the engine at 75 °C (conductor-resistance-20c) with the 215.2(A) note (nec-continuous-load). The calculator
+// drop from the engine at 75 °C (nec-ch9-t8-t9) with the 215.2(A) note (nec-continuous-load). The calculator
 // never picks the rating; no load estimates, no conduit sizes, no cable availability, no 340.80.
 const ROUTE = '/calculators/garage-subpanel-calculator';
 const URL = `https://wiresizes.com${ROUTE}`;
@@ -74,7 +74,7 @@ const OUT = 'nec-feeders-outbuildings';
 const SEP = 'nec-250-32';
 const BURY = 'nec-300-5-burial';
 const SE = SE_CABLE_DOMAIN;
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const LOAD = 'nec-continuous-load';
 const LC = 'nec-220-load-calcs';
 const CALC = GARAGE_CALC;
@@ -436,7 +436,7 @@ export default function GarageSubpanelCalculatorPage() {
             </h2>
             <p className={P} data-src={CALC}>
               Table 310.16 sizes a feeder for current, not distance. At the full rating, single-phase at{' '}
-              <Val v={GARAGE_VOLTS_DEFAULT} unit="V" src="input" /> with the conductors at <C v={RESISTANCE_TEMP_C} src={RES} />, each{' '}
+              <Val v={GARAGE_VOLTS_DEFAULT} unit="V" src="input" /> with the conductors at <C v={RESISTANCE_TEMP_C} src={RES} /> in PVC conduit, each{' '}
               <C v={GARAGE_LOW} /> size reaches a drop of <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} /> at these lengths:
             </p>
             <DropTable />

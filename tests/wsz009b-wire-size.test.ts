@@ -199,8 +199,9 @@ describe('WSZ-009b page data', () => {
     assert.deepEqual(
       LENGTH_TRACKS.map((t) => t.bands.map((b) => [b.size, b.toFt])),
       [
-        [['12', 46], ['10', 74], ['8', 117], ['6', 187], ['4', 240]],
-        [['10', 98], ['8', 157], ['6', 240]],
+        // NEC Chapter 9 since WSZ-059 (NIST's solid wire before it: 46, 74, 117, 187 and 98, 157)
+        [['12', 45], ['10', 72], ['8', 115], ['6', 182], ['4', 240]],
+        [['10', 96], ['8', 153], ['6', 240]],
       ],
     );
   });

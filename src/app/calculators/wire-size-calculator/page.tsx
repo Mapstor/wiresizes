@@ -84,7 +84,7 @@ const CONT = 'nec-continuous-load';
 const SMALL = 'nec-240-4-d';
 const OCPD = 'nec-240-ocpd';
 const EGC = 'nec-250-grounding';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const GEO = 'awg-geometry';
 const SVC = 'nec-310-12';
 const VOLTS = 'us-nominal-voltages';
@@ -289,8 +289,8 @@ export default function WireSizeCalculatorPage() {
             </h2>
             <p className={P} data-src={CALC}>
               Voltage drop grows with the length and the current, so a long run can need a larger size than the rating alone. The calculator
-              works out the drop at the load current, with resistance at <Val v={RESISTANCE_TEMP_C} unit="°C" src={CALC} />, and moves up one size
-              at a time until the drop is within your target. The ground wire grows in proportion to the conductor area, as 250.122(B) requires.
+              works out the drop at the load current from the NEC&apos;s conductor tables (Chapter 9, Tables 8 and 9; wires at{' '}
+              <Val v={RESISTANCE_TEMP_C} unit="°C" src={CALC} /> in PVC conduit) and moves up one size at a time until the drop is within your target. The ground wire grows in proportion to the conductor area, as 250.122(B) requires.
             </p>
             <Figure
               caption={

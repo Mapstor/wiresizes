@@ -457,7 +457,7 @@ function Result({
         <div className="mt-5 space-y-3">
           {!r.meetsTarget && (
             <p className={`${NOTE} font-semibold`} data-src={CALC}>
-              Even the largest size in Table 310.16 stays above your <Val v={Number(inputs.target)} unit="%" src="input" /> target.
+              Even the largest size in NEC Chapter 9 Table 9 stays above your <Val v={Number(inputs.target)} unit="%" src="input" /> target.
             </p>
           )}
           {below && (

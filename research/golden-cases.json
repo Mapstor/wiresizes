@@ -1,6 +1,6 @@
 {
- "generated_from": "data/verified/*.json (pack v3, revised 2026-10-24 after the third review); the four 25 A aluminum EGC cases recomputed 2026-11-17 (WSZ-038) by the capped rule",
- "count": 218,
+ "generated_from": "data/verified/*.json (pack v3, revised 2026-10-24 after the third review); the four 25 A aluminum EGC cases recomputed 2026-11-17 (WSZ-038) by the capped rule; every drop recomputed 2026-12-24 (WSZ-059) from NEC Chapter 9 Tables 8 and 9 (nec-ch9-table8.json, nec-ch9-table9.json), by a script of its own",
+ "count": 219,
  "rules": [
   "Every engine function must reproduce these within tolerance.",
   "Golden values are computed from the verified JSON; if a JSON value changes, regenerate this file, never hand-edit expected values.",
@@ -499,14 +499,14 @@
     "conductor_temp_c": 75
    },
    "expected": {
-    "vd_volts": 3.007,
-    "vd_percent": 1.253
+    "vd_volts": 3.508,
+    "vd_percent": 1.462
    },
    "tolerance": {
     "vd_volts": 0.005,
     "vd_percent": 0.005
    },
-   "basis": "1φ: VD = 2·L·I·R/1000; 3φ: VD = √3·L·I·R/1000; R from awg.json at 75 °C (solid conductor, resistive load)"
+   "basis": "1φ: VD = 2·L·I·Z/1000; 3φ: VD = √3·L·I·Z/1000; Z = √(R² + X²) from NEC Chapter 9 Table 9 (PVC conduit, 75 °C; R the larger of Tables 9 and 8)"
   },
   {
    "group": "voltage-drop",
@@ -521,14 +521,14 @@
     "conductor_temp_c": 75
    },
    "expected": {
-    "vd_volts": 3.926,
-    "vd_percent": 1.636
+    "vd_volts": 4.323,
+    "vd_percent": 1.801
    },
    "tolerance": {
     "vd_volts": 0.005,
     "vd_percent": 0.005
    },
-   "basis": "1φ: VD = 2·L·I·R/1000; 3φ: VD = √3·L·I·R/1000; R from awg.json at 75 °C (solid conductor, resistive load)"
+   "basis": "1φ: VD = 2·L·I·Z/1000; 3φ: VD = √3·L·I·Z/1000; Z = √(R² + X²) from NEC Chapter 9 Table 9 (PVC conduit, 75 °C; R the larger of Tables 9 and 8)"
   },
   {
    "group": "voltage-drop",
@@ -543,14 +543,14 @@
     "conductor_temp_c": 75
    },
    "expected": {
-    "vd_volts": 3.094,
-    "vd_percent": 2.578
+    "vd_volts": 3.201,
+    "vd_percent": 2.668
    },
    "tolerance": {
     "vd_volts": 0.005,
     "vd_percent": 0.005
    },
-   "basis": "1φ: VD = 2·L·I·R/1000; 3φ: VD = √3·L·I·R/1000; R from awg.json at 75 °C (solid conductor, resistive load)"
+   "basis": "1φ: VD = 2·L·I·Z/1000; 3φ: VD = √3·L·I·Z/1000; Z = √(R² + X²) from NEC Chapter 9 Table 9 (PVC conduit, 75 °C; R the larger of Tables 9 and 8)"
   },
   {
    "group": "voltage-drop",
@@ -565,14 +565,14 @@
     "conductor_temp_c": 75
    },
    "expected": {
-    "vd_volts": 2.307,
-    "vd_percent": 0.961
+    "vd_volts": 2.369,
+    "vd_percent": 0.987
    },
    "tolerance": {
     "vd_volts": 0.005,
     "vd_percent": 0.005
    },
-   "basis": "1φ: VD = 2·L·I·R/1000; 3φ: VD = √3·L·I·R/1000; R from awg.json at 75 °C (solid conductor, resistive load)"
+   "basis": "1φ: VD = 2·L·I·Z/1000; 3φ: VD = √3·L·I·Z/1000; Z = √(R² + X²) from NEC Chapter 9 Table 9 (PVC conduit, 75 °C; R the larger of Tables 9 and 8)"
   },
   {
    "group": "voltage-drop",
@@ -587,14 +587,14 @@
     "conductor_temp_c": 75
    },
    "expected": {
-    "vd_volts": 6.111,
-    "vd_percent": 2.546
+    "vd_volts": 6.254,
+    "vd_percent": 2.606
    },
    "tolerance": {
     "vd_volts": 0.005,
     "vd_percent": 0.005
    },
-   "basis": "1φ: VD = 2·L·I·R/1000; 3φ: VD = √3·L·I·R/1000; R from awg.json at 75 °C (solid conductor, resistive load)"
+   "basis": "1φ: VD = 2·L·I·Z/1000; 3φ: VD = √3·L·I·Z/1000; Z = √(R² + X²) from NEC Chapter 9 Table 9 (PVC conduit, 75 °C; R the larger of Tables 9 and 8)"
   },
   {
    "group": "voltage-drop",
@@ -609,14 +609,14 @@
     "conductor_temp_c": 75
    },
    "expected": {
-    "vd_volts": 4.711,
-    "vd_percent": 0.981
+    "vd_volts": 4.89,
+    "vd_percent": 1.019
    },
    "tolerance": {
     "vd_volts": 0.005,
     "vd_percent": 0.005
    },
-   "basis": "1φ: VD = 2·L·I·R/1000; 3φ: VD = √3·L·I·R/1000; R from awg.json at 75 °C (solid conductor, resistive load)"
+   "basis": "1φ: VD = 2·L·I·Z/1000; 3φ: VD = √3·L·I·Z/1000; Z = √(R² + X²) from NEC Chapter 9 Table 9 (PVC conduit, 75 °C; R the larger of Tables 9 and 8)"
   },
   {
    "group": "ampacity-arithmetic",
@@ -1975,8 +1975,8 @@
     "size": "6",
     "ampacity_60c": 55.0,
     "min_size_by_ampacity": "12",
-    "vd_volts": 2.307,
-    "vd_percent": 1.922,
+    "vd_volts": 2.369,
+    "vd_percent": 1.975,
     "meets_target": true,
     "egc": "6",
     "egc_upsized": true,
@@ -1987,7 +1987,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "wire-size-60c",
@@ -2005,8 +2005,8 @@
     "size": "4",
     "ampacity_60c": 55.0,
     "min_size_by_ampacity": "10",
-    "vd_volts": 2.388,
-    "vd_percent": 1.99,
+    "vd_volts": 2.459,
+    "vd_percent": 2.049,
     "meets_target": true,
     "egc": "4",
     "egc_upsized": true,
@@ -2017,7 +2017,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "wire-size-60c",
@@ -2035,8 +2035,8 @@
     "size": "1",
     "ampacity_60c": 110.0,
     "min_size_by_ampacity": "1",
-    "vd_volts": 6.264,
-    "vd_percent": 1.305,
+    "vd_volts": 6.681,
+    "vd_percent": 1.392,
     "meets_target": true,
     "egc": "8",
     "egc_upsized": false,
@@ -2047,7 +2047,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "wire-size-60c",
@@ -2065,8 +2065,8 @@
     "size": "1/0",
     "ampacity_60c": 100.0,
     "min_size_by_ampacity": "1/0",
-    "vd_volts": 8.177,
-    "vd_percent": 1.703,
+    "vd_volts": 8.553,
+    "vd_percent": 1.782,
     "meets_target": true,
     "egc": "6",
     "egc_upsized": false,
@@ -2077,7 +2077,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "wire-size-60c",
@@ -2095,8 +2095,8 @@
     "size": "4",
     "ampacity_60c": 70.0,
     "min_size_by_ampacity": "4",
-    "vd_volts": 5.802,
-    "vd_percent": 2.418,
+    "vd_volts": 6.023,
+    "vd_percent": 2.51,
     "meets_target": true,
     "egc": "10",
     "egc_upsized": false,
@@ -2107,7 +2107,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "wire-size-60c",
@@ -2125,8 +2125,8 @@
     "size": "2",
     "ampacity_60c": 75.0,
     "min_size_by_ampacity": "3",
-    "vd_volts": 6.01,
-    "vd_percent": 2.504,
+    "vd_volts": 6.204,
+    "vd_percent": 2.585,
     "meets_target": true,
     "egc": "6",
     "egc_upsized": true,
@@ -2137,7 +2137,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "wire-size-60c",
@@ -2152,13 +2152,13 @@
     "vd_target_pct": 3.0
    },
    "expected": {
-    "size": "2000",
-    "ampacity_60c": 555.0,
+    "size": "1000",
+    "ampacity_60c": 455.0,
     "min_size_by_ampacity": "750",
-    "vd_volts": 10.09,
-    "vd_percent": 4.204,
+    "vd_volts": 63.88,
+    "vd_percent": 26.617,
     "meets_target": false,
-    "egc": "3/0",
+    "egc": "1",
     "egc_upsized": true,
     "egc_larger_than_conductor": false
    },
@@ -2167,7 +2167,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "wire-size-60c",
@@ -2182,14 +2182,14 @@
     "vd_target_pct": 3.0
    },
    "expected": {
-    "size": "2000",
-    "ampacity_60c": 470.0,
+    "size": "1250",
+    "ampacity_60c": 405.0,
     "min_size_by_ampacity": "1250",
-    "vd_volts": 16.624,
-    "vd_percent": 6.927,
+    "vd_volts": 69.706,
+    "vd_percent": 29.044,
     "meets_target": false,
-    "egc": "3/0",
-    "egc_upsized": true,
+    "egc": "1",
+    "egc_upsized": false,
     "egc_larger_than_conductor": false
    },
    "tolerance": {
@@ -2197,7 +2197,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "wire-size-60c",
@@ -2215,8 +2215,8 @@
     "size": "10",
     "ampacity_60c": 30.0,
     "min_size_by_ampacity": "10",
-    "vd_volts": 5.832,
-    "vd_percent": 2.43,
+    "vd_volts": 5.957,
+    "vd_percent": 2.482,
     "meets_target": true,
     "egc": "10",
     "egc_upsized": false,
@@ -2227,7 +2227,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "wire-size-60c",
@@ -2245,8 +2245,8 @@
     "size": "8",
     "ampacity_60c": 35.0,
     "min_size_by_ampacity": "8",
-    "vd_volts": 6.038,
-    "vd_percent": 2.516,
+    "vd_volts": 6.245,
+    "vd_percent": 2.602,
     "meets_target": true,
     "egc": "8",
     "egc_upsized": false,
@@ -2257,7 +2257,7 @@
     "vd_percent": 0.005,
     "other": "exact"
    },
-   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with 75 °C solid-conductor R from awg.json; upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; 240.4(D) limits; EGC Table 250.122 by OCPD; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor); upsize for VD; EGC × (installed ÷ minimum area) per 250.122(B)"
   },
   {
    "group": "ampacity-correction",
@@ -3494,8 +3494,8 @@
     "size": "4/0",
     "ampacity_60c": 195.0,
     "min_size_by_ampacity": "10",
-    "vd_volts": 2.861,
-    "vd_percent": 2.384,
+    "vd_volts": 3.568,
+    "vd_percent": 2.973,
     "meets_target": true,
     "egc": "4/0",
     "egc_upsized": true,
@@ -3524,8 +3524,8 @@
     "size": "4/0",
     "ampacity_60c": 195.0,
     "min_size_by_ampacity": "10",
-    "vd_volts": 2.861,
-    "vd_percent": 2.384,
+    "vd_volts": 3.568,
+    "vd_percent": 2.973,
     "meets_target": true,
     "egc": "4/0",
     "egc_upsized": true,
@@ -3554,8 +3554,8 @@
     "size": "4/0",
     "ampacity_60c": 150.0,
     "min_size_by_ampacity": "10",
-    "vd_volts": 2.866,
-    "vd_percent": 2.389,
+    "vd_volts": 3.156,
+    "vd_percent": 2.63,
     "meets_target": true,
     "egc": "4/0",
     "egc_upsized": true,
@@ -4103,8 +4103,8 @@
     "size": "10",
     "ampacity_60c": 25.0,
     "min_size_by_ampacity": "10",
-    "vd_volts": 5.003,
-    "vd_percent": 2.084,
+    "vd_volts": 5.102,
+    "vd_percent": 2.126,
     "meets_target": true,
     "egc": "10",
     "egc_upsized": false,
@@ -4133,8 +4133,8 @@
     "size": "2/0",
     "ampacity_60c": 115.0,
     "min_size_by_ampacity": "10",
-    "vd_volts": 3.122,
-    "vd_percent": 2.602,
+    "vd_volts": 3.314,
+    "vd_percent": 2.761,
     "meets_target": true,
     "egc": "2/0",
     "egc_upsized": true,
@@ -4181,13 +4181,13 @@
     "vd_target_pct": 1.0
    },
    "expected": {
-    "size": "1500",
-    "ampacity_60c": 435.0,
+    "size": "1000",
+    "ampacity_60c": 375.0,
     "min_size_by_ampacity": "10",
-    "vd_volts": 1.039,
-    "vd_percent": 0.866,
-    "meets_target": true,
-    "egc": "1500",
+    "vd_volts": 3.267,
+    "vd_percent": 2.723,
+    "meets_target": false,
+    "egc": "1000",
     "egc_upsized": true,
     "egc_larger_than_conductor": false
    },
@@ -4197,6 +4197,36 @@
     "other": "exact"
    },
    "basis": "Step 6 scales the Table 250.122 EGC (8 AWG Al, 16,510 cmil) by the chosen ÷ step-2 areas; the required area is larger than 2000 kcmil, so egc is null and the result says no Table 310.16 size is large enough."
+  },
+  {
+   "group": "wire-size-60c",
+   "name": "350 A OCPD, 300 A load, 100 ft, 240 V, single-phase, Al (Table 9 skips 900 kcmil: its 750 kcmil row)",
+   "inputs": {
+    "ocpd_a": 350,
+    "load_a": 300,
+    "length_ft_one_way": 100,
+    "volts": 240,
+    "phase": 1,
+    "material": "Al",
+    "vd_target_pct": 3.0
+   },
+   "expected": {
+    "size": "900",
+    "ampacity_60c": 355.0,
+    "min_size_by_ampacity": "900",
+    "vd_volts": 2.868,
+    "vd_percent": 1.195,
+    "meets_target": true,
+    "egc": "1",
+    "egc_upsized": false,
+    "egc_larger_than_conductor": false
+   },
+   "tolerance": {
+    "vd_volts": 0.005,
+    "vd_percent": 0.005,
+    "other": "exact"
+   },
+   "basis": "60 °C column of Table 310.16 ≥ OCPD rating; VD at load current with the 75 °C impedance of NEC Chapter 9 Table 9 (PVC conduit, worst power factor), taken from the next smaller row where the table skips the size"
   },
   {
    "group": "wire-size-errors",
@@ -4240,8 +4270,8 @@
     "min_size_by_ampacity": "8",
     "derated_ampacity": 40.0,
     "size": "6",
-    "vd_volts": 6.008,
-    "vd_percent": 2.503,
+    "vd_volts": 6.171,
+    "vd_percent": 2.571,
     "meets_target": true,
     "egc": "8",
     "egc_upsized": true,
@@ -4277,8 +4307,8 @@
     "min_size_by_ampacity": "8",
     "derated_ampacity": 40.0,
     "size": "8",
-    "vd_volts": 1.146,
-    "vd_percent": 0.477,
+    "vd_volts": 1.173,
+    "vd_percent": 0.489,
     "meets_target": true,
     "egc": "10",
     "egc_upsized": false,
@@ -4314,8 +4344,8 @@
     "min_size_by_ampacity": "10",
     "derated_ampacity": 21.84,
     "size": "10",
-    "vd_volts": 1.944,
-    "vd_percent": 1.62,
+    "vd_volts": 1.986,
+    "vd_percent": 1.655,
     "meets_target": true,
     "egc": "12",
     "egc_upsized": false,
@@ -4351,8 +4381,8 @@
     "min_size_by_ampacity": "2",
     "derated_ampacity": 69.6,
     "size": "2",
-    "vd_volts": 5.634,
-    "vd_percent": 2.348,
+    "vd_volts": 5.817,
+    "vd_percent": 2.424,
     "meets_target": true,
     "egc": "8",
     "egc_upsized": false,

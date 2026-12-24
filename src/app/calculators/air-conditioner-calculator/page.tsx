@@ -60,7 +60,7 @@ import { MFR_HVAC_DOMAIN } from '@/lib/verified/mfr-hvac';
 // /calculators/air-conditioner-calculator (WSZ-011e; withdrawn in WSZ-002, back as a new page; sources WSZ-036): the
 // copper circuit for an air conditioner from the MCA and MOCP on its nameplate (440.4(B)), sized to the MCA in Table
 // 310.16 (nec-310-16, nec-110-14c) with 240.4(G) lifting the 240.4(D) cap (nec-440-hvac, nec-240-4-d), the ground wire by
-// Table 250.122 and 250.122(A) and (B) (nec-250-grounding), the drop at the MCA (conductor-resistance-20c), and two
+// Table 250.122 and 250.122(A) and (B) (nec-250-grounding), the drop at the MCA (nec-ch9-t8-t9), and two
 // makers' units (mfr-hvac-specs). No 440.32 or 440.35 rule is stated.
 const ROUTE = '/calculators/air-conditioner-calculator';
 const URL = `https://wiresizes.com${ROUTE}`;
@@ -81,7 +81,7 @@ const TERM = 'nec-110-14c';
 const OCPD = 'nec-240-ocpd';
 const SMALL = 'nec-240-4-d';
 const GND = 'nec-250-grounding';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const NEC440 = NEC_440_DOMAIN;
 const MFR = MFR_HVAC_DOMAIN;
 const NIST = 'nist-sp811-conversions';
@@ -346,7 +346,7 @@ export default function AirConditionerCalculatorPage() {
             </h2>
             <p className={P} data-src={CALC}>
               Table 310.16 sizes for current, not distance, and Amana&apos;s sheet notes that long runs need larger wire. At the example&apos;s MCA of{' '}
-              <A v={EXAMPLE.unit.mcaA} /> and <Val v={AC_VOLTS} unit="V" src="input" />, copper at <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} />{' '}
+              <A v={EXAMPLE.unit.mcaA} /> and <Val v={AC_VOLTS} unit="V" src="input" />, copper at <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> in PVC conduit{' '}
               drops <Val v={AC_DROP_PCT} unit="%" src="input" /> at the lengths below. Past your target, the calculator moves the wire up a size and the
               ground wire with it.
             </p>

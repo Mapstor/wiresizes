@@ -3066,7 +3066,7 @@ function AmpLadderPlot({ narrow, guide, opts = {} }: { narrow: boolean; guide: A
             opts.legend[0]
           ) : (
             <>
-              <Val v={g.low} unit="°C" src={AMP} svg />: NM cable, <Val v={g.low} unit="°C" src="nec-110-14c" svg /> terminals
+              <Val v={g.low} unit="°C" src={AMP} svg />: Romex, <Val v={g.low} unit="°C" src="nec-110-14c" svg /> terminals
             </>
           )}
         </text>

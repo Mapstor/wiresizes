@@ -52,7 +52,7 @@ import { UTILITY_DOMAINS } from '@/lib/verified/utility-service-conduit';
 // /calculators/service-entrance-calculator (WSZ-008b; spec: research/page-specs-held.md "WSZ-008"; data gate BUILD): the
 // WSZ-002 lookup in the look, with the voltage drop the WSZ-008 prompt adds. A 120/240 V dwelling service rating gives
 // the conductors (NEC Table 310.12, 83 % rule of 310.12(A)) and the electrode conductor (Table 250.66, NFPA's 2020 fact
-// sheet); a length and a load add the drop at 75 °C (voltage drop engine, conductor-resistance-20c). The rows are golden
+// sheet); a length and a load add the drop at 75 °C (voltage drop engine, nec-ch9-t8-t9). The rows are golden
 // "service-lookup" cases; the drop of 4/0 AWG aluminum at 200 A over 100 ft is a golden "voltage-drop" case. The 230.79
 // minimum ratings and 230.24 clearances wait on nec-misc-installation (candidate), so the page states neither; the
 // load calculation that gives the rating is the residential load calculator (WSZ-010a), linked from the scope section.
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
 
 const SVC = 'nec-310-12';
 const GND = 'nec-250-grounding';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const GEO = 'awg-geometry';
 const CALC = `calc:${ENGINE_ID}`;
 const VD = 'calc:voltage-drop';
@@ -366,8 +366,8 @@ export default function ServiceEntrancePage() {
               The table sizes a service for its current, not for its length. At full load, <Val v={S200.ratingA} unit="A" src={SVC} /> over{' '}
               <Val v={CU_100.drop?.lengthFt ?? 0} unit="ft" src={VD} /> of <Size s={S200.cu} /> copper drops <Volts r={CU_100} />, <Pct r={CU_100} /> of{' '}
               <Val v={SERVICE_VOLTS} unit="V" src={SVC} />; <Size s={S200.alCca} /> aluminum drops <Volts r={AL_100} />, <Pct r={AL_100} />. The two
-              sizes have nearly the same resistance, so the two lines nearly overlap. The calculator takes the resistance at{' '}
-              <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} />, worked out from the values of NIST&apos;s copper and aluminum wire tables.
+              sizes have nearly the same impedance, so the two lines nearly overlap. The calculator works from the NEC&apos;s own conductor tables (Chapter 9,
+              Tables 8 and 9) for wires at <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> in PVC conduit, at the power factor that gives the largest drop.
             </p>
             <Figure
               caption={

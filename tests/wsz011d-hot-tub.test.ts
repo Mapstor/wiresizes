@@ -13,7 +13,7 @@ import { SPA_MAKERS, makerBreakers } from '../src/lib/verified/mfr-spas';
 import { BREAKER_ROWS, LONG_RUN, breakerRow } from '../src/lib/hot-tub-page';
 
 const ROUTE = '/calculators/hot-tub-calculator';
-const CITED = ['nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-240-4-d', 'nec-250-grounding', 'conductor-resistance-20c', 'mfr-spas'];
+const CITED = ['nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-240-4-d', 'nec-250-grounding', 'nec-ch9-t8-t9', 'mfr-spas'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 

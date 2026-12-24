@@ -442,9 +442,9 @@ export default function MethodologyPage() {
               <SectionLink domain="nec-250-grounding">Ground wires</SectionLink>).
             </li>
             <li>
-              Work out the voltage drop at the load current over the one-way length, with conductor resistance at{' '}
+              Work out the voltage drop at the load current over the one-way length, from the NEC&apos;s own conductor tables at{' '}
               <Val v={RESISTANCE_TEMP_C} unit="°C" src="calc:voltage-drop" />. With no load entered, the rating is the
-              load (see <SectionLink domain="conductor-resistance-20c">Conductor resistance</SectionLink>).
+              load (see <SectionLink domain="nec-ch9-t8-t9">NEC conductor tables</SectionLink>).
             </li>
             <li>
               If the drop is above your target, try each larger size in Table 310.16 until it is not, up to{' '}
@@ -1153,36 +1153,8 @@ export default function MethodologyPage() {
             <Val v={REFERENCE_TEMP_C} unit="°C" src="calc:resistance" />))
           </Formula>
           <p>
-            The voltage-drop step of the{' '}
-            <Link href="/calculators/wire-size-calculator" className={LINK}>
-              wire size calculator
-            </Link>{' '}
-            and of the circuit calculators and guides uses this resistance at{' '}
-            <Val v={RESISTANCE_TEMP_C} unit="°C" src="calc:voltage-drop" />. With I the current, R the resistance per 1000 ft of one
-            conductor, n the number of conductors in parallel, L the one-way length in feet, V the supply voltage (line to line on
-            three-phase), and k = 2 on a DC or single-phase circuit or √3 on a three-phase circuit:
+            With I the current, R the resistance per 1000 ft of one conductor and L the one-way length in feet, the power lost in the conductors, in watts:
           </p>
-          <Formulas
-            src="calc:voltage-drop"
-            rows={[
-              ['Voltage drop', 'VD = k × I × (R ÷ n) × L ÷ 1000'],
-              ['Percent drop', '100 × VD ÷ V'],
-            ]}
-          />
-          <p>
-            It counts resistance only, for solid wire. The{' '}
-            <Link href="/calculators/voltage-drop-calculator" className={LINK}>
-              voltage drop calculator
-            </Link>{' '}
-            and the{' '}
-            <Link href="/guides/voltage-drop-chart" className={LINK}>
-              voltage drop guides
-            </Link>{' '}
-            work from the{' '}
-            <SectionLink domain="nec-ch9-t8-t9">NEC&apos;s own tables</SectionLink> instead, which are for stranded wire and add reactance on AC.
-            Their drop comes out a few percent higher on small wire and more on large feeders.
-          </p>
-          <p>The power lost in the conductors, in watts:</p>
           <Formulas
             src="calc:resistance"
             rows={[
@@ -1224,7 +1196,6 @@ export default function MethodologyPage() {
           </p>
           <Limits>
             <li>Solid conductors: stranded conductors of the same size measure slightly higher.</li>
-            <li>DC resistance only: the reactance of AC circuits is not included.</li>
             <li>
               Aluminum values are calculated from the Handbook 109 constants, because the handbook&apos;s rows for
               each size could not be read in the scanned copy. Aluminum starts at <Size s={SMALLEST_ALUMINUM} />, the
@@ -1252,7 +1223,13 @@ export default function MethodologyPage() {
             <Link href="/guides/nec-voltage-drop" className={LINK}>
               NEC voltage drop
             </Link>{' '}
-            use them.
+            use them. So do the voltage-drop step of the{' '}
+            <Link href="/calculators/wire-size-calculator" className={LINK}>
+              wire size calculator
+            </Link>
+            , the circuit calculators and the guides by breaker size, with the wires at{' '}
+            <Val v={RESISTANCE_TEMP_C} unit="°C" src="calc:voltage-drop" /> in PVC conduit and the power factor unknown. A size Table 9 does not list, such as{' '}
+            <Size s="700" />, takes the row of the next smaller one, which drops more.
           </p>
           <SourceFacts s={section('nec-ch9-t8-t9')} />
           <p>

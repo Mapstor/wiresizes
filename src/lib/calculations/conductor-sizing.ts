@@ -7,8 +7,8 @@
 // 2. NEC 240.4(D) rows without conditions move the size up while the rating exceeds their limit;
 // 3. equipment grounding conductor (EGC) from Table 250.122 by rating, copper or aluminum/CCA column, not larger than the
 //    step-2 conductor (250.122(A), verified 2023 in WSZ-036; D-08 lifted in WSZ-038);
-// 4. voltage drop at the load current with 75 °C resistance from awg.json;
-// 5. larger Table 310.16 sizes until the drop meets the reader's target, 2000 kcmil at most (voltage-drop.ts);
+// 4. voltage drop at the load current with the 75 °C impedance of NEC Chapter 9 Tables 8 and 9 (voltage-drop.ts);
+// 5. larger Table 9 sizes until the drop meets the reader's target, 1000 kcmil at most;
 // 6. if step 5 upsized, the EGC grows in proportion (250.122(B), egcProportional): step-3 EGC area × chosen area ÷
 //    step-2 area, multiplied first, smallest Table 310.16 size at or above it, never smaller than the step-3 EGC and
 //    never larger than the chosen size. It starts from the step-2 size, so increases needed for correction and
@@ -32,7 +32,7 @@ import type { EgcProportional } from '../verified/nec-250-122';
 import { TERMINATION_RULES } from '../verified/nec-110-14c';
 import { voltsValid } from './inputs';
 import type { Phase } from './inputs';
-import { DEFAULT_VD_TARGET_PCT, LENGTH_MAX_FT, LENGTH_MIN_FT, RESISTANCE_TEMP_C, sizeForDrop, VD_FORMAT, voltageDrop } from './voltage-drop';
+import { DEFAULT_VD_TARGET_PCT, LENGTH_MAX_FT, LENGTH_MIN_FT, meetsDropTarget, RESISTANCE_TEMP_C, sizeForDrop, VD_FORMAT, voltageDrop, voltageDropSizes } from './voltage-drop';
 import type { SizeForDrop, VoltageDropResult } from './voltage-drop';
 import { correctedAmpacity } from './ampacity';
 import { CONTINUOUS_LOAD_PERCENT } from '../verified/nec-continuous-load-2023';
@@ -44,7 +44,7 @@ export const DOMAINS = [
   'nec-240-4-d',
   'nec-240-ocpd',
   'nec-250-grounding',
-  'conductor-resistance-20c',
+  'nec-ch9-t8-t9',
   'awg-geometry',
   'nec-110-14c',
   'nec-310-15-corrections',
@@ -464,10 +464,12 @@ function explain(
     { v: lengthFt, unit: 'ft', src: 'input' },
     ` one way, ${phase === 'three' ? 'three-phase' : 'single-phase'} `,
     { v: volts, unit: 'V', src: 'input' },
-    ' (',
-    { v: atMinimum.ohmsPer1000ft, unit: 'Ω', src: CALC },
+    ' (NEC Chapter 9, Tables 8 and 9: ',
+    { v: atMinimum.ohmsPer1000ft, unit: 'Ω', src: CALC, format: { sig: 3 } },
     ' per 1000 ft at ',
     { v: RESISTANCE_TEMP_C, unit: '°C', src: CALC },
+    // the table skips some large sizes; the next smaller row's drop is a little higher
+    ...(atMinimum.row === minimum.size ? [] : [', the ', { size: atMinimum.row }, ' row, because Table 9 has none for ', { size: minimum.size }]),
     '): ',
     // a drop beyond the supply is no voltage a load can see, so the step says so instead of a percent over 100 (WSZ-051)
     ...(atMinimum.vdPct < 100 ? drop(atMinimum) : ['more than the whole supply voltage']),
@@ -475,10 +477,13 @@ function explain(
   ]);
   if (steppedUp) {
     const { size, result: vd } = steppedUp;
+    const largest = voltageDropSizes(material)[voltageDropSizes(material).length - 1];
     steps.push(
-      vd.vdPct <= target
+      meetsDropTarget(vd.vdPct, target)
         ? ['Above your ', yourTarget, ' target, so the size steps up to ', { size }, ': ', ...drop(vd), '.']
-        : ['Even ', { size }, ', the largest size in NEC Table 310.16, gives ', ...drop(vd), ', above your ', yourTarget, ' target.'],
+        : size === largest
+          ? ['Even ', { size }, ', the largest size in NEC Chapter 9 Table 9, gives ', ...drop(vd), ', above your ', yourTarget, ' target.']
+          : ['That is above your ', yourTarget, ' target, and NEC Chapter 9 Table 9 lists no size above ', { size: largest }, ' to step up to.'],
     );
   }
   if (steppedUp && proportional) {
@@ -530,8 +535,8 @@ export function sizeConductor(input: SizeConductorInput): SizeConductorResult | 
   const atMinimum = voltageDrop({ ...circuit, size: step2 });
   if (!atMinimum) throw new Error(`No resistance for ${step2} ${materialName(material)}`);
 
-  // Step 5: step up until the drop meets the target or 2000 kcmil
-  const steppedUp = atMinimum.vdPct > target ? sizeForDrop({ ...circuit, size: step2 }, target) : null;
+  // Step 5: step up until the drop meets the target or 1000 kcmil
+  const steppedUp = meetsDropTarget(atMinimum.vdPct, target) ? null : sizeForDrop({ ...circuit, size: step2 }, target);
   const size = steppedUp ? steppedUp.size : step2;
   const vd = steppedUp ? steppedUp.result : atMinimum;
 
@@ -563,7 +568,7 @@ export function sizeConductor(input: SizeConductorInput): SizeConductorResult | 
     minAmpacity: minimum.deratedAmpacity ?? (table31016(step2, columnKey(material, minimum.columnC)) as number),
     vdVolts: vd.vdVolts,
     vdPct: vd.vdPct,
-    meetsTarget: vd.vdPct <= target,
+    meetsTarget: meetsDropTarget(vd.vdPct, target),
     egc,
     egcUpsized,
     egcLargerThanConductor,

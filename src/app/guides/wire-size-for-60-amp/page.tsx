@@ -11,7 +11,8 @@ import { SourceLine } from '@/components/content/SourceLine';
 import { Sources } from '@/components/content/Sources';
 import { Val } from '@/components/content/Val';
 import { LookGuideBody } from '@/components/layout/LookGuideBody';
-import { DropText, LadderTable, LengthTable, Pair, Pct } from '@/components/look/AmpParts';
+import { AmpOpening } from '@/components/look/AmpOpening';
+import { Amp, BuyTable, DropText, Gauge, LadderTable, LengthTable, Pair, Pct } from '@/components/look/AmpParts';
 import { AmpDropChart, AmpLadder } from '@/components/look/Charts';
 import { OnThisPage } from '@/components/look/OnThisPage';
 import { PageTitle } from '@/components/look/PageTitle';
@@ -42,12 +43,14 @@ import { EV_OCPD_PERCENT } from '@/lib/verified/nec-625';
 import { TABLE_AMBIENT } from '@/lib/verified/nec-310-16';
 import { SE_CABLE_DOMAIN, seRef } from '@/lib/verified/nec-338';
 import { NM_CABLE } from '@/lib/verified/nec-separate-buildings';
+import { NM_DOMAIN } from '@/lib/verified/nm-cable-southwire';
 
 // /guides/wire-size-for-60-amp (WSZ-042; research/kw: primary "wire size for 60 amp"): 4 or 6 AWG copper by the terminals
 // (nec-310-16, nec-110-14c, nec-cable-rules); the 240.4(B) case of 6 AWG at 60 °C with the load it may carry
 // (nec-240-ocpd, nec-continuous-load); 8 AWG's 75 °C value a standard rating; a 60 A subpanel or service (nec-250-32,
 // nec-feeders-outbuildings, nec-310-12); a 48 A EV charger (nec-625-ev) and a 60 A hot tub (mfr-spas); the ground wire
-// (nec-250-grounding); the voltage drop at 240 V (conductor-resistance-20c). Every value from src/lib/amp-guides.ts.
+// (nec-250-grounding); the voltage drop at 240 V (nec-ch9-t8-t9). WSZ-059: the opening in the words people search with, and what
+// to buy by kind of cable (mfr-southwire-nm, mfr-southwire-ser). Every value from src/lib/amp-guides.ts.
 const ROUTE = '/guides/wire-size-for-60-amp';
 const URL = `https://wiresizes.com${ROUTE}`;
 
@@ -58,10 +61,10 @@ const FILL = CONDUIT_FILL_DOMAIN;
 const PIPE_60 = circuitConduit(NM.cu.size);
 const PIPE_75 = circuitConduit(C75.cu.size);
 
-const TITLE = `Wire Size for ${G.ratingA} Amp Breaker: ${NM.cu.size} or ${C75.cu.size} AWG Copper`;
+const TITLE = `${G.ratingA} Amp Wire Size: ${NM.cu.size} Gauge Romex or ${C75.cu.size} Gauge in Conduit`;
 const DESCRIPTION =
-  `A ${G.ratingA} A breaker takes ${NM.cu.size} AWG copper or ${NM.al.size} AWG aluminum in NM cable or at ${G.low} °C terminals, ` +
-  `${C75.cu.size} AWG copper or ${C75.al.size} AWG aluminum at ${G.high} °C, and a ${G.egc.cu} AWG copper ground wire.`;
+  `A ${G.ratingA} amp breaker needs ${NM.cu.size} gauge Romex, or ${C75.cu.size} gauge copper in conduit with ${G.high} °C terminals. ` +
+  `${B.size} gauge Romex fits loads to ${B.ampacity} amps. Subpanels, EV chargers, aluminum.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -74,6 +77,7 @@ export const metadata: Metadata = {
 const AMP = 'nec-310-16';
 const TERM = 'nec-110-14c';
 const CABLE = 'nec-cable-rules';
+const NMC = NM_DOMAIN;
 const OCPD = 'nec-240-ocpd';
 const LOAD = 'nec-continuous-load';
 const GND = 'nec-250-grounding';
@@ -82,7 +86,7 @@ const OUTB = 'nec-feeders-outbuildings';
 const SVC = 'nec-310-12';
 const EV = 'nec-625-ev';
 const SPAS = 'mfr-spas';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const VD = 'calc:voltage-drop';
 
 // SER cable (WSZ-051): the smallest that carries the rating, and why the next smaller one doesn't get there
@@ -94,17 +98,17 @@ const SER_60C = serForFeeder(G.ratingA, 60);
 if (!SER_BELOW || SER_BELOW.nextSizeUp || SER_BELOW.breakerA >= G.ratingA) throw new Error('60 A guide: the SER cable sentence no longer fits the data');
 
 const TOC: ([string, string] | [string, string, string])[] = [
-  ['six', `${B.size} AWG on a ${G.ratingA} A breaker`, OCPD],
-  ['subpanel', `A ${G.ratingA} A subpanel or service`, OCPD],
-  ['ev', `A ${G.ev.outputA} A EV charger on ${G.ratingA} A`, EV],
-  ['ground', `Ground wire for ${G.ratingA} A`, GND],
-  ['distance', `${G.ratingA} A at ${AMP_VOLTS} V: how far each size goes`, VD],
-  ['ampacities', `Ampacity of the sizes around ${G.ratingA} A`, AMP],
+  ['six', `Can ${B.size} gauge wire go on a ${G.ratingA} amp breaker?`, OCPD],
+  ['subpanel', `${G.ratingA} amp subpanel or service`, OCPD],
+  ['ev', `${G.ev.outputA} amp EV charger on a ${G.ratingA} amp breaker`, EV],
+  ['ground', `Ground wire for ${G.ratingA} amps`, GND],
+  ['distance', `${G.ratingA} amp wire size by distance`, VD],
+  ['ampacities', `Amps by wire size around ${G.ratingA}`, AMP],
   ['faq', 'Questions'],
   ['sources', 'Sources'],
 ];
 
-const articleData = { headline: `Wire Size for ${G.ratingA} Amp Breaker`, description: DESCRIPTION, url: URL, ...articleDates(ROUTE) };
+const articleData = { headline: TITLE, description: DESCRIPTION, url: URL, ...articleDates(ROUTE) };
 
 function A({ v, src = OCPD }: { v: number; src?: string }) {
   return <Val v={v} unit="A" src={src} />;
@@ -123,58 +127,128 @@ export default function WireSizeFor60AmpPage() {
         <ArticleSchema article={articleData} />
 
         <header className="pt-10 sm:pt-12">
-          <PageTitle main={`Wire Size for ${G.ratingA} Amp Breaker`} sub={`${NM.cu.size} or ${C75.cu.size} AWG Copper`} joiner=": " src={AMP} />
+          <PageTitle main={`${G.ratingA} Amp Wire Size`} sub={`${NM.cu.size} Gauge Romex or ${C75.cu.size} Gauge in Conduit`} joiner=": " src={AMP} />
         </header>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
-          <div className="space-y-4">
+        <AmpOpening
+          id="lineup-60"
+          lineup="60"
+          label={`Wires for a ${G.ratingA} amp breaker with their jackets cut back: ${NM.cu.size}/3 Romex, ${C75.cu.size} gauge copper wires in conduit and ${SER_FEEDER.name} aluminum SER cable carry the full ${G.ratingA} amps; ${B.size}/3 Romex carries ${B.ampacity}.`}
+          lead={
             <p className={LOOK_LEAD} data-src={AMP}>
               <strong>
-                A <A v={G.ratingA} /> breaker takes <Picks p={NM} /> in NM cable or at <C v={G.low} /> terminals.
+                A <Amp v={G.ratingA} src={OCPD} /> breaker needs <Gauge s={NM.cu.size} /> copper wire in Romex cable.
               </strong>{' '}
               <span data-src={TERM}>
-                Where every termination is listed and identified for <C v={G.high} /> conductors, <Picks p={C75} /> is enough.
+                Single copper wires in conduit can be <Gauge s={C75.cu.size} /> if the breaker and everything else they connect to are marked for{' '}
+                <C v={G.high} /> wire.
               </span>{' '}
               <span data-src={OCPD}>
-                240.4(B) also lets a <A v={G.ratingA} /> breaker protect <Size s={B.size} /> copper at <C v={G.low} /> when the load fits its{' '}
-                <A v={B.ampacity} src={AMP} />.
+                <Gauge s={B.size} /> Romex may go on this breaker only while its load stays within <Amp v={B.ampacity} src={AMP} s />.
               </span>
             </p>
-            <p className={P} data-src={GND}>
-              The ground wire is <Pair cu={G.egc.cu} al={G.egc.al} /> (Table 250.122).
-            </p>
-          </div>
-          <Figure
-            caption={
-              <>
-                <span data-src={AMP}>
-                  The ampacity of the sizes around <A v={G.ratingA} /> in the <C v={G.low} /> column (open dots) and the <C v={G.high} /> column
-                  (filled). <Size s={B.size} /> copper&apos;s open dot falls short of <A v={G.ratingA} /> at <A v={B.ampacity} src={AMP} />, a value
-                  that is not a standard breaker rating.
-                </span>
-                <SourceLine domains={[AMP, TERM]} />
-              </>
-            }
-          >
-            <AmpLadder guide={G} />
-          </Figure>
-        </div>
+          }
+          caption={
+            <span data-src={EV}>
+              A <Amp v={G.ev.outputA} src={EV} /> EV charger is over the line for <Gauge s={B.size} /> Romex: its wire has to carry{' '}
+              <Amp v={G.ev.needA} src={EV} s />.
+            </span>
+          }
+          table={
+            <BuyTable
+              id="buy-60"
+              caption={
+                <>
+                  What to buy for a <Amp v={G.ratingA} src={OCPD} /> breaker
+                </>
+              }
+              rows={[
+                {
+                  id: 'romex',
+                  what: 'Romex (NM-B cable)',
+                  note: (
+                    <>
+                      for the full <Amp v={G.ratingA} src={OCPD} s />
+                    </>
+                  ),
+                  src: CABLE,
+                  cu: { size: NM.cu.size, amps: NM.cu.ampacity },
+                },
+                {
+                  id: 'romex-below',
+                  what: (
+                    <>
+                      Romex, loads up to <Amp v={B.ampacity} src={AMP} s />
+                    </>
+                  ),
+                  src: OCPD,
+                  cu: { size: B.size, amps: B.ampacity },
+                },
+                {
+                  id: 'c75',
+                  what: (
+                    <>
+                      Wires in conduit, all terminals marked <C v={G.high} />
+                    </>
+                  ),
+                  src: TERM,
+                  cu: { size: C75.cu.size, amps: C75.cu.ampacity },
+                  al: { size: C75.al.size, amps: C75.al.ampacity },
+                },
+                {
+                  id: 'c60',
+                  what: 'Wires in conduit, any other terminals',
+                  src: TERM,
+                  cu: { size: NM.cu.size, amps: NM.cu.ampacity },
+                  al: { size: NM.al.size, amps: NM.al.ampacity },
+                },
+                {
+                  id: 'ser',
+                  what: 'SER cable to a subpanel',
+                  note: (
+                    <>
+                      terminals marked <C v={G.high} />
+                    </>
+                  ),
+                  src: SER,
+                  al: { cable: SER_FEEDER.name, amps: SER_FEEDER.a75 },
+                },
+                { id: 'ground', what: 'Ground wire', note: 'a cable already has it', src: GND, cu: { size: G.egc.cu }, al: { size: G.egc.al } },
+              ]}
+            />
+          }
+        />
 
         <LookGuideBody className="mt-14 border-t border-cut-rule pt-10">
           <OnThisPage items={TOC} />
 
           <section aria-labelledby="six" className="space-y-4">
             <h2 id="six" className={H2} data-src={OCPD}>
-              <Size s={B.size} /> on a <A v={G.ratingA} /> breaker
+              Can <Gauge s={B.size} /> wire go on a <Amp v={G.ratingA} src={OCPD} /> breaker?
             </h2>
             <p className={P} data-src={AMP}>
-              In the <C v={G.low} /> column, which covers NM cable <span data-src={CABLE}>(334.80)</span> and terminals rated <C v={G.low} />,{' '}
-              <Size s={B.size} /> copper carries{' '}
-              <A v={B.ampacity} src={AMP} /> and <Size s={NM.cu.size} /> carries <A v={NM.cu.ampacity} src={AMP} />, so a full{' '}
-              <A v={G.ratingA} /> circuit takes <Size s={NM.cu.size} />.
+              <strong>Yes, in two cases.</strong> As single wires in conduit with <C v={G.high} /> terminals throughout, <Gauge s={C75.cu.size} />{' '}
+              copper carries <Amp v={C75.cu.ampacity} src={AMP} s />, enough for the full breaker. In Romex{' '}
+              <span data-src={CABLE}>(334.80)</span> or on terminals rated <C v={G.low} />, it carries <Amp v={B.ampacity} src={AMP} s />, and there it
+              fits only a load that small; a full <Amp v={G.ratingA} src={OCPD} s /> take <Gauge s={NM.cu.size} />,{' '}
+              <Amp v={NM.cu.ampacity} src={AMP} s />.
             </p>
+            <Figure
+              caption={
+                <>
+                  <span data-src={AMP}>
+                    What the sizes around <A v={G.ratingA} /> carry in the <C v={G.low} /> column (open dots) and the <C v={G.high} /> column (filled).{' '}
+                    <Size s={B.size} /> copper&apos;s open dot falls short of <A v={G.ratingA} /> at <A v={B.ampacity} src={AMP} />, a value that is not
+                    a standard breaker rating.
+                  </span>
+                  <SourceLine domains={[AMP, TERM]} />
+                </>
+              }
+            >
+              <AmpLadder guide={G} />
+            </Figure>
             <p className={P} data-src={OCPD}>
-              240.4(B) opens a second answer. Where a conductor&apos;s ampacity is not a standard rating of Table 240.6(A), the next higher standard
+              The second case is 240.4(B). Where a conductor&apos;s ampacity is not a standard rating of Table 240.6(A), the next higher standard
               rating may protect it, up to <A v={NEXT_SIZE_UP_MAX_A} />, provided the conductors are not part of a branch circuit supplying more
               than one receptacle for cord-and-plug-connected portable loads. <A v={B.ampacity} src={AMP} /> is not a standard rating, so a{' '}
               <A v={G.ratingA} /> breaker may protect <Size s={B.size} /> copper at <C v={G.low} />, and <Size s={BA.size} /> aluminum the same way.
@@ -193,7 +267,7 @@ export default function WireSizeFor60AmpPage() {
 
           <section aria-labelledby="subpanel" className="space-y-4">
             <h2 id="subpanel" className={H2} data-src={OCPD}>
-              A <A v={G.ratingA} /> subpanel or service
+              <Amp v={G.ratingA} src={OCPD} /> subpanel or service
             </h2>
             <p className={P} data-src={AMP}>
               A <A v={G.ratingA} /> feeder takes the same sizes: <Picks p={NM} /> at <C v={G.low} />, <Picks p={C75} /> at <C v={G.high} />.{' '}
@@ -242,13 +316,13 @@ export default function WireSizeFor60AmpPage() {
 
           <section aria-labelledby="ev" className="space-y-4">
             <h2 id="ev" className={H2} data-src={EV}>
-              A <A v={G.ev.outputA} src={EV} /> EV charger on <A v={G.ratingA} />
+              <Amp v={G.ev.outputA} src={EV} /> EV charger on a <Amp v={G.ratingA} src={OCPD} /> breaker
             </h2>
             <p className={P} data-src={EV}>
               625.41 sizes an EV charger&apos;s breaker at no less than <Val v={EV_OCPD_PERCENT} unit="%" src={EV} /> of its output, so a{' '}
               <A v={G.ev.outputA} src={EV} /> charger goes on a <A v={G.ev.breakerA} src={EV} /> breaker. Its wire must carry{' '}
               <A v={G.ev.needA} src={EV} /> too, more than the <A v={B.ampacity} src={AMP} /> of <Size s={B.size} /> copper at <C v={G.low} />, so the
-              240.4(B) answer is out: the charger takes <Size s={NM.cu.size} /> copper in NM cable, or <Size s={C75.cu.size} /> where every
+              240.4(B) answer is out: the charger takes <Size s={NM.cu.size} /> copper in Romex, or <Size s={C75.cu.size} /> where every
               termination is listed and identified for <C v={G.high} />. The{' '}
               <Link href="/guides/wire-size-for-ev-charger" className={LINK}>
                 EV charger wire guide
@@ -267,7 +341,7 @@ export default function WireSizeFor60AmpPage() {
 
           <section aria-labelledby="ground" className="space-y-4">
             <h2 id="ground" className={H2} data-src={GND}>
-              Ground wire for <A v={G.ratingA} />
+              Ground wire for <Amp v={G.ratingA} src={OCPD} s />
             </h2>
             <p className={P} data-src={GND}>
               Table 250.122 sizes the equipment grounding conductor by the breaker. Its row for breakers up to <A v={G.egc.rowA} src={GND} /> gives{' '}
@@ -282,11 +356,11 @@ export default function WireSizeFor60AmpPage() {
 
           <section aria-labelledby="distance" className="space-y-5">
             <h2 id="distance" className={H2} data-src={VD}>
-              <A v={G.ratingA} /> at <Val v={AMP_VOLTS} unit="V" src={VD} />: how far each size goes
+              <Amp v={G.ratingA} src={OCPD} /> wire size by distance
             </h2>
             <p className={P} data-src={VD}>
               At the full <A v={G.ratingA} /> over <Val v={RUN.lengthFt} unit="ft" src={VD} />, single-phase at <Val v={AMP_VOLTS} unit="V" src={VD} />{' '}
-              with the conductors at <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} />: <Size s={NM.cu.size} /> copper drops <DropText run={RUN.cuNm} />,{' '}
+              with the conductors at <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> in PVC conduit: <Size s={NM.cu.size} /> copper drops <DropText run={RUN.cuNm} />,{' '}
               <Size s={C75.cu.size} /> copper <DropText run={RUN.cu75} />, <Size s={NM.al.size} /> aluminum <DropText run={RUN.alNm} /> and{' '}
               <Size s={C75.al.size} /> aluminum <DropText run={RUN.al75} />.
             </p>
@@ -332,7 +406,7 @@ export default function WireSizeFor60AmpPage() {
 
           <section aria-labelledby="ampacities" className="space-y-5">
             <h2 id="ampacities" className={H2} data-src={AMP}>
-              Ampacity of the sizes around <A v={G.ratingA} />
+              Amps by wire size around {G.ratingA}
             </h2>
             <p className={P} data-src={AMP}>
               Both columns of{' '}
@@ -342,7 +416,7 @@ export default function WireSizeFor60AmpPage() {
               , which assumes an ambient temperature of <Val v={TABLE_AMBIENT.c} unit="°C" src={AMP} /> and no more than three current-carrying
               conductors together.{' '}
               <span data-src={CABLE}>
-                NM cable uses the <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> column whatever its terminations (334.80).
+                Romex uses the <Val v={NM_CABLE.maxColumnC} unit="°C" src={CABLE} /> column whatever its terminations (334.80).
               </span>
             </p>
             <div className="grid gap-8 md:grid-cols-2 md:gap-6">
@@ -357,16 +431,16 @@ export default function WireSizeFor60AmpPage() {
             </h2>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
-                Is <Size s={B.size} /> wire good for <A v={G.ratingA} />?
+                Is <Gauge s={B.size} /> wire good for <Amp v={G.ratingA} src={OCPD} s />?
               </h3>
               <p className={P} data-src={OCPD}>
-                With <C v={G.high} /> terminations throughout, yes: it carries <A v={C75.cu.ampacity} src={AMP} />. At <C v={G.low} /> or in NM cable it
+                With <C v={G.high} /> terminations throughout, yes: it carries <A v={C75.cu.ampacity} src={AMP} />. At <C v={G.low} /> or in Romex it
                 carries <A v={B.ampacity} src={AMP} />, and a <A v={G.ratingA} /> breaker may protect it under 240.4(B) only when the load fits that.
               </p>
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
-                Can <Size s="8" /> wire go on a <A v={G.ratingA} /> breaker?
+                Can <Gauge s="8" /> wire go on a <Amp v={G.ratingA} src={OCPD} /> breaker?
               </h3>
               <p className={P} data-src={AMP}>
                 No. <Size s="8" /> copper carries <A v={G.eight75} src={AMP} /> even at <C v={G.high} />, and since that is a standard rating, 240.4(B)
@@ -375,7 +449,7 @@ export default function WireSizeFor60AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={VD}>
-                What size wire for a <A v={G.ratingA} /> subpanel <Val v={RUN.lengthFt} unit="ft" src={VD} /> away?
+                What size wire for a <Amp v={G.ratingA} src={OCPD} /> subpanel <Val v={RUN.lengthFt} unit="ft" src={VD} /> away?
               </h3>
               <p className={P} data-src={VD}>
                 At the full <A v={G.ratingA} />, <Size s={NM.cu.size} /> copper drops <Pct run={RUN.cuNm} /> and <Size s={C75.cu.size} /> copper{' '}
@@ -385,7 +459,7 @@ export default function WireSizeFor60AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
-                What size wire for a <A v={G.ratingA} /> service?
+                What size wire for a <Amp v={G.ratingA} src={OCPD} /> service?
               </h3>
               <p className={P} data-src={SVC}>
                 Table 310.12 starts at <A v={G.serviceFromA} src={SVC} />, so the Table 310.16 sizes apply:{' '}
@@ -396,7 +470,7 @@ export default function WireSizeFor60AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
-                What size aluminum wire for <A v={G.ratingA} />?
+                What size aluminum wire for <Amp v={G.ratingA} src={OCPD} s />?
               </h3>
               <p className={P} data-src={AMP}>
                 <Size s={NM.al.size} /> at <C v={G.low} /> terminals, <Size s={C75.al.size} /> where every termination is listed and identified for{' '}
@@ -406,7 +480,7 @@ export default function WireSizeFor60AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={GND}>
-                What size ground wire for a <A v={G.ratingA} /> subpanel?
+                What size ground wire for a <Amp v={G.ratingA} src={OCPD} /> subpanel?
               </h3>
               <p className={P} data-src={GND}>
                 <Pair cu={G.egc.cu} al={G.egc.al} />, from the <A v={G.egc.rowA} src={GND} /> row of Table 250.122, run with the feeder.
@@ -414,7 +488,7 @@ export default function WireSizeFor60AmpPage() {
             </div>
             <div className="space-y-1.5">
               <h3 className={H3} data-src={OCPD}>
-                What size conduit for a <A v={G.ratingA} /> circuit or subpanel?
+                What size conduit for a <Amp v={G.ratingA} src={OCPD} /> circuit or subpanel?
               </h3>
               <p className={P} data-src={FILL}>
                 In EMT, rigid metal conduit or Schedule 40 PVC, <Trade t={PIPE_60.common} metric /> for <Size s={NM.cu.size} /> copper THWN-2 and{' '}
@@ -431,7 +505,7 @@ export default function WireSizeFor60AmpPage() {
 
           <section aria-label="Sources and notices" className={LOOK_SOURCES_SECTION}>
             <Sources
-              domains={[AMP, TERM, CABLE, OCPD, LOAD, GND, SVC, SER, SE, SEP, OUTB, FILL, EV, SPAS, RES]}
+              domains={[AMP, TERM, CABLE, NMC, OCPD, LOAD, GND, SVC, SER, SE, SEP, OUTB, FILL, EV, SPAS, RES]}
               headingClassName={LOOK_SOURCES_HEADING}
               listClassName={LOOK_SOURCES_LIST}
               linkClassName={LINK}
@@ -443,7 +517,7 @@ export default function WireSizeFor60AmpPage() {
                 methodology page
               </Link>{' '}
               describes each source and how the values are found. NFPA 70®, National Electrical Code® and NEC® are registered trademarks of the
-              National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA.
+              National Fire Protection Association; wiresizes.com is not affiliated with or endorsed by NFPA. Romex® is a brand of Southwire.
             </p>
           </section>
           <Byline route={ROUTE} className={LOOK_BYLINE} linkClassName={LOOK_BYLINE_LINK} />

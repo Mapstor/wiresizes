@@ -76,10 +76,10 @@ describe('number format in results (step 3)', () => {
   });
 
   it('wire size steps group lengths; kcmil sizes keep no separator', () => {
-    // chat's 320 px cases: 25 A, 1500 ft, 1 %, 120 V aluminum → 1500 kcmil; 400 A, 50 ft aluminum → 1250 kcmil
+    // chat's 320 px cases: 25 A, 1500 ft, 1 %, 120 V aluminum → 1000 kcmil, the last row of Table 9 (WSZ-059); 400 A, 50 ft aluminum → 1250 kcmil
     const result = sizeConductor({ ocpdA: 25, loadA: 25, lengthFt: 1500, volts: 120, phase: 'single', material: 'Al', vdTargetPct: 1 });
     assert.ok(!isSizingError(result));
-    assert.equal(formatSize(result.size), '1500 kcmil');
+    assert.equal(formatSize(result.size), '1000 kcmil');
     assert.ok(result.steps.some((step) => step.includes('over 1,500 ft one way')), result.steps.join(' | '));
     assert.ok(result.steps.every((step) => !/\d,\d{3} kcmil/.test(step) && !/e[+-]\d/.test(step)), result.steps.join(' | '));
     const large = sizeConductor({ ocpdA: 400, lengthFt: 50, volts: 240, phase: 'single', material: 'Al' });

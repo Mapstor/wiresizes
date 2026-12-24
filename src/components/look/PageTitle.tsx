@@ -3,6 +3,9 @@
 // with a colon, " " otherwise), and only its non-space part is hidden from view.
 import { LOOK_H1, LOOK_H1_MAIN, LOOK_H1_SUB } from '@/components/look/styles';
 
+/** "8 Gauge" and "40 Amp" stay on one line where the second line wraps on a phone. */
+const bound = (text: string) => text.replace(/\d (?=(Gauge|Amp|AWG)\b)/g, (number) => `${number.trim()}\u00a0`);
+
 export function PageTitle({ main, sub, joiner = ' ', src }: { main: string; sub?: string; joiner?: string; src?: string }) {
   const mark = joiner.trim();
   return (
@@ -15,7 +18,7 @@ export function PageTitle({ main, sub, joiner = ' ', src }: { main: string; sub?
       {sub && (
         <>
           {' '}
-          <span className={LOOK_H1_SUB}>{sub}</span>
+          <span className={LOOK_H1_SUB}>{bound(sub)}</span>
         </>
       )}
     </h1>

@@ -13,7 +13,7 @@ import { egcFor, isEgcError } from './calculations/grounding';
 import type { EgcResult } from './calculations/grounding';
 import { SERVICE_VOLTS, TABLE_310_12_ROWS, isServiceError, minimumServiceAmpacity, serviceEntrance, serviceLookup } from './calculations/service-lookup';
 import type { ServiceLookupResult, ServiceResult } from './calculations/service-lookup';
-import { RESISTANCE_TEMP_C, lengthForDrop } from './calculations/voltage-drop';
+import { lengthForDrop } from './calculations/voltage-drop';
 
 /** The Table 310.16 column 110.14(C)(1)(b) sets for a feeder rated above 100 A: 75 °C. Throws at 100 A or less. */
 export function feederColumn(ratingA: number): AmpacityColumn {
@@ -94,7 +94,7 @@ function egc(ratingA: number): EgcResult {
 /** The one-way length at which a service size at full load reaches the 215.2(A) note's feeder figure, ft. */
 function noteLength(ratingA: number, size: SizeKey, material: Material): number {
   const ft = lengthForDrop(
-    { size, material, amps: ratingA, volts: SERVICE_VOLTS, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C },
+    { size, material, amps: ratingA, volts: SERVICE_VOLTS },
     VOLTAGE_DROP_NOTE.feederPct,
   );
   if (ft === null) throw new Error(`service guide: no note length for ${size} ${material}`);

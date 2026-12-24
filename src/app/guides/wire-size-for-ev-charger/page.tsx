@@ -52,7 +52,7 @@ import { shareImages } from '@/lib/page-picture';
 // nec-cable-rules; any 60 °C termination, 110.14(C)(1)(a), nec-110-14c) and in the 75 °C column (nec-310-16), the
 // ground wire (Table 250.122, nec-250-grounding), the makers' terminals and plug-in rules (mfr-evse), the receptacle
 // and GFCI rules (625.44, 625.54), the 240.4(B) case of ChargePoint's 50 A setting (nec-240-ocpd), the voltage drop
-// (conductor-resistance-20c; the 215.2(A) note, nec-continuous-load), 220.57 (nec-220-load-calcs), 210.8(F)
+// (nec-ch9-t8-t9; the 215.2(A) note, nec-continuous-load), 220.57 (nec-220-load-calcs), 210.8(F)
 // (nec-2023-rule-excerpts) and the IRS credit dates (irs-30c-credit). Every value comes from src/lib/ev-guide.ts and
 // data/verified. No aluminum (the makers take copper only), no conduit sizes, no burial depths.
 const ROUTE = '/guides/wire-size-for-ev-charger';
@@ -85,7 +85,7 @@ const CABLE = 'nec-cable-rules';
 const OCPD = 'nec-240-ocpd';
 const LOAD = 'nec-continuous-load';
 const GND = 'nec-250-grounding';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const LC = 'nec-220-load-calcs';
 const NEMA = 'nema-receptacle-configs';
 const EXC = 'nec-2023-rule-excerpts';
@@ -569,7 +569,7 @@ export default function WireSizeForEvChargerPage() {
             <p className={P} data-src={VD}>
               Table 310.16 sizes the wire for current, not distance. At full output on the <C v={EV_HIGH} /> sizes, each circuit reaches a{' '}
               <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src={LOAD} /> drop between <Ft v={NOTE_MIN} /> and <Ft v={NOTE_MAX} /> one way at{' '}
-              <Val v={EV_VOLTS} unit="V" src={MFR} />, with the conductors at <C v={RESISTANCE_TEMP_C} src={RES} />. The larger NM cable sizes go further:{' '}
+              <Val v={EV_VOLTS} unit="V" src={MFR} />, with the conductors at <C v={RESISTANCE_TEMP_C} src={RES} /> in PVC conduit. The larger NM cable sizes go further:{' '}
               <Size s={SECOND.nm.size} /> at <Out r={SECOND} /> to <Ft v={SECOND.noteFt.nm} />, <Size s={TOP.nm.size} /> at <Out r={TOP} />{' '}
               to <Ft v={TOP.noteFt.nm} />.
             </p>

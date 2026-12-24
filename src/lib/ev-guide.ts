@@ -16,7 +16,7 @@ import { NM_CABLE } from './verified/nec-separate-buildings';
 import { isSizingError, ratingForContinuous, sizeConductor } from './calculations/conductor-sizing';
 import type { Termination, WiringMethod } from './calculations/conductor-sizing';
 import { egcFor, isEgcError } from './calculations/grounding';
-import { RESISTANCE_TEMP_C, dropRun, lengthForDrop } from './calculations/voltage-drop';
+import { dropRun, lengthForDrop } from './calculations/voltage-drop';
 import type { DropRun } from './calculations/voltage-drop';
 import { buildQuery } from './calculations/fields';
 
@@ -50,14 +50,14 @@ function egc(breakerA: number): SizeKey {
 
 /** The full output over a one-way run at EV_VOLTS, single-phase, conductors at the engine's 75 °C. */
 export function evDrop(size: SizeKey, outputA: number, lengthFt: number): DropRun {
-  const r = dropRun({ size, material: 'Cu', amps: outputA, lengthFt, volts: EV_VOLTS, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C });
+  const r = dropRun({ size, material: 'Cu', amps: outputA, lengthFt, volts: EV_VOLTS });
   if (!r) throw new Error(`EV guide: no drop for ${size}`);
   return r;
 }
 
 /** The one-way length at which the full output drops the 215.2(A) note's feeder figure, ft. */
 function noteFt(size: SizeKey, outputA: number): number {
-  const ft = lengthForDrop({ size, material: 'Cu', amps: outputA, volts: EV_VOLTS, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C }, VOLTAGE_DROP_NOTE.feederPct);
+  const ft = lengthForDrop({ size, material: 'Cu', amps: outputA, volts: EV_VOLTS }, VOLTAGE_DROP_NOTE.feederPct);
   if (ft === null) throw new Error(`EV guide: no note length for ${size}`);
   return ft;
 }

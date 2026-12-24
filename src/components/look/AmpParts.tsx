@@ -1,10 +1,15 @@
 // Pieces the amp-rating guides share (WSZ-042): the two-metal phrase, a drop in volts and percent, a length, a
 // receptacle name, and three ruled tables (Table 310.16 around the answer, lengths to a 3 % drop, receptacles by the
-// wires that land on them). Server components; every number carries its source.
+// wires that land on them). WSZ-059 adds the words people search in ("50 amp", "6 gauge") and the table of what to buy by
+// kind of cable that opens each guide. Server components; every number carries its source.
+import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { DataTable, RSTICKY_TD, RSTICKY_TH, RTD, RTH } from '@/components/content/DataTable';
 import { Size } from '@/components/content/Size';
 import { Val } from '@/components/content/Val';
+import { AMP_VOLTS, noteFt } from '@/lib/amp-guide';
+import { LOW_VOLTS } from '@/lib/amp-guides';
+import type { ReachLine } from '@/lib/amp-lineup';
 import type { DropRun } from '@/lib/calculations/voltage-drop';
 import type { LadderRow } from '@/lib/subpanel-guide';
 import type { LengthRow } from '@/lib/amp-guides';
@@ -24,6 +29,166 @@ const WORDS_TD = '!whitespace-normal !font-display !text-left';
 /** "a" or "an" before a number read aloud: "an 8 AWG", "an 80 A", "an 11", "an 18". */
 export function an(n: string | number): string {
   return /^(8|11|18)/.test(String(n)) ? 'an' : 'a';
+}
+
+/** "50 amp", or "50 amps": a rating in words, as titles, headings, openings and questions write it (D-65). */
+export function Amp({ v, src, s = false }: { v: number; src: string; s?: boolean }) {
+  return (
+    <span data-src={src} className="whitespace-nowrap">
+      {v} {s ? 'amps' : 'amp'}
+    </span>
+  );
+}
+
+/** "6 gauge" for 40 to 1 AWG, the name on the cable's shelf; "1/0 AWG" and "250 kcmil" keep theirs. */
+export function Gauge({ s }: { s: SizeKey }) {
+  if (!/^\d+$/.test(s) || Number(s) > 40) return <Size s={s} />;
+  return (
+    <span data-size={s} className="whitespace-nowrap">
+      {s} gauge
+    </span>
+  );
+}
+
+/** A size to buy with what it carries, or an SER cable by name. */
+export type BuyCell = { size: SizeKey; amps?: number; src?: string } | { cable: string; amps: number; src?: string };
+export interface BuyRow {
+  id: string;
+  what: ReactNode;
+  /** A smaller line under it: when the row applies, or what to ask for in the store. */
+  note?: ReactNode;
+  src: string;
+  /** undefined where the metal isn't sold that way. */
+  cu?: BuyCell;
+  al?: BuyCell;
+}
+const SER = 'mfr-southwire-ser';
+
+function BuyValue({ c }: { c: BuyCell | undefined }) {
+  if (!c)
+    return (
+      <td className={clsx(RTD, 'align-top')}>
+        <span className="inline-block w-[5ch] text-center">–</span>
+      </td>
+    );
+  return (
+    <td className={clsx(RTD, 'align-top')}>
+      {'size' in c ? (
+        <Size s={c.size} />
+      ) : (
+        <span className="whitespace-nowrap" data-src={SER}>
+          {c.cable}
+        </span>
+      )}
+      {c.amps !== undefined && (
+        <span className="block font-display text-[13.5px] text-cut-muted">
+          <Val v={c.amps} unit="A" src={c.src ?? AMP} />
+        </span>
+      )}
+    </td>
+  );
+}
+
+/** What to buy for the breaker by kind of cable, copper and aluminum, with the amps each size carries there. */
+export function BuyTable({ id, caption, rows }: { id: string; caption: ReactNode; rows: BuyRow[] }) {
+  return (
+    <DataTable id={id} variant="ruled" src={AMP} caption={caption}>
+      <thead>
+        <tr>
+          <th scope="col" className={clsx(RTH, RSTICKY_TH, '!min-w-0')}>
+            What you run
+          </th>
+          <th scope="col" className={clsx(RTH, '!min-w-0')}>
+            Copper
+          </th>
+          <th scope="col" className={clsx(RTH, '!min-w-0')}>
+            Aluminum
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.id}>
+            <th scope="row" className={clsx(RSTICKY_TD, 'align-top !whitespace-normal !font-display !text-[15.5px] !font-semibold !leading-snug')} data-src={r.src}>
+              {r.what}
+              {r.note && <span className="mt-0.5 block text-[13.5px] font-normal text-cut-muted">{r.note}</span>}
+            </th>
+            <BuyValue c={r.cu} />
+            <BuyValue c={r.al} />
+          </tr>
+        ))}
+      </tbody>
+    </DataTable>
+  );
+}
+
+/** How far the sizes run at the full rating before the 3 % of the NEC's note: beside the answer, on wide screens. */
+export function ReachTable({ id, lines, both = false }: { id: string; lines: ReachLine[]; both?: boolean }) {
+  const ratings = [...new Set(lines.map((l) => l.amps))];
+  const volts = both ? [LOW_VOLTS, AMP_VOLTS] : [AMP_VOLTS];
+  const metals = [
+    { key: 'cu', name: 'Copper', material: 'Cu' },
+    { key: 'al', name: 'Aluminum', material: 'Al' },
+  ] as const;
+  return (
+    <DataTable
+      id={id}
+      variant="ruled"
+      src={VD}
+      caption={
+        <>
+          How far it runs at the full {ratings.length === 1 ? <Amp v={ratings[0]} src="nec-240-ocpd" s /> : 'load'}, one way, before{' '}
+          <Val v={VOLTAGE_DROP_NOTE.feederPct} unit="%" src="nec-continuous-load" /> of the voltage is lost
+        </>
+      }
+    >
+      <thead>
+        <tr>
+          {ratings.length > 1 && (
+            <th scope="col" className={clsx(RTH, RSTICKY_TH, '!min-w-0')}>
+              Breaker
+            </th>
+          )}
+          {metals.flatMap((m, i) => [
+            <th key={m.key} scope="col" className={clsx(RTH, '!min-w-0', i === 0 && ratings.length === 1 && RSTICKY_TH)}>
+              {m.name}
+            </th>,
+            ...volts.map((v) => (
+              <th key={`${m.key}-${v}`} scope="col" className={clsx(RTH, '!min-w-0')}>
+                <Val v={v} unit="V" src={VD} />
+              </th>
+            )),
+          ])}
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((l) => (
+          <tr key={`${l.amps}-${l.cu}`}>
+            {ratings.length > 1 && (
+              <th scope="row" className={RSTICKY_TD}>
+                <Val v={l.amps} unit="A" src="nec-240-ocpd" />
+              </th>
+            )}
+            {metals.flatMap((m, i) => {
+              const size = l[m.key];
+              const first = i === 0 && ratings.length === 1;
+              const Cell = first ? 'th' : 'td';
+              return [
+                <Cell key={m.key} {...(first ? { scope: 'row' } : {})} className={first ? RSTICKY_TD : RTD}>
+                  <Size s={size} />
+                </Cell>,
+                ...volts.map((v) => (
+                  <td key={`${m.key}-${v}`} className={RTD}>
+                    <Ft v={noteFt(size, m.material, l.amps, v)} />
+                  </td>
+                )),
+              ];
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </DataTable>
+  );
 }
 
 export function Pair({ cu, al }: { cu: SizeKey; al: SizeKey }) {

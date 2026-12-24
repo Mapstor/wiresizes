@@ -5,7 +5,7 @@ import type { SizeKey } from './verified/awg';
 import { TERMINATION_RULES } from './verified/nec-110-14c';
 import { AC_UNITS } from './verified/mfr-hvac';
 import type { AcUnit } from './verified/mfr-hvac';
-import { RESISTANCE_TEMP_C, lengthForDrop } from './calculations/voltage-drop';
+import { lengthForDrop } from './calculations/voltage-drop';
 import { acCircuit } from './calculations/ac-circuit';
 import type { AcRun } from './calculations/ac-circuit';
 
@@ -66,7 +66,7 @@ if (FIVE_TON.cu60.size === FIVE_TON.cu75.size) throw new Error('air conditioner 
 
 /** One-way length, ft, at which the example's MCA drops AC_DROP_PCT on copper at 75 °C. */
 export function dropFt(size: SizeKey, amps = EXAMPLE.unit.mcaA): number {
-  const ft = lengthForDrop({ size, material: 'Cu', amps, volts: AC_VOLTS, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C }, AC_DROP_PCT);
+  const ft = lengthForDrop({ size, material: 'Cu', amps, volts: AC_VOLTS }, AC_DROP_PCT);
   if (ft === null) throw new Error(`air conditioner page: no drop length for ${size}`);
   return ft;
 }

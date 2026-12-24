@@ -10,7 +10,7 @@ import type { TextPart } from './format';
 import { indefiniteArticle, partsText } from './format';
 import { terminationColumn } from './conductor-sizing';
 import type { Termination, WiringMethod } from './conductor-sizing';
-import { LENGTH_MAX_FT, LENGTH_MIN_FT, RESISTANCE_TEMP_C, VD_TARGET_OPTIONS, resistance75, sizeForDrop } from './voltage-drop';
+import { LENGTH_MAX_FT, LENGTH_MIN_FT, RESISTANCE_TEMP_C, VD_TARGET_OPTIONS, dropRow, sizeForDrop } from './voltage-drop';
 import { areaCmil, formatSize } from '../verified/awg';
 import type { SizeKey } from '../verified/awg';
 import { TABLE_310_16_SIZES, columnKey, table31016 } from '../verified/nec-310-16';
@@ -27,7 +27,7 @@ export const DOMAINS = [
   'nec-240-ocpd',
   'nec-240-4-d',
   'nec-250-grounding',
-  'conductor-resistance-20c',
+  'nec-ch9-t8-t9',
   'awg-geometry',
   NEC_440_DOMAIN,
   MFR_HVAC_DOMAIN,
@@ -93,7 +93,7 @@ export function acCircuit(input: AcInput): AcRun | { error: string } {
   const column = columnKey('Cu', columnC);
   const firstSize = TABLE_310_16_SIZES.find((k) => {
     const a = table31016(k, column);
-    return a !== null && a >= mcaA && resistance75(k, 'Cu') !== null;
+    return a !== null && a >= mcaA && dropRow(k, 'Cu') !== null;
   });
   if (!firstSize) return { error: 'No size in Table 310.16 carries this MCA.' };
   const firstAmpacity = table31016(firstSize, column) as number;
@@ -155,7 +155,7 @@ export function acCircuit(input: AcInput): AcRun | { error: string } {
     ' one way at ',
     { v: volts, unit: 'V', src: 'input' },
     ' (copper at ',
-    { v: RESISTANCE_TEMP_C, unit: '°C', src: 'conductor-resistance-20c' },
+    { v: RESISTANCE_TEMP_C, unit: '°C', src: 'nec-ch9-t8-t9' },
     '): ',
     { v: first.vdVolts, unit: 'V', src: AC_CALC, format: { fixed: 2 } },
     ', ',

@@ -5,7 +5,7 @@ import type { SizeKey } from './verified/awg';
 import { TERMINATION_RULES } from './verified/nec-110-14c';
 import { WELDER_PRESETS, manualOcpd, welder } from './verified/mfr-welders';
 import type { Welder } from './verified/mfr-welders';
-import { RESISTANCE_TEMP_C, lengthForDrop } from './calculations/voltage-drop';
+import { lengthForDrop } from './calculations/voltage-drop';
 import { WD_VOLTS, welderCircuit } from './calculations/welder';
 import type { WelderRun } from './calculations/welder';
 
@@ -46,7 +46,7 @@ if (EXAMPLE.overSmallLimitA === null || EXAMPLE.size !== EXAMPLE.firstSize) thro
 
 /** One-way length, ft, at which the example's I1max drops WD_DROP_PCT on copper at 75 °C. */
 export function dropFt(size: SizeKey, amps = EXAMPLE_WELDER.i1maxA as number): number {
-  const ft = lengthForDrop({ size, material: 'Cu', amps, volts: WD_VOLTS, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C }, WD_DROP_PCT);
+  const ft = lengthForDrop({ size, material: 'Cu', amps, volts: WD_VOLTS }, WD_DROP_PCT);
   if (ft === null) throw new Error(`welder page: no drop length for ${size}`);
   return ft;
 }

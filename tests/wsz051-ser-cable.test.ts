@@ -97,7 +97,7 @@ describe('Article 338 and the neutral of a dwelling service', () => {
 
   it('/methodology and the pages name the same sources', () => {
     const cited = (domain: string) => METHODOLOGY_SECTIONS.find((s) => s.domain === domain)?.citedOn ?? [];
-    const guides = ['200', '125', '100', '60'].map((a) => `/guides/wire-size-for-${a}-amp`);
+    const guides = ['200', '125', '100', '60', '40', '50', '70-80-90'].map((a) => `/guides/wire-size-for-${a}-amp`);
     assert.deepEqual(cited('mfr-southwire-ser'), ['/calculators/service-entrance-calculator', ...guides]);
     assert.deepEqual(cited('nec-338-se-cable'), ['/calculators/service-entrance-calculator', ...guides, '/calculators/garage-subpanel-calculator']);
     for (const route of cited('nec-338-se-cable')) {
@@ -123,8 +123,8 @@ describe('small things a visitor meets', () => {
       assert.ok(!isSizingError(r));
       return r.steps.join(' ');
     };
-    // 14 AWG at 15 A drops 91.95 V over 1,000 ft of a 120 V circuit, 76.63 %; over 2,000 ft it would be 183.90 V
-    assert.match(at(1000), /91\.95 V, 76\.63 %/);
+    // 14 AWG at 15 A drops 94.22 V over 1,000 ft of a 120 V circuit, 78.51 %; over 2,000 ft it would be 188.43 V
+    assert.match(at(1000), /94\.22 V, 78\.51 %/);
     assert.match(at(2000), /more than the whole supply voltage/);
     assert.ok(!/1\d\d\.\d+ %/.test(at(2000)));
   });

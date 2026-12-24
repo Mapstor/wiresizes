@@ -1,27 +1,29 @@
-// WSZ-006b PHYSICS: the voltage drop calculator's calculation path (dropRun, dropNeighbours, sizeForTarget and
-// lengthForDrop in src/lib/calculations/voltage-drop.ts, which VoltageDropTool, the page and its charts call) reproduces
-// every golden case of the "voltage-drop" and "parallel" groups, keeps the significant figures of the resistance, and
-// finds the smallest size for a target. Golden values come from research/golden-cases.json, never typed here.
+// The voltage drop of the circuits the guides and calculators size (src/lib/calculations/voltage-drop.ts): its drops, its
+// lengths and its size search, on the basis of the voltage drop calculator and chart since WSZ-059. Golden values come
+// from research/golden-cases.json, never typed here. (Until WSZ-059 this file covered the path of the older voltage drop
+// calculator, which left the site in WSZ-050.)
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import golden from '../research/golden-cases.json';
 import type { Material, SizeKey } from '../src/lib/verified/awg';
 import { areaCmil } from '../src/lib/verified/awg';
+import { TABLE_310_16_SIZES } from '../src/lib/verified/nec-310-16';
 import { decimalsAtSig } from '../src/lib/calculations/format';
 import { fromRealPower, isPowerError } from '../src/lib/calculations/power';
-import { resistanceAt, resistanceSig } from '../src/lib/calculations/resistance';
+import { asShown, necDrop, necDropSizes, necLongestRun } from '../src/lib/calculations/nec-voltage-drop';
+import { chartReach, supplyOf } from '../src/lib/vd-chart-page';
 import {
-  VD_TOOL_SINGLE_QUICK_VOLTS,
-  ampacityPerConductorExceeded,
-  circuitFactor,
-  dropNeighbours,
+  RESISTANCE_TEMP_C,
+  dropRow,
   dropRun,
   lengthForDrop,
+  meetsDropTarget,
   parallelEquivalent,
-  sizeForTarget,
+  sizeForDrop,
+  voltageDrop,
   voltageDropSizes,
 } from '../src/lib/calculations/voltage-drop';
-import { THREE_PHASE_VOLTS } from '../src/lib/calculations/inputs';
+import { resistanceAt } from '../src/lib/calculations/resistance';
 import { VOLTAGE_DROP_NOTE } from '../src/lib/verified/nec-continuous-load-2023';
 
 interface VdCase {
@@ -43,6 +45,7 @@ interface ParallelCase {
 const all = golden.cases as unknown as { group: string }[];
 const vdCases = all.filter((c) => c.group === 'voltage-drop') as unknown as VdCase[];
 const parallelCases = all.filter((c) => c.group === 'parallel') as unknown as ParallelCase[];
+const PCT = VOLTAGE_DROP_NOTE.feederPct;
 
 const base = (c: VdCase) => ({
   size: c.inputs.size,
@@ -50,51 +53,84 @@ const base = (c: VdCase) => ({
   amps: c.inputs.amps,
   lengthFt: c.inputs.length_ft_one_way,
   volts: c.inputs.volts,
-  circuit: c.inputs.phase === 3 ? ('three' as const) : ('single' as const),
-  tempC: c.inputs.conductor_temp_c,
-  sets: 1,
+  phase: c.inputs.phase === 3 ? ('three' as const) : ('single' as const),
 });
 
-describe('WSZ-006b voltage drop calculator: golden cases through dropRun', () => {
+describe('the drop of a circuit: golden cases', () => {
   it('the voltage-drop group has cases', () => assert.ok(vdCases.length >= 6, `${vdCases.length} cases`));
   for (const c of vdCases) {
     it(c.name, () => {
+      assert.equal(c.inputs.conductor_temp_c, RESISTANCE_TEMP_C);
       const run = dropRun(base(c));
-      assert.ok(run, 'a result');
+      const tool = voltageDrop(base(c));
+      assert.ok(run && tool, 'a result');
       assert.ok(Math.abs(run.vdVolts - c.expected.vd_volts) <= c.tolerance.vd_volts, `${run.vdVolts} vs ${c.expected.vd_volts}`);
       assert.ok(Math.abs(run.vdPct - c.expected.vd_percent) <= c.tolerance.vd_percent, `${run.vdPct} vs ${c.expected.vd_percent}`);
-      assert.ok(Math.abs(run.loadVolts - (c.inputs.volts - run.vdVolts)) < 1e-12);
-      const conductors = c.inputs.phase === 3 ? 3 : 2;
-      assert.ok(Math.abs(run.lossW - (conductors * c.inputs.amps ** 2 * run.phaseKft * c.inputs.length_ft_one_way) / 1000) < 1e-9);
-      assert.equal(run.sig, resistanceSig(c.inputs.size, c.inputs.material));
+      assert.ok(Math.abs(run.vdVolts - tool.vdVolts) < 1e-12, 'the guides and the calculators agree');
+      assert.ok(Math.abs(tool.loadVolts - (c.inputs.volts - tool.vdVolts)) < 1e-12);
     });
   }
-  it('DC drops like single-phase: two conductors', () => {
-    const c = vdCases[0];
-    const single = dropRun(base(c));
-    const dc = dropRun({ ...base(c), circuit: 'dc' });
-    assert.ok(single && dc);
-    assert.equal(dc.vdVolts, single.vdVolts);
-    assert.equal(circuitFactor('dc'), 2);
-    assert.equal(circuitFactor('three'), Math.sqrt(3));
+  it('it is the voltage drop calculator at its opening settings: PVC conduit, power factor not known, 75 °C', () => {
+    for (const c of vdCases) {
+      const { phase, ...rest } = base(c);
+      const d = necDrop({ ...rest, circuit: phase === 'three' ? 'three' : 'single' });
+      const run = dropRun(base(c));
+      assert.ok(d && run);
+      assert.equal(run.vdVolts, d.vdVolts);
+    }
   });
-  it('the conductor temperature changes the resistance as R(T) does', () => {
-    const c = vdCases[0];
-    const at20 = dropRun({ ...base(c), tempC: 20 });
-    const at75 = dropRun(base(c));
-    assert.ok(at20 && at75);
-    assert.ok(Math.abs(at75.vdVolts / at20.vdVolts - (resistanceAt(c.inputs.size, 'Cu', 75) as number) / (resistanceAt(c.inputs.size, 'Cu', 20) as number)) < 1e-12);
-  });
-  it('refuses sizes it does not offer and sets outside 1–4', () => {
-    const c = vdCases[0];
-    assert.equal(dropRun({ ...base(c), size: '16' }), null);
-    assert.equal(dropRun({ ...base(c), material: 'Al', size: '14' }), null);
-    assert.equal(dropRun({ ...base(c), sets: 5 }), null);
-    assert.equal(dropRun({ ...base(c), sets: 0 }), null);
+  it('a drop is never below that of the solid wire it was worked out with before', () => {
+    for (const material of ['Cu', 'Al'] as Material[]) {
+      for (const size of voltageDropSizes(material)) {
+        const z = voltageDrop({ size, material, amps: 1, lengthFt: 1000, volts: 240, phase: 'single' })?.ohmsPer1000ft as number;
+        const solid = resistanceAt(size, material, RESISTANCE_TEMP_C) as number;
+        assert.ok(z > solid, `${size} ${material}: ${z} Ω, solid ${solid} Ω`);
+      }
+    }
   });
 });
 
-describe('WSZ-006b voltage drop calculator: parallel sets', () => {
+describe('the drop of a circuit: sizes', () => {
+  it('Table 9’s sizes: copper from 14 AWG, aluminum from 12 AWG, to 1000 kcmil', () => {
+    assert.deepEqual(voltageDropSizes('Cu'), necDropSizes('single', 'Cu'));
+    assert.equal(voltageDropSizes('Cu')[0], '14');
+    assert.equal(voltageDropSizes('Al')[0], '12');
+    for (const m of ['Cu', 'Al'] as Material[]) assert.equal(voltageDropSizes(m).at(-1), '1000');
+  });
+  it('a size the table skips takes the next smaller row, so its drop is a little high, never low', () => {
+    assert.equal(dropRow('700', 'Cu'), '600');
+    assert.equal(dropRow('800', 'Al'), '750');
+    assert.equal(dropRow('900', 'Al'), '750');
+    assert.equal(dropRow('2000', 'Cu'), '1000');
+    assert.equal(dropRow('14', 'Al'), null);
+    assert.equal(dropRow('16', 'Cu'), null);
+    for (const m of ['Cu', 'Al'] as Material[]) {
+      for (const size of TABLE_310_16_SIZES) {
+        const row = dropRow(size, m);
+        if (row !== null) assert.ok(areaCmil(row) <= areaCmil(size), `${size} ${m} takes the ${row} row`);
+      }
+    }
+  });
+  it('the search finds the first size that meets the target, and none below it does', () => {
+    const input = { material: 'Cu' as Material, amps: 20, lengthFt: 100, volts: 120, phase: 'single' as const };
+    const found = sizeForDrop({ ...input, size: '12' }, PCT);
+    assert.ok(meetsDropTarget(found.result.vdPct, PCT));
+    const sizes = voltageDropSizes('Cu');
+    for (const size of sizes.slice(sizes.indexOf('12'), sizes.indexOf(found.size))) {
+      assert.ok(!meetsDropTarget((voltageDrop({ ...input, size }) as NonNullable<ReturnType<typeof voltageDrop>>).vdPct, PCT), size);
+    }
+    // nothing meets this one: the search ends at the table's last size
+    const none = sizeForDrop({ ...input, size: '12', amps: 400, lengthFt: 2000 }, 1);
+    assert.equal(none.size, '1000');
+    assert.ok(!meetsDropTarget(none.result.vdPct, 1));
+    // a start above the last size stays where it is
+    assert.equal(sizeForDrop({ ...input, size: '1250', amps: 400, lengthFt: 2000 }, 1).size, '1250');
+    assert.equal(sizeForDrop({ ...input, size: '12' }, Infinity).size, '12');
+  });
+  it('a target is met when the shown percent meets it', () => {
+    assert.ok(meetsDropTarget(3.004, 3));
+    assert.ok(!meetsDropTarget(3.006, 3));
+  });
   it('the parallel group has cases', () => assert.ok(parallelCases.length >= 3));
   for (const c of parallelCases) {
     it(c.name, () => {
@@ -103,70 +139,43 @@ describe('WSZ-006b voltage drop calculator: parallel sets', () => {
       assert.equal(eq.smallestSingleSize, c.expected.smallest_single_size_at_least);
     });
   }
-  it('n sets divide the drop by n', () => {
-    const c = vdCases[0];
-    const one = dropRun(base(c));
-    const two = dropRun({ ...base(c), sets: 2 });
-    assert.ok(one && two);
-    assert.ok(Math.abs(two.vdVolts - one.vdVolts / 2) < 1e-12);
-    assert.ok(Math.abs(two.lossW - one.lossW / 2) < 1e-9);
-  });
-  it('the ampacity check uses the current in each conductor', () => {
-    // 100 A on one 6 AWG copper exceeds its 60 °C ampacity; split over two sets it doesn't
-    const run = { size: '6', material: 'Cu' as Material, amps: 100, sets: 1 };
-    assert.ok(ampacityPerConductorExceeded(run) !== null);
-    assert.equal(ampacityPerConductorExceeded({ ...run, sets: 2 }), null);
-  });
 });
 
-describe('WSZ-006b voltage drop calculator: smallest size for a target', () => {
-  const input = { material: 'Cu' as Material, amps: 20, lengthFt: 100, volts: 120, circuit: 'single' as const, tempC: 75, sets: 1 };
-  it('finds the first size at or under the target, with the size below it above the target', () => {
-    const search = sizeForTarget(input, VOLTAGE_DROP_NOTE.feederPct);
-    assert.ok(search.found && search.smaller);
-    assert.ok(search.found.vdPct <= VOLTAGE_DROP_NOTE.feederPct);
-    assert.ok(search.smaller.vdPct > VOLTAGE_DROP_NOTE.feederPct);
-    const sizes = voltageDropSizes('Cu');
-    assert.equal(sizes.indexOf(search.found.size), sizes.indexOf(search.smaller.size) + 1);
-    // every size before the one found is above the target
-    for (const size of sizes.slice(0, sizes.indexOf(search.found.size))) {
-      assert.ok((dropRun({ ...input, size }) as NonNullable<ReturnType<typeof dropRun>>).vdPct > VOLTAGE_DROP_NOTE.feederPct);
+describe('the drop of a circuit: lengths', () => {
+  it('the guides’ lengths are the voltage drop chart’s, to the foot', () => {
+    const s240 = supplyOf('s240');
+    const s120 = supplyOf('s120');
+    const rows = [
+      ['6', 50, 240, s240],
+      ['8', 50, 240, s240],
+      ['10', 30, 240, s240],
+      ['12', 20, 120, s120],
+      ['14', 15, 120, s120],
+      ['4', 60, 240, s240],
+    ] as const;
+    for (const [size, amps, volts, supply] of rows) {
+      assert.equal(lengthForDrop({ size, material: 'Cu', amps, volts }, PCT), chartReach(supply, 'Cu', size, amps), `${size} AWG at ${amps} A`);
     }
   });
-  it('a run no size can meet reports none', () => {
-    const search = sizeForTarget({ ...input, amps: 5000, lengthFt: 5000 }, 0.1);
-    assert.equal(search.found, null);
-    assert.ok(search.smaller);
-  });
-  it('the smallest size meets a generous target at once', () => {
-    const search = sizeForTarget({ ...input, amps: 1, lengthFt: 1 }, 20);
-    assert.equal(search.found?.size, voltageDropSizes('Cu')[0]);
-    assert.equal(search.smaller, null);
-  });
-});
-
-describe('WSZ-006b voltage drop calculator: neighbours, lengths and figures', () => {
-  it('neighbours: up to two smaller and two larger offered sizes', () => {
-    const c = vdCases[0];
-    const sizes = dropNeighbours(base(c)).map((r) => r.size);
-    const all = voltageDropSizes('Cu');
-    const i = all.indexOf(c.inputs.size);
-    assert.deepEqual(sizes, all.slice(Math.max(0, i - 2), i + 3));
-    assert.deepEqual(dropNeighbours({ ...base(c), size: '14' }).map((r) => r.size), ['14', '12', '10']);
-  });
-  it('lengthForDrop inverts dropRun', () => {
-    const c = vdCases[0];
-    const { lengthFt: _l, ...rest } = base(c);
-    void _l;
-    const length = lengthForDrop(rest, VOLTAGE_DROP_NOTE.feederPct);
-    assert.ok(length !== null);
-    const run = dropRun({ ...rest, lengthFt: length });
-    assert.ok(run && Math.abs(run.vdPct - VOLTAGE_DROP_NOTE.feederPct) < 1e-9);
+  it('a length is in whole feet, and one foot more is above the target', () => {
+    for (const c of vdCases) {
+      const { lengthFt: _l, ...rest } = base(c);
+      void _l;
+      const ft = lengthForDrop(rest, PCT) as number;
+      assert.ok(Number.isInteger(ft));
+      assert.ok(asShown((dropRun({ ...rest, lengthFt: ft }) as { vdPct: number }).vdPct) <= PCT);
+      assert.ok(asShown((dropRun({ ...rest, lengthFt: ft + 1 }) as { vdPct: number }).vdPct) > PCT);
+      const { phase, ...circuit } = rest;
+      assert.equal(ft, necLongestRun({ ...circuit, circuit: phase === 'three' ? 'three' : 'single' }, PCT));
+    }
   });
   it('the informational note reads 3 % and 5 % from the data file', () => {
     assert.equal(VOLTAGE_DROP_NOTE.feederPct, 3);
     assert.equal(VOLTAGE_DROP_NOTE.totalPct, 5);
   });
+});
+
+describe('figures shared with other calculators', () => {
   it('decimalsAtSig: the load voltage keeps the drop\'s decimals', () => {
     assert.equal(decimalsAtSig(3.094, 3), 2);
     assert.equal(decimalsAtSig(3.0073, 4), 3);
@@ -178,9 +187,5 @@ describe('WSZ-006b voltage drop calculator: neighbours, lengths and figures', ()
     const r = fromRealPower({ watts: 1500, volts: 120, circuit: 'single', pf: 1 });
     assert.ok(!isPowerError(r));
     assert.equal(r.amps, 12.5);
-  });
-  it('the offered voltages are numbers, three-phase on its line-to-line list', () => {
-    assert.ok(THREE_PHASE_VOLTS.length > 0 && VD_TOOL_SINGLE_QUICK_VOLTS.every((v) => v > 0));
-    assert.ok(areaCmil('1/0') > 0);
   });
 });

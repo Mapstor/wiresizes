@@ -19,7 +19,7 @@ import { NEXT_SIZE_UP_MAX_A } from './verified/nec-240-4-d';
 import { STANDARD_RATINGS, minimumConductor } from './calculations/conductor-sizing';
 import { egcFor, isEgcError } from './calculations/grounding';
 import { minimumServiceAmpacity, serviceLookup } from './calculations/service-lookup';
-import { voltageDropSizes } from './calculations/voltage-drop';
+import { meetsDropTarget, voltageDropSizes } from './calculations/voltage-drop';
 import type { DropRun } from './calculations/voltage-drop';
 import { RV_OUTLETS } from './calculations/rv-hookup';
 import { EV_CP_TOP, EV_ROWS } from './ev-guide';
@@ -49,7 +49,7 @@ export function smallestFor(material: Material, from: SizeKey, amps: number, len
   const sizes = voltageDropSizes(material);
   for (const size of sizes.slice(sizes.indexOf(from))) {
     const r = ampDrop(size, material, amps, lengthFt, volts);
-    if (r.vdPct <= VOLTAGE_DROP_NOTE.feederPct) return r;
+    if (meetsDropTarget(r.vdPct, VOLTAGE_DROP_NOTE.feederPct)) return r;
   }
   throw new Error(`amp guides: no ${material} size keeps ${lengthFt} ft within the note`);
 }

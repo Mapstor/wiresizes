@@ -39,7 +39,7 @@ import { MFR_SPAS_DOMAIN, SPA_MAKERS } from '@/lib/verified/mfr-spas';
 
 // /calculators/hot-tub-calculator (WSZ-011d; withdrawn in WSZ-002, back as a new page; makers' data WSZ-035): the
 // copper circuit for the breaker a hot tub's manual asks for (the wire size engine: nec-310-16, nec-110-14c,
-// nec-240-ocpd, nec-240-4-d, nec-250-grounding, conductor-resistance-20c) and the makers' own requirements (mfr-spas).
+// nec-240-ocpd, nec-240-4-d, nec-250-grounding, nec-ch9-t8-t9) and the makers' own requirements (mfr-spas).
 // No NEC Article 680 rule is stated (nec-680-pools-spas is a GAP).
 const ROUTE = '/calculators/hot-tub-calculator';
 const URL = `https://wiresizes.com${ROUTE}`;
@@ -60,7 +60,7 @@ const TERM = 'nec-110-14c';
 const OCPD = 'nec-240-ocpd';
 const SMALL = 'nec-240-4-d';
 const GND = 'nec-250-grounding';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const SPAS = MFR_SPAS_DOMAIN;
 const CALC = HT_CALC;
 
@@ -282,7 +282,7 @@ export default function HotTubCalculatorPage() {
             </h2>
             <p className={P} data-src={CALC}>
               Table 310.16 sizes for current, not distance. At the full <A v={HT_MAIN_A} src={SPAS} /> and <Val v={240} unit="V" src={SPAS} />, copper at{' '}
-              <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> drops <Val v={HT_DROP_PCT} unit="%" src={SPAS} /> at the lengths below; Hot Spring
+              <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> in PVC conduit drops <Val v={HT_DROP_PCT} unit="%" src={SPAS} /> at the lengths below; Hot Spring
               asks for <Val v={HT_DROP_PCT} unit="%" src={SPAS} /> on long runs. Past your target, the calculator moves the wire up a size and the ground
               wire with it (250.122(B)).
             </p>

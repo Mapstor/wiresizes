@@ -11,7 +11,7 @@ import { BURIAL_METHODS, BURIAL_PLACES, burialCover } from './verified/nec-300-5
 import type { BurialMethod, BurialPlace, Cover } from './verified/nec-300-5';
 import { minimumConductor } from './calculations/conductor-sizing';
 import { egcFor, isEgcError } from './calculations/grounding';
-import { RESISTANCE_TEMP_C, lengthForDrop } from './calculations/voltage-drop';
+import { lengthForDrop } from './calculations/voltage-drop';
 import { garageRun, isGarageError } from './calculations/garage-subpanel';
 import type { GarageInput, GarageRun } from './calculations/garage-subpanel';
 
@@ -46,7 +46,7 @@ function egc(ratingA: number, material: Material): SizeKey {
 /** The one-way length at which the full rating drops the 215.2(A) note's feeder figure at 240 V, ft. */
 function noteFt(size: SizeKey, material: Material, ratingA: number): number {
   const ft = lengthForDrop(
-    { size, material, amps: ratingA, volts: GARAGE_VOLTS_DEFAULT, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C },
+    { size, material, amps: ratingA, volts: GARAGE_VOLTS_DEFAULT },
     VOLTAGE_DROP_NOTE.feederPct,
   );
   if (ft === null) throw new Error(`garage page: no note length for ${size}`);

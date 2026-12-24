@@ -21,7 +21,7 @@ import { TABLE_310_12_ROWS } from './verified/nec-310-12';
 import { STANDARD_RATINGS, minimumConductor } from './calculations/conductor-sizing';
 import type { Termination, WiringMethod } from './calculations/conductor-sizing';
 import { egcFor, isEgcError } from './calculations/grounding';
-import { RESISTANCE_TEMP_C, dropRun, lengthForDrop, voltageDropSizes } from './calculations/voltage-drop';
+import { dropRun, lengthForDrop, voltageDropSizes } from './calculations/voltage-drop';
 import type { DropRun } from './calculations/voltage-drop';
 import { buildQuery } from './calculations/fields';
 import { EV_ROWS } from './ev-guide';
@@ -66,14 +66,14 @@ export function ladder(material: Material, from: SizeKey, to: SizeKey, low: Ampa
 
 /** The full rating over a one-way run, single-phase at AMP_VOLTS (or `volts`), conductors at the engine's 75 °C. */
 export function ampDrop(size: SizeKey, material: Material, amps: number, lengthFt: number, volts: number = AMP_VOLTS): DropRun {
-  const r = dropRun({ size, material, amps, lengthFt, volts, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C });
+  const r = dropRun({ size, material, amps, lengthFt, volts });
   if (!r) throw new Error(`amp guide: no drop for ${size} ${material}`);
   return r;
 }
 
 /** The one-way length at which the full rating reaches the 215.2(A) note's 3 %, single-phase at AMP_VOLTS (or `volts`), ft. */
 export function noteFt(size: SizeKey, material: Material, amps: number, volts: number = AMP_VOLTS): number {
-  const ft = lengthForDrop({ size, material, amps, volts, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C }, VOLTAGE_DROP_NOTE.feederPct);
+  const ft = lengthForDrop({ size, material, amps, volts }, VOLTAGE_DROP_NOTE.feederPct);
   if (ft === null) throw new Error(`amp guide: no note length for ${size} ${material}`);
   return ft;
 }

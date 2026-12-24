@@ -90,14 +90,14 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
   {
     id: 'resistance',
     domain: 'conductor-resistance-20c',
-    title: 'Conductor resistance and voltage drop',
-    citedOn: [WIRE_SIZE, WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, SERVICE_ENTRANCE, GUIDE_200, GUIDE_100, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090, GUIDE_125, DROP_FORMULA, METALS],
+    title: 'Conductor resistance',
+    citedOn: [WIRE_RESISTANCE, LOW_VOLTAGE, AWG_CHART, DROP_FORMULA, METALS],
   },
   {
     id: 'ac-dc-impedance',
     domain: 'nec-ch9-t8-t9',
     title: 'Resistance, reactance and voltage drop from NEC Chapter 9',
-    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_FILL, GUIDE_100, GUIDE_125, PRACTICE],
+    citedOn: [VOLTAGE_DROP, DROP_CHART, NEC_DROP, DROP_FORMULA, THREE_PHASE_DROP, METALS, LANDSCAPE, CONDUIT_FILL, GUIDE_100, GUIDE_125, PRACTICE, WIRE_SIZE, SERVICE_ENTRANCE, GUIDE_200, GUIDE_EV, GARAGE, RV_HOOKUP, HOT_TUB, AIR_CONDITIONER, WELDER, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_60, GUIDE_7090],
   },
   {
     id: 'stranded-resistance',
@@ -301,7 +301,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'nm-cable',
     domain: 'mfr-southwire-nm',
     title: 'NM-B cable in inches (Southwire)',
-    citedOn: [CONDUIT_FILL, COLORS],
+    citedOn: [CONDUIT_FILL, COLORS, GUIDE_15, GUIDE_20, GUIDE_30, GUIDE_40, GUIDE_50, GUIDE_60, GUIDE_7090, GUIDE_100],
   },
   {
     id: 'pge-service-conduit',
@@ -325,13 +325,13 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'se-cable',
     domain: 'nec-338-se-cable',
     title: 'Service-entrance cable, NEC Article 338',
-    citedOn: [SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GARAGE],
+    citedOn: [SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GUIDE_40, GUIDE_50, GUIDE_7090, GARAGE],
   },
   {
     id: 'ser-cable',
     domain: 'mfr-southwire-ser',
     title: 'Aluminum SER cable (Southwire)',
-    citedOn: [SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60],
+    citedOn: [SERVICE_ENTRANCE, GUIDE_200, GUIDE_125, GUIDE_100, GUIDE_60, GUIDE_40, GUIDE_50, GUIDE_7090],
   },
   {
     id: 'rv-parks',
@@ -379,7 +379,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'cable-ampacity',
     domain: 'nec-cable-rules',
     title: 'NM cable and neutral counting',
-    citedOn: [GUIDE_100, GUIDE_EV, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_40, GUIDE_60, KW_TO_AMPS, DROP_CHART, COLORS, PRACTICE],
+    citedOn: [GUIDE_100, GUIDE_EV, GUIDE_50, GUIDE_15, GUIDE_20, GUIDE_40, GUIDE_60, KW_TO_AMPS, DROP_CHART, COLORS, PRACTICE, GUIDE_30, GUIDE_7090],
   },
   {
     id: 'neutral-ground-colors',
@@ -445,7 +445,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'jacket-colors',
     domain: 'nema-nm-jackets',
     title: 'NM-B jacket colors (NEMA)',
-    citedOn: [COLORS, AWG_CHART],
+    citedOn: [COLORS, AWG_CHART, GUIDE_20],
   },
   {
     id: 'cerrowire-nm',

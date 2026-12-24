@@ -17,7 +17,7 @@ import { EGC_CAP_250_122_A } from '../src/lib/verified/nec-250-122';
 import { DROP_ROWS, EXAMPLE, FIVE_TON, LONG_RUN, TWO_TON, UNIT_ROWS } from '../src/lib/ac-page';
 
 const ROUTE = '/calculators/air-conditioner-calculator';
-const CITED = ['nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-240-4-d', 'nec-250-grounding', 'conductor-resistance-20c', 'nec-440-hvac', 'mfr-hvac-specs', 'nist-sp811-conversions'];
+const CITED = ['nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-240-4-d', 'nec-250-grounding', 'nec-ch9-t8-t9', 'nec-440-hvac', 'mfr-hvac-specs', 'nist-sp811-conversions'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 const base: AcInput = { mcaA: 17.6, mocpA: 30, volts: 240, wiringMethod: 'conductors', termination: 'unknown', lengthFt: 50, vdTargetPct: 3 };

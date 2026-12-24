@@ -14,7 +14,7 @@ import { DEMAND_FACTORS, RECEPTACLE_SHARES, SITE_VA, demandFactor } from '../src
 import { LONG_RUN, LONG_RUN_FIRST_DROP, NEC_EXAMPLE_PARK, PARK_EXAMPLE, outletRow } from '../src/lib/rv-page';
 
 const ROUTE = '/calculators/rv-hookup-calculator';
-const CITED = ['nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-240-4-d', 'nec-250-grounding', 'conductor-resistance-20c', 'nema-receptacle-configs', 'nec-2023-rule-excerpts', 'nec-551-rv-demand'];
+const CITED = ['nec-310-16', 'nec-110-14c', 'nec-240-ocpd', 'nec-240-4-d', 'nec-250-grounding', 'nec-ch9-t8-t9', 'nema-receptacle-configs', 'nec-2023-rule-excerpts', 'nec-551-rv-demand'];
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 

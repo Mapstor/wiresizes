@@ -57,7 +57,7 @@ import { nemaConfig } from '@/lib/verified/nema-receptacle-configs';
 
 // /calculators/welder-calculator (WSZ-011f; withdrawn in WSZ-002, back as a new page; sources WSZ-037): the copper
 // circuit for a 240 V welder from its manual (mfr-welders): the wire from the manual's minimum, moved up until 630.12(B)
-// allows the breaker and then for the drop at I1max (nec-310-16, nec-110-14c, conductor-resistance-20c); the breaker
+// allows the breaker and then for the drop at I1max (nec-310-16, nec-110-14c, nec-ch9-t8-t9); the breaker
 // limits of 630.12 (nec-630-welders, nec-240-ocpd) with 240.4(G) over 240.4(D) (nec-440-hvac, nec-240-4-d); the ground
 // wire (nec-250-grounding); 630.13, 630.8 and the 6-50R (nema-receptacle-configs). No 630.11 rule is stated.
 const ROUTE = '/calculators/welder-calculator';
@@ -79,7 +79,7 @@ const TERM = 'nec-110-14c';
 const OCPD = 'nec-240-ocpd';
 const SMALL = 'nec-240-4-d';
 const GND = 'nec-250-grounding';
-const RES = 'conductor-resistance-20c';
+const RES = 'nec-ch9-t8-t9';
 const G440 = NEC_440_DOMAIN;
 const N630 = NEC_630_DOMAIN;
 const MFR = MFR_WELDERS_DOMAIN;
@@ -367,7 +367,7 @@ export default function WelderCalculatorPage() {
               <Val v={AC225_LONG.overFt} unit="ft" src={MFR} />.
             </p>
             <p className={P} data-src={CALC}>
-              The calculator takes the drop at I1max, copper at <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} />, and moves the wire up past your
+              The calculator takes the drop at I1max, copper at <Val v={RESISTANCE_TEMP_C} unit="°C" src={RES} /> in PVC conduit, and moves the wire up past your
               target. At the {EX.model}&apos;s I1max of <A v={EX.i1maxA as number} /> and <Val v={WD_VOLTS} unit="V" src={CALC} />, each size drops{' '}
               <Val v={WD_DROP_PCT} unit="%" src="input" /> at these lengths:
             </p>

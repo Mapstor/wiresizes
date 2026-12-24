@@ -13,7 +13,7 @@ import { egcFor, isEgcError } from './calculations/grounding';
 import type { EgcResult } from './calculations/grounding';
 import { SERVICE_VOLTS, minimumServiceAmpacity, serviceLookup } from './calculations/service-lookup';
 import type { ServiceLookupResult } from './calculations/service-lookup';
-import { RESISTANCE_TEMP_C, dropRun, lengthForDrop, voltageDropSizes } from './calculations/voltage-drop';
+import { dropRun, lengthForDrop, meetsDropTarget, voltageDropSizes } from './calculations/voltage-drop';
 import type { DropRun } from './calculations/voltage-drop';
 
 export interface ColumnPick {
@@ -67,7 +67,7 @@ function egc(ratingA: number): EgcResult {
 
 /** The full rating over a one-way run, single-phase at 240 V, conductors at the engine's 75 °C. */
 export function feederDrop(size: SizeKey, material: Material, ratingA: number, lengthFt: number): DropRun {
-  const r = dropRun({ size, material, amps: ratingA, lengthFt, volts: SERVICE_VOLTS, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C });
+  const r = dropRun({ size, material, amps: ratingA, lengthFt, volts: SERVICE_VOLTS });
   if (!r) throw new Error(`100 A guide: no drop for ${size} ${material}`);
   return r;
 }
@@ -75,7 +75,7 @@ export function feederDrop(size: SizeKey, material: Material, ratingA: number, l
 /** The one-way length at which the full rating reaches the 215.2(A) note's feeder figure, ft. */
 export function noteLength(size: SizeKey, material: Material, ratingA: number): number {
   const ft = lengthForDrop(
-    { size, material, amps: ratingA, volts: SERVICE_VOLTS, circuit: 'single', sets: 1, tempC: RESISTANCE_TEMP_C },
+    { size, material, amps: ratingA, volts: SERVICE_VOLTS },
     VOLTAGE_DROP_NOTE.feederPct,
   );
   if (ft === null) throw new Error(`100 A guide: no note length for ${size} ${material}`);
@@ -86,7 +86,7 @@ export function noteLength(size: SizeKey, material: Material, ratingA: number): 
 export function smallestForNote(material: Material, ratingA: number, lengthFt: number): DropRun {
   for (const size of voltageDropSizes(material)) {
     const r = feederDrop(size, material, ratingA, lengthFt);
-    if (r.vdPct <= VOLTAGE_DROP_NOTE.feederPct) return r;
+    if (meetsDropTarget(r.vdPct, VOLTAGE_DROP_NOTE.feederPct)) return r;
   }
   throw new Error(`100 A guide: no ${material} size keeps ${lengthFt} ft within the note`);
 }
