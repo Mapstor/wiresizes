@@ -75,17 +75,25 @@ interface Layout {
 const WIDE: Layout = { width: 720, cut: 74, end: 146, tip: 20, height: 268, gap: 7, name: 21, text: 16.4, line: 21.5 };
 const PHONE: Layout = { width: 358, cut: 52, end: 100, tip: 14, height: 200, gap: 4, name: 18.5, text: 16.2, line: 18.5 };
 
+/** The long names of large SER cables, 250-250-250-3/0, take two lines on a phone: 250-250- over 250-3/0. */
+function nameLines(name: string, narrow: boolean): string[] {
+  const parts = name.split('-');
+  return narrow && name.length > 12 ? [`${parts.slice(0, 2).join('-')}-`, parts.slice(2).join('-')] : [name];
+}
+
 function Plot({ id: name, items: all, label, perIn: scale, narrow }: WireLineupProps & { narrow: boolean }) {
   const s = narrow ? PHONE : WIDE;
   const perIn = narrow ? scale.phone : scale.wide;
   const items = narrow ? all.filter((i) => i.phone) : all;
   const column = s.width / items.length;
+  const rows = Math.max(...items.map((i) => nameLines(i.name, narrow).length));
+  const height = s.height + (rows - 1) * s.line;
   const id = `${name}-${narrow ? 'narrow' : 'wide'}`;
   return (
     <svg
-      viewBox={`0 0 ${s.width} ${s.height}`}
+      viewBox={`0 0 ${s.width} ${height}`}
       width={s.width}
-      height={s.height}
+      height={height}
       role="img"
       aria-labelledby={`${id}-title`}
       className={clsx('h-auto w-full font-display', narrow ? 'swap-sm-narrow' : 'swap-sm-wide')}
@@ -103,10 +111,9 @@ function Plot({ id: name, items: all, label, perIn: scale, narrow }: WireLineupP
         const inner = (cover - 6 - total) / gaps;
         let left = cx - (total + gap * gaps) / 2;
         let inside = cx - (total + inner * gaps) / 2;
-        const y = s.end + s.tip + s.line + 5;
+        const y = s.end + s.tip + rows * s.line + 5;
         const jacket = INSULATION[item.jacket];
-        // the long names of large SER cables, 250-250-250-3/0, must not run into each other on a phone
-        const nameSize = Math.min(s.name, (column - 8) / (item.name.length * 0.56));
+        const called = nameLines(item.name, narrow);
         return (
           <g key={item.id}>
             {item.wires.map((w, k) => {
@@ -146,8 +153,12 @@ function Plot({ id: name, items: all, label, perIn: scale, narrow }: WireLineupP
                 })}
               </g>
             )}
-            <text x={cx} y={y} textAnchor="middle" fontSize={n(nameSize)} fontWeight={800} letterSpacing="-0.02em" fill={INK} data-size={item.size}>
-              {item.name}
+            <text textAnchor="middle" fontSize={s.name} fontWeight={800} letterSpacing="-0.02em" fill={INK} data-size={item.size}>
+              {called.map((line, k) => (
+                <tspan key={line} x={cx} y={y - (called.length - 1 - k) * s.line}>
+                  {line}
+                </tspan>
+              ))}
             </text>
             <text x={cx} y={y + s.line} textAnchor="middle" fontSize={s.text} letterSpacing="-0.01em" fill={MUTED} data-src={DOMAIN[item.kind]}>
               {item.as}
